@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZIRO — Mô Hình 3D Tương Tác & Mô Phỏng Cân Bằng (P-Innovation 2027)</title>
+<style>
+  :root {
+    --red: #D92323;
+    --red-bright: #EF4444;
+    --bg: #070B12;
+    --panel: rgba(12, 18, 29, 0.90);
+    --border: rgba(148, 163, 184, 0.18);
+    --cyan: #38BDF8;
+    --emerald: #10B981;
+    --amber: #F59E0B;
+    --text: #F1F5F9;
+    --muted: #94A3B8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 12.5px;
+    user-select: none;
+  }
+
+  #glCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+  }
+  #glCanvas:active { cursor: grabbing; }
+
+  /* Top Bar */
+  .topbar {
+    position: fixed;
+    top: 10px; left: 12px; right: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    backdrop-filter: blur(12px);
+    z-index: 20;
+    pointer-events: auto;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .badge-red {
+    background: var(--red);
+    color: #fff;
+    font-weight: 900;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    letter-spacing: 0.6px;
+  }
+  .brand strong { font-size: 13px; }
+  .brand span { color: var(--muted); font-size: 11px; display: block; }
+
+  .cam-bar { display: flex; gap: 5px; flex-wrap: wrap; }
+  .t-btn {
+    background: rgba(30, 41, 59, 0.85);
+    color: #E2E8F0;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .t-btn:hover { border-color: var(--cyan); color: #fff; }
+  .t-btn.active { background: rgba(14, 116, 144, 0.55); border-color: var(--cyan); color: #fff; }
+  .t-btn.red-active { background: var(--red); border-color: #FCA5A5; color: #fff; }
+
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.9);
+    border: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+  .dot.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+  .dot.red { background: var(--red-bright); box-shadow: 0 0 10px var(--red-bright); }
+
+  /* Left HUD: 1 kHz Physics & Oscilloscope */
+  .left-hud {
+    position: fixed;
+    top: 66px; left: 12px;
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 15;
+    max-height: calc(100vh - 150px);
+    overflow-y: auto;
+  }
+  .hud-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    backdrop-filter: blur(12px);
+  }
+  .hud-h {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 10.5px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--cyan); margin-bottom: 7px;
+  }
+  .kpis {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 7px;
+  }
+  .kpi {
+    background: rgba(7, 11, 18, 0.72);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 8px; padding: 5px 8px;
+  }
+  .kpi .lbl { font-size: 9.5px; color: var(--muted); font-weight: 700; }
+  .kpi .val { font-family: Consolas, monospace; font-size: 13.5px; font-weight: 800; color: #fff; }
+  .kpi .sub { font-size: 9.5px; color: #64748B; }
+
+  #scopeCanvas {
+    width: 100%; height: 112px;
+    display: block;
+    background: #05080E;
+    border-radius: 8px;
+    border: 1px solid rgba(56, 189, 248, 0.2);
+  }
+  .scope-legend {
+    display: flex; justify-content: space-between; font-size: 9.5px;
+    margin-top: 4px; font-family: Consolas, monospace;
+  }
+
+  .slider-row { margin-top: 6px; }
+  .slider-lbl {
+    display: flex; justify-content: space-between;
+    font-size: 10.5px; font-weight: 700; margin-bottom: 2px; color: #CBD5E1;
+  }
+  input[type=range] {
+    width: 100%; accent-color: var(--red); cursor: pointer;
+  }
+
+  .pose-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 6px; }
+
+  /* Right HUD: Clickable Excel-Synced BOM Inspector */
+  .right-hud {
+    position: fixed;
+    top: 66px; right: 12px;
+    width: 318px;
+    max-height: calc(100vh - 150px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 15;
+  }
+  .lot-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 6px; }
+  .bom-list {
+    max-height: 278px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-right: 2px;
+  }
+  .bom-row {
+    background: rgba(7, 11, 18, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 8px;
+    padding: 5px 8px;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .bom-row:hover { border-color: var(--cyan); background: rgba(14, 116, 144, 0.18); }
+  .bom-row.selected {
+    border-color: #FACC15;
+    background: rgba(250, 204, 21, 0.14);
+    box-shadow: 0 0 12px rgba(250, 204, 21, 0.22);
+  }
+  .bom-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .bom-code {
+    font-size: 9px; font-weight: 900; padding: 1px 5px;
+    border-radius: 4px; background: #1E293B; color: var(--cyan);
+  }
+  .bom-name { font-size: 10.5px; font-weight: 700; color: #F1F5F9; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bom-price { font-family: Consolas, monospace; font-size: 11px; font-weight: 800; color: #34D399; white-space: nowrap; }
+  .bom-total-box {
+    margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .bom-detail-box {
+    font-size: 11px; line-height: 1.42; color: #CBD5E1;
+    background: rgba(7, 11, 18, 0.72);
+    border-left: 3px solid #FACC15;
+    padding: 7px 9px; border-radius: 7px;
+  }
+
+  /* Bottom Scenario Dock */
+  .dock {
+    position: fixed;
+    bottom: 10px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 6px; flex-wrap: nowrap;
+    padding: 7px 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    backdrop-filter: blur(12px);
+    z-index: 25;
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+  }
+  .d-btn {
+    background: rgba(23, 33, 51, 0.92);
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    color: #F1F5F9;
+    padding: 7px 11px;
+    border-radius: 9px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.14s;
+  }
+  .d-btn:hover { border-color: var(--cyan); background: #1E3350; transform: translateY(-1px); }
+  .d-btn.active { background: var(--red); border-color: #FCA5A5; color: #fff; }
+  .kbd {
+    font-family: Consolas, monospace; font-size: 10px;
+    background: rgba(0, 0, 0, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 1px 5px; border-radius: 4px;
+  }
+
+  /* Toast Banner */
+  .toast {
+    position: fixed;
+    top: 66px; left: 50%;
+    transform: translateX(-50%);
+    background: rgba(10, 15, 26, 0.94);
+    border: 1px solid var(--cyan);
+    color: #F8FAFC;
+    padding: 7px 15px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.22s;
+    max-width: 520px;
+    text-align: center;
+  }
+  .toast.show { opacity: 1; }
+  .toast.warn { border-color: var(--amber); color: #FDE68A; }
+  .toast.danger { border-color: var(--red-bright); color: #FECACA; }
+
+  .hidden-panels .left-hud,
+  .hidden-panels .right-hud { display: none; }
+
+  .hint-chip {
+    position: fixed;
+    bottom: 62px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 10.5px; color: rgba(148, 163, 184, 0.85);
+    background: rgba(7, 11, 18, 0.55);
+    padding: 2px 10px; border-radius: 99px;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  @media (max-width: 1120px) {
+    .left-hud, .right-hud { width: 256px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="glCanvas"></canvas>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="brand">
+    <span class="badge-red">ZIRO 3D</span>
+    <div>
+      <strong>Bản Vẽ 3D Tương Tác &amp; Mô Phỏng Cân Bằng</strong>
+      <span id="bundleMeta">224 FreeCAD Solids • Loading...</span>
+    </div>
+  </div>
+
+  <div class="cam-bar">
+    <button class="t-btn active" onclick="setCamPreset('hero', this)">3/4 Studio</button>
+    <button class="t-btn" onclick="setCamPreset('xray', this)">X-Ray Nội Thất</button>
+    <button class="t-btn" onclick="setCamPreset('side', this)">Khớp Chân IK</button>
+    <button class="t-btn" onclick="setCamPreset('rear', this)">Kill-Switch Sau</button>
+    <button class="t-btn" id="btnXray" onclick="toggleXray()">[X] X-Ray Vỏ</button>
+    <button class="t-btn active" id="btnSensors" onclick="toggleSensors()">[S] Tia Cảm Biến</button>
+    <button class="t-btn" id="btnPanels" onclick="togglePanels()">[H] Ẩn/Hiện HUD</button>
+  </div>
+
+  <div style="display:flex;gap:8px;align-items:center;">
+    <span class="status-pill"><span class="dot" id="dotState"></span><span id="lblState">STM32 1,000 Hz • BALANCE</span></span>
+  </div>
+</header>
+
+<div class="toast" id="toast"></div>
+
+<!-- LEFT HUD: 1 kHz PHYSICS TELEMETRY & CONTROLS -->
+<aside class="left-hud">
+  <div class="hud-card">
+    <div class="hud-h">
+      <span>STM32 @ 1,000 Hz Balance Telemetry</span>
+      <span id="fpsChip" style="color:#10B981;">60 FPS</span>
+    </div>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="lbl">PITCH THÂN (IMU)</div>
+        <div class="val" id="kPitch">+0.0°</div>
+        <div class="sub">ICM-42688-P SPI</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">MÔ-MEN BÁNH QDD</div>
+        <div class="val" id="kTorque">0.0 N·m</div>
+        <div class="sub">Đỉnh: 2× 9.0 N·m</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">RAIL 1 (6× QDD)</div>
+        <div class="val" id="kV24">24.1 V</div>
+        <div class="sub">6S2P 21700 (30A)</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">RAIL 2 (RPi 5)</div>
+        <div class="val" id="kV5" style="color:#34D399;">5.12 V</div>
+        <div class="sub">Buck cách ly ổn định</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">CHIỀU CAO / GỐI</div>
+        <div class="val" id="kHeight">589 mm</div>
+        <div class="sub" id="kKnee">Gối: 0.0° • Coil: 45%</div>
+      </div>
+      <div class="kpi">
+        <div class="lbl">WATCHDOG HOST</div>
+        <div class="val" id="kWdt" style="color:#34D399;">5 ms</div>
+        <div class="sub">Cắt an toàn: 100 ms</div>
+      </div>
+    </div>
+
+    <canvas id="scopeCanvas" width="276" height="112"></canvas>
+    <div class="scope-legend">
+      <span style="color:#38BDF8;">● Pitch (°)</span>
+      <span style="color:#F59E0B;">● Torque (N·m)</span>
+      <span style="color:#10B981;">● Rail 5.1V</span>
+    </div>
+  </div>
+
+  <div class="hud-card">
+    <div class="hud-h"><span>Cơ Khí Chủ Động &amp; Tách Lớp CAD</span><span id="lblExpPct">0%</span></div>
+    <div class="slider-row">
+      <div class="slider-lbl"><span>Tách lớp lắp ráp (Explode 224 solids)</span><span id="sExpVal">0%</span></div>
+      <input type="range" id="slExplode" min="0" max="100" value="0" oninput="setExplodeTarget(this.value / 100)">
+    </div>
+    <div class="slider-row">
+      <div class="slider-lbl"><span>Độ cao thân (2-Link IK Chân QDD)</span><span id="sHVal">0 mm</span></div>
+      <input type="range" id="slHeight" min="-105" max="55" value="0" oninput="setManualHeight(Number(this.value))">
+    </div>
+    <div class="slider-row">
+      <div class="slider-lbl"><span>Góc nghiêng giao tiếp (Pitch Pose)</span><span id="sPVal">0°</span></div>
+      <input type="range" id="slPitch" min="-12" max="12" value="0" oninput="setManualPitch(Number(this.value))">
+    </div>
+    <div class="pose-pills">
+      <button class="t-btn" onclick="applyPose('living')">B2C +5°</button>
+      <button class="t-btn" onclick="applyPose('study')">Học -5°</button>
+      <button class="t-btn" onclick="applyPose('cafe')">Café Tilt</button>
+    </div>
+  </div>
+</aside>
+
+<!-- RIGHT HUD: 3D ASSEMBLY SUBSYSTEM INSPECTOR -->
+<aside class="right-hud">
+  <div class="hud-card">
+    <div class="hud-h">
+      <span>Cấu Trúc Cụm Chi Tiết 3D</span>
+      <span style="color:#38BDF8;">224 Khối Đặc</span>
+    </div>
+    <div class="bom-list" id="bomList"></div>
+    <div class="bom-total-box">
+      <span style="font-size:10.5px;color:#94A3B8;font-weight:700;" id="bomTotLbl">KÍCH THƯỚC LẮP RÁP (CAD):</span>
+      <strong style="font-family:Consolas,monospace;font-size:13.5px;color:#34D399;" id="bomTotVal">589 × 368 × 282 mm</strong>
+    </div>
+  </div>
+
+  <div class="hud-card">
+    <div class="hud-h"><span>Thông Tin Cụm Đang Chọn</span><button class="t-btn" style="padding:2px 7px;font-size:10px;" onclick="selectBom(-1)">Bỏ chọn</button></div>
+    <div class="bom-detail-box" id="bomDetail">
+      Nhấp trực tiếp vào bất kỳ bộ phận nào trên robot 3D (hoặc bật <b>X-Ray [X]</b> / <b>Tách lớp [5]</b> để quan sát Pin, RPi 5, Hailo-8L, STM32 bên trong) để làm nổi bật và xem vai trò kỹ thuật.
+    </div>
+  </div>
+</aside>
+
+<div class="hint-chip">Kéo chuột trái: Xoay 360° • Chuột phải: Di chuyển • Cuộn: Phóng to/thu nhỏ • Nhấp lên robot: Xem cụm chi tiết 3D</div>
+
+<!-- BOTTOM SCENARIO DOCK -->
+<nav class="dock">
+  <button class="d-btn" onclick="triggerPush(1)"><span class="kbd">1</span> Xô Đẩy Mạnh (+38 N)</button>
+  <button class="d-btn" onclick="triggerPush(-1)"><span class="kbd">Q</span> Xô Ngược (-38 N)</button>
+  <button class="d-btn" id="btnBump" onclick="triggerBump()"><span class="kbd">2</span> Leo Gờ Thảm 15 mm</button>
+  <button class="d-btn" id="btnWdt" onclick="toggleWatchdog()"><span class="kbd">3</span> Treo Linux &gt;100ms (Hạ chân)</button>
+  <button class="d-btn" onclick="cyclePose()"><span class="kbd">4</span> Đổi Tư Thế Tương Tác</button>
+  <button class="d-btn" id="btnExp" onclick="toggleExplode()"><span class="kbd">5</span> Tách Lớp Mô-Đun (224 Khối)</button>
+  <button class="d-btn" id="btnKill" onclick="toggleKillSwitch()"><span class="kbd">Space</span> Ngắt Cứng Cam/Mic</button>
+</nav>
+
+<!-- OFFLINE ZERO-CORS 224-SOLID CAD BUNDLE -->
+<script src="./ziro_3d_twin_meshes.js"></script>
+
+<script>
+(function () {
+  "use strict";
+
+  const BUNDLE = window.ZIRO_CAD_BUNDLE;
+  if (!BUNDLE) {
+    document.body.innerHTML = "<h2 style='color:#fff;padding:40px;'>Không tìm thấy ziro_3d_twin_meshes.js cùng thư mục!</h2>";
+    return;
+  }
+
+  const KIN = BUNDLE.kinematics;
+  const MATS = BUNDLE.materials;
+  const BOM = BUNDLE.bom;
+  document.getElementById("bundleMeta").textContent =
+    `${BUNDLE.totalSolids} FreeCAD Solids • ${BUNDLE.totalTriangles.toLocaleString()} tris • 100% Offline WebGL2`;
+
+  // =========================================================================
+  // 1. COLUMN-MAJOR 4x4 MATRIX & VECTOR MATH (Z-UP, EXACT MM)
+  // =========================================================================
+  function mat4Id() {
+    return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]);
+  }
+  function mat4Mul(a, b, out) {
+    out = out || new Float32Array(16);
+    const a00=a[0],a01=a[1],a02=a[2],a03=a[3],a10=a[4],a11=a[5],a12=a[6],a13=a[7],
+          a20=a[8],a21=a[9],a22=a[10],a23=a[11],a30=a[12],a31=a[13],a32=a[14],a33=a[15];
+    for (let c = 0; c < 4; c++) {
+      const i = c * 4;
+      const b0=b[i],b1=b[i+1],b2=b[i+2],b3=b[i+3];
+      out[i]   = a00*b0 + a10*b1 + a20*b2 + a30*b3;
+      out[i+1] = a01*b0 + a11*b1 + a21*b2 + a31*b3;
+      out[i+2] = a02*b0 + a12*b1 + a22*b2 + a32*b3;
+      out[i+3] = a03*b0 + a13*b1 + a23*b2 + a33*b3;
+    }
+    return out;
+  }
+  function mat4T(x, y, z) {
+    return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1]);
+  }
+  function mat4S(sx, sy, sz) {
+    return new Float32Array([sx,0,0,0, 0,sy,0,0, 0,0,sz,0, 0,0,0,1]);
+  }
+  function mat4Rx(rad) {
+    const c = Math.cos(rad), s = Math.sin(rad);
+    return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]);
+  }
+  function mat4Ry(rad) {
+    const c = Math.cos(rad), s = Math.sin(rad);
+    return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);
+  }
+  function mat4Rz(rad) {
+    const c = Math.cos(rad), s = Math.sin(rad);
+    return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]);
+  }
+  function mat4RotAbout(px, py, pz, rMat) {
+    return mat4Mul(mat4T(px, py, pz), mat4Mul(rMat, mat4T(-px, -py, -pz)));
+  }
+  function transformPt(m, p) {
+    return [
+      m[0]*p[0] + m[4]*p[1] + m[8]*p[2]  + m[12],
+      m[1]*p[0] + m[5]*p[1] + m[9]*p[2]  + m[13],
+      m[2]*p[0] + m[6]*p[1] + m[10]*p[2] + m[14],
+    ];
+  }
+  function v3Sub(a, b) { return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+  function v3Dot(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+  function v3Cross(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+  function v3Norm(a) {
+    const l = Math.hypot(a[0], a[1], a[2]) || 1;
+    return [a[0]/l, a[1]/l, a[2]/l];
+  }
+  function mat4InvertAffine(m) {
+    // General 4x4 affine inversion (supports uniform/non-uniform scale + rotation + translation)
+    const a00=m[0],a01=m[4],a02=m[8],a03=m[12];
+    const a10=m[1],a11=m[5],a12=m[9],a13=m[13];
+    const a20=m[2],a21=m[6],a22=m[10],a23=m[14];
+    const b01 = a22*a11 - a12*a21;
+    const b11 = -a22*a10 + a12*a20;
+    const b21 = a21*a10 - a11*a20;
+    const det = a00*b01 + a01*b11 + a02*b21;
+    if (Math.abs(det) < 1e-10) return mat4Id();
+    const id = 1 / det;
+    const r00=b01*id, r01=(-a22*a01+a02*a21)*id, r02=(a12*a01-a02*a11)*id;
+    const r10=b11*id, r11=(a22*a00-a02*a20)*id,  r12=(-a12*a00+a02*a10)*id;
+    const r20=b21*id, r21=(-a21*a00+a01*a20)*id, r22=(a11*a00-a01*a10)*id;
+    return new Float32Array([
+      r00, r10, r20, 0,
+      r01, r11, r21, 0,
+      r02, r12, r22, 0,
+      -(r00*a03 + r01*a13 + r02*a23),
+      -(r10*a03 + r11*a13 + r12*a23),
+      -(r20*a03 + r21*a13 + r22*a23),
+      1
+    ]);
+  }
+  function mat4Perspective(fovRad, aspect, near, far) {
+    const f = 1 / Math.tan(fovRad / 2);
+    const nf = 1 / (near - far);
+    return new Float32Array([f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0]);
+  }
+  function mat4LookAt(eye, target, up) {
+    const z = v3Norm(v3Sub(eye, target));
+    const x = v3Norm(v3Cross(up, z));
+    const y = v3Cross(z, x);
+    return new Float32Array([
+      x[0], y[0], z[0], 0,
+      x[1], y[1], z[1], 0,
+      x[2], y[2], z[2], 0,
+      -v3Dot(x, eye), -v3Dot(y, eye), -v3Dot(z, eye), 1
+    ]);
+  }
+  function mat4InvertVP(vp) {
+    // Full 4x4 inverse for ray unprojection
+    const m = vp, inv = new Float32Array(16);
+    inv[0] = m[5]*m[10]*m[15] - m[5]*m[11]*m[14] - m[9]*m[6]*m[15] + m[9]*m[7]*m[14] + m[13]*m[6]*m[11] - m[13]*m[7]*m[10];
+    inv[4] = -m[4]*m[10]*m[15] + m[4]*m[11]*m[14] + m[8]*m[6]*m[15] - m[8]*m[7]*m[14] - m[12]*m[6]*m[11] + m[12]*m[7]*m[10];
+    inv[8] = m[4]*m[9]*m[15] - m[4]*m[11]*m[13] - m[8]*m[5]*m[15] + m[8]*m[7]*m[13] + m[12]*m[5]*m[11] - m[12]*m[7]*m[9];
+    inv[12] = -m[4]*m[9]*m[14] + m[4]*m[10]*m[13] + m[8]*m[5]*m[14] - m[8]*m[6]*m[13] - m[12]*m[5]*m[10] + m[12]*m[6]*m[9];
+    inv[1] = -m[1]*m[10]*m[15] + m[1]*m[11]*m[14] + m[9]*m[2]*m[15] - m[9]*m[3]*m[14] - m[13]*m[2]*m[11] + m[13]*m[3]*m[10];
+    inv[5] = m[0]*m[10]*m[15] - m[0]*m[11]*m[14] - m[8]*m[2]*m[15] + m[8]*m[3]*m[14] + m[12]*m[2]*m[11] - m[12]*m[3]*m[10];
+    inv[9] = -m[0]*m[9]*m[15] + m[0]*m[11]*m[13] + m[8]*m[1]*m[15] - m[8]*m[3]*m[13] - m[12]*m[1]*m[11] + m[12]*m[3]*m[9];
+    inv[13] = m[0]*m[9]*m[14] - m[0]*m[10]*m[13] - m[8]*m[1]*m[14] + m[8]*m[2]*m[13] + m[12]*m[1]*m[10] - m[12]*m[2]*m[9];
+    inv[2] = m[1]*m[6]*m[15] - m[1]*m[7]*m[14] - m[5]*m[2]*m[15] + m[5]*m[3]*m[14] + m[13]*m[2]*m[7] - m[13]*m[3]*m[6];
+    inv[6] = -m[0]*m[6]*m[15] + m[0]*m[7]*m[14] + m[4]*m[2]*m[15] - m[4]*m[3]*m[14] - m[12]*m[2]*m[7] + m[12]*m[3]*m[6];
+    inv[10] = m[0]*m[5]*m[15] - m[0]*m[7]*m[13] - m[4]*m[1]*m[15] + m[4]*m[3]*m[13] + m[12]*m[1]*m[7] - m[12]*m[3]*m[5];
+    inv[14] = -m[0]*m[5]*m[14] + m[0]*m[6]*m[13] + m[4]*m[1]*m[14] - m[4]*m[2]*m[13] - m[12]*m[1]*m[6] + m[12]*m[2]*m[5];
+    inv[3] = -m[1]*m[6]*m[11] + m[1]*m[7]*m[10] + m[5]*m[2]*m[11] - m[5]*m[3]*m[10] - m[9]*m[2]*m[7] + m[9]*m[3]*m[6];
+    inv[7] = m[0]*m[6]*m[11] - m[0]*m[7]*m[10] - m[4]*m[2]*m[11] + m[4]*m[3]*m[10] + m[8]*m[2]*m[7] - m[8]*m[3]*m[6];
+    inv[11] = -m[0]*m[5]*m[11] + m[0]*m[7]*m[9] + m[4]*m[1]*m[11] - m[4]*m[3]*m[9] - m[8]*m[1]*m[7] + m[8]*m[3]*m[5];
+    inv[15] = m[0]*m[5]*m[10] - m[0]*m[6]*m[9] - m[4]*m[1]*m[10] + m[4]*m[2]*m[9] + m[8]*m[1]*m[6] - m[8]*m[2]*m[5];
+    let det = m[0]*inv[0] + m[1]*inv[4] + m[2]*inv[8] + m[3]*inv[12];
+    if (Math.abs(det) < 1e-12) return mat4Id();
+    det = 1 / det;
+    for (let i = 0; i < 16; i++) inv[i] *= det;
+    return inv;
+  }
+  function unproject(ndcX, ndcY, ndcZ, invVP) {
+    const x = invVP[0]*ndcX + invVP[4]*ndcY + invVP[8]*ndcZ  + invVP[12];
+    const y = invVP[1]*ndcX + invVP[5]*ndcY + invVP[9]*ndcZ  + invVP[13];
+    const z = invVP[2]*ndcX + invVP[6]*ndcY + invVP[10]*ndcZ + invVP[14];
+    const w = invVP[3]*ndcX + invVP[7]*ndcY + invVP[11]*ndcZ + invVP[15];
+    return [x/w, y/w, z/w];
+  }
+
+  function makeBasisMatrix(p0, p1) {
+    const u = v3Norm(v3Sub(p1, p0));
+    // Orthogonalize lateral +Y axis against u
+    let vy = [0, 1, 0];
+    const d = v3Dot(vy, u);
+    let v = v3Norm([vy[0] - d*u[0], vy[1] - d*u[1], vy[2] - d*u[2]]);
+    const w = v3Cross(u, v);
+    return new Float32Array([
+      u[0], u[1], u[2], 0,
+      v[0], v[1], v[2], 0,
+      w[0], w[1], w[2], 0,
+      p0[0], p0[1], p0[2], 1
+    ]);
+  }
+  function makeLinkTransform(localOrigin, worldOrigin, localAng, worldAng) {
+    const dth = worldAng - localAng;
+    const r = mat4Ry(-dth);
+    const rotLo = transformPt(r, localOrigin);
+    r[12] = worldOrigin[0] - rotLo[0];
+    r[13] = worldOrigin[1] - rotLo[1];
+    r[14] = worldOrigin[2] - rotLo[2];
+    return r;
+  }
+
+  // Exact 2-link IK in sagittal XZ plane (knee rearward -X)
+  const L_THIGH = Math.hypot(KIN.kneeX - KIN.hipX, KIN.kneeZ - KIN.hipZ); // 160.8011 mm
+  const L_SHIN  = Math.hypot(KIN.wheelX - KIN.kneeX, KIN.wheelZ - KIN.kneeZ); // 184.0109 mm
+  const TH_THIGH_0 = Math.atan2(KIN.kneeZ - KIN.hipZ, KIN.kneeX - KIN.hipX);
+  const TH_SHIN_0  = Math.atan2(KIN.wheelZ - KIN.kneeZ, KIN.wheelX - KIN.kneeX);
+
+  function solve2LinkIK(hx, hz, ax, az) {
+    let dx = ax - hx, dz = az - hz;
+    let r = Math.hypot(dx, dz);
+    const rMax = L_THIGH + L_SHIN - 1.5;
+    const rMin = Math.abs(L_THIGH - L_SHIN) + 1.5;
+    if (r > rMax) { dx *= rMax / r; dz *= rMax / r; r = rMax; }
+    if (r < rMin) { dx *= rMin / r; dz *= rMin / r; r = rMin; }
+    const cosA = Math.max(-1, Math.min(1, (L_THIGH*L_THIGH + r*r - L_SHIN*L_SHIN) / (2 * L_THIGH * r)));
+    const alpha = Math.acos(cosA);
+    const base = Math.atan2(dz, dx);
+    const thThigh = base - alpha;
+    const kx = hx + L_THIGH * Math.cos(thThigh);
+    const kz = hz + L_THIGH * Math.sin(thThigh);
+    const thShin = Math.atan2(az - kz, ax - kx);
+    return { kx, kz, thThigh, thShin };
+  }
+
+  // =========================================================================
+  // 2. WEBGL2 INITIALIZATION & SHADERS
+  // =========================================================================
+  const canvas = document.getElementById("glCanvas");
+  const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
+  if (!gl) {
+    document.body.innerHTML = "<h2 style='color:#fff;padding:40px;'>Trình duyệt không hỗ trợ WebGL2!</h2>";
+    return;
+  }
+
+  function compileShader(type, src) {
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, src);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(sh));
+    }
+    return sh;
+  }
+  function createProgram(vs, fs) {
+    const p = gl.createProgram();
+    gl.attachShader(p, compileShader(gl.VERTEX_SHADER, vs));
+    gl.attachShader(p, compileShader(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(p));
+    return p;
+  }
+
+  // PBR-inspired Studio Mesh Shader
+  const PBR_VS = `#version 300 es
+  precision highp float;
+  layout(location=0) in vec3 aPos;
+  layout(location=1) in vec3 aNrm;
+  uniform mat4 uModel;
+  uniform mat4 uVP;
+  out vec3 vWorldPos;
+  out vec3 vWorldNrm;
+  void main() {
+    vec4 wp = uModel * vec4(aPos, 1.0);
+    vWorldPos = wp.xyz;
+    vWorldNrm = normalize(mat3(uModel) * aNrm);
+    gl_Position = uVP * wp;
+  }`;
+
+  const PBR_FS = `#version 300 es
+  precision highp float;
+  in vec3 vWorldPos;
+  in vec3 vWorldNrm;
+  uniform vec3 uCamPos;
+  uniform vec3 uColor;
+  uniform float uMetal;
+  uniform float uRough;
+  uniform float uAlpha;
+  uniform vec3 uEmissive;
+  uniform float uHighlight;
+  out vec4 fragColor;
+
+  void main() {
+    vec3 N = normalize(vWorldNrm);
+    vec3 V = normalize(uCamPos - vWorldPos);
+    if (!gl_FrontFacing) N = -N;
+
+    // 3-point studio lighting (key warm, fill cool sky, sharp rim)
+    vec3 L1 = normalize(vec3(0.75, -0.58, 0.85));
+    vec3 L2 = normalize(vec3(-0.65, 0.72, 0.50));
+    vec3 L3 = normalize(vec3(-0.85, -0.35, 0.40));
+
+    vec3 F0 = mix(vec3(0.04), uColor, uMetal);
+    float shin = mix(110.0, 10.0, clamp(uRough, 0.05, 1.0));
+    float specBoost = mix(0.28, 1.45, uMetal) * mix(1.6, 0.3, uRough);
+
+    // Key
+    float ndl1 = max(dot(N, L1), 0.0);
+    vec3 H1 = normalize(L1 + V);
+    float s1 = pow(max(dot(N, H1), 0.0), shin) * specBoost * ndl1;
+    // Fill
+    float ndl2 = max(dot(N, L2), 0.0);
+    vec3 H2 = normalize(L2 + V);
+    float s2 = pow(max(dot(N, H2), 0.0), shin * 0.6) * specBoost * 0.35 * ndl2;
+    // Rim
+    float ndl3 = max(dot(N, L3), 0.0);
+    float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
+
+    // Procedural studio hemisphere environment bounce
+    float upFactor = N.z * 0.5 + 0.5;
+    vec3 envDiff = mix(vec3(0.11, 0.14, 0.20), vec3(0.50, 0.56, 0.66), upFactor);
+    vec3 R = reflect(-V, N);
+    float rUp = R.z * 0.5 + 0.5;
+    vec3 envSpec = mix(vec3(0.08, 0.10, 0.15), vec3(0.75, 0.82, 0.94), pow(rUp, 1.6)) * (0.35 + 0.65 * fresnel);
+    // Bright studio overhead strip reflection
+    float strip = smoothstep(0.62, 0.96, dot(R, normalize(vec3(0.3, -0.2, 0.93)))) * mix(0.95, 0.1, uRough);
+    envSpec += vec3(0.85, 0.90, 1.0) * strip * (0.4 + 0.6 * uMetal);
+
+    vec3 diff = uColor * (1.0 - uMetal * 0.72) * (envDiff * 0.58 + ndl1 * vec3(1.02, 0.98, 0.93) * 0.95 + ndl2 * vec3(0.68, 0.80, 0.98) * 0.42 + ndl3 * vec3(0.7, 0.8, 1.0) * 0.25);
+    vec3 spec = mix(vec3(1.0), F0, uMetal) * (s1 * vec3(1.0, 0.98, 0.94) + s2 * vec3(0.7, 0.84, 1.0) + envSpec * mix(0.25, 0.85, uMetal));
+    vec3 col = diff + spec + uEmissive;
+
+    // Slight fresnel boost for translucent glass / X-ray shell
+    float alpha = uAlpha;
+    if (alpha < 0.99) {
+      alpha = clamp(alpha + fresnel * 0.34, 0.08, 0.88);
+    }
+
+    // Selected BOM gold-cyan glow outline
+    if (uHighlight > 0.5) {
+      col = mix(col, vec3(1.0, 0.84, 0.18), 0.32 + 0.28 * fresnel);
+      col += vec3(0.45, 0.36, 0.05) * (0.6 + 0.4 * uHighlight);
+    }
+
+    // Subtle tone-mapping + gamma
+    col = col / (col + vec3(0.85));
+    col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
+    // Re-brighten cleanly
+    col *= 1.18;
+    fragColor = vec4(col, alpha);
+  }`;
+
+  // Textured Quad Shader (Live 60 FPS LED Dot-Matrix Face)
+  const TEX_VS = `#version 300 es
+  precision highp float;
+  layout(location=0) in vec3 aPos;
+  layout(location=1) in vec2 aUv;
+  uniform mat4 uModel;
+  uniform mat4 uVP;
+  out vec2 vUv;
+  void main() {
+    vUv = aUv;
+    gl_Position = uVP * uModel * vec4(aPos, 1.0);
+  }`;
+  const TEX_FS = `#version 300 es
+  precision highp float;
+  in vec2 vUv;
+  uniform sampler2D uTex;
+  out vec4 fragColor;
+  void main() {
+    fragColor = texture(uTex, vUv);
+  }`;
+
+  // Studio Scrolling Floor Grid Shader
+  const FLOOR_VS = `#version 300 es
+  precision highp float;
+  layout(location=0) in vec3 aPos;
+  uniform mat4 uVP;
+  out vec3 vPos;
+  void main() {
+    vPos = aPos;
+    gl_Position = uVP * vec4(aPos, 1.0);
+  }`;
+  const FLOOR_FS = `#version 300 es
+  precision highp float;
+  in vec3 vPos;
+  uniform float uScrollX;
+  uniform vec2 uWheelPos;
+  uniform float uBumpOn;
+  uniform float uBumpX;
+  out vec4 fragColor;
+  void main() {
+    float wx = vPos.x + uScrollX;
+    float wy = vPos.y;
+    // Fine 100mm grid + bold 500mm grid
+    vec2 g1 = abs(fract(vec2(wx, wy) / 100.0 - 0.5) - 0.5) / max(fwidth(vec2(wx, wy) / 100.0), 0.0001);
+    float l1 = 1.0 - min(min(g1.x, g1.y), 1.0);
+    vec2 g2 = abs(fract(vec2(wx, wy) / 500.0 - 0.5) - 0.5) / max(fwidth(vec2(wx, wy) / 500.0), 0.0001);
+    float l2 = 1.0 - min(min(g2.x, g2.y), 1.0);
+
+    float dist = length(vPos.xy);
+    float fade = 1.0 - smoothstep(900.0, 2900.0, dist);
+    vec3 base = mix(vec3(0.05, 0.075, 0.12), vec3(0.095, 0.125, 0.185), exp(-dist * dist / 900000.0));
+    vec3 col = base + vec3(0.06, 0.10, 0.16) * l1 * 0.45 + vec3(0.14, 0.24, 0.36) * l2 * 0.72;
+
+    // Soft grounded contact shadow under both wheels
+    float dL = length((vPos.xy - vec2(uWheelPos.x,  166.0)) * vec2(1.0, 1.35));
+    float dR = length((vPos.xy - vec2(uWheelPos.x, -166.0)) * vec2(1.0, 1.35));
+    float sh = 1.0 - 0.62 * max(exp(-dL*dL/16500.0), exp(-dR*dR/16500.0));
+    float dB = length((vPos.xy - vec2(uWheelPos.x - 10.0, 0.0)) * vec2(0.85, 0.78));
+    sh *= (1.0 - 0.36 * exp(-dB*dB/62000.0));
+    col *= sh;
+
+    // Highlight floor zone at +110..+320mm ahead when bump mode runs
+    if (uBumpOn > 0.5) {
+      float dx = abs(vPos.x - uBumpX);
+      if (dx < 26.0 && abs(wy) < 380.0) col += vec3(0.25, 0.16, 0.03);
+    }
+
+    col = mix(vec3(0.028, 0.043, 0.070), col, fade);
+    fragColor = vec4(col, 1.0);
+  }`;
+
+  // Simple Flat Color / Additive Shader (Sensor Frustums + Floor Bump)
+  const FLAT_VS = `#version 300 es
+  precision highp float;
+  layout(location=0) in vec3 aPos;
+  uniform mat4 uModel;
+  uniform mat4 uVP;
+  void main() { gl_Position = uVP * uModel * vec4(aPos, 1.0); }`;
+  const FLAT_FS = `#version 300 es
+  precision highp float;
+  uniform vec4 uColor;
+  out vec4 fragColor;
+  void main() { fragColor = uColor; }`;
+
+  const pbrProg = createProgram(PBR_VS, PBR_FS);
+  const texProg = createProgram(TEX_VS, TEX_FS);
+  const floorProg = createProgram(FLOOR_VS, FLOOR_FS);
+  const flatProg = createProgram(FLAT_VS, FLAT_FS);
+
+  // =========================================================================
+  // 3. DECODE BASE64 224-SOLID CAD BUNDLE INTO GPU VAOS + RAYCAST DATA
+  // =========================================================================
+  function b64ToBytes(b64) {
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return bytes;
+  }
+
+  const meshes = BUNDLE.groups.map((g) => {
+    const posI16 = new Int16Array(b64ToBytes(g.pos).buffer);
+    const nrmI8  = new Int8Array(b64ToBytes(g.nrm).buffer);
+    const idxBuf = g.idx32
+      ? new Uint32Array(b64ToBytes(g.idx).buffer)
+      : new Uint16Array(b64ToBytes(g.idx).buffer);
+
+    const sx = (g.bmax[0] - g.bmin[0]) || 1e-4;
+    const sy = (g.bmax[1] - g.bmin[1]) || 1e-4;
+    const sz = (g.bmax[2] - g.bmin[2]) || 1e-4;
+
+    const posF32 = new Float32Array(g.vCount * 3);
+    const nrmF32 = new Float32Array(g.vCount * 3);
+    for (let i = 0; i < g.vCount; i++) {
+      const k = i * 3;
+      posF32[k]   = ((posI16[k]   + 32768) / 65535) * sx + g.bmin[0];
+      posF32[k+1] = ((posI16[k+1] + 32768) / 65535) * sy + g.bmin[1];
+      posF32[k+2] = ((posI16[k+2] + 32768) / 65535) * sz + g.bmin[2];
+      nrmF32[k]   = nrmI8[k]   / 127;
+      nrmF32[k+1] = nrmI8[k+1] / 127;
+      nrmF32[k+2] = nrmI8[k+2] / 127;
+    }
+
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const vbP = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbP);
+    gl.bufferData(gl.ARRAY_BUFFER, posF32, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+    const vbN = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbN);
+    gl.bufferData(gl.ARRAY_BUFFER, nrmF32, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+
+    const ib = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idxBuf, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+
+    return {
+      ...g,
+      matProp: MATS[g.mat],
+      vao,
+      idxType: g.idx32 ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT,
+      posF32,
+      idxBuf,
+      modelMat: mat4Id(),
+    };
+  });
+
+  // Floor quad VAO
+  const floorVao = gl.createVertexArray();
+  gl.bindVertexArray(floorVao);
+  const fvb = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, fvb);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    -3200,-3200,0,  3200,-3200,0,  3200,3200,0,
+    -3200,-3200,0,  3200, 3200,0, -3200,3200,0
+  ]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+
+  // Live 3D LCD Screen Quad VAO (mapped to exact screen_lcd_panel front face X=118.6, Y=[-99..99], Z=[335..513])
+  const hw = KIN.lcdSize[0] / 2, hh = KIN.lcdSize[1] / 2;
+  const lc = KIN.lcdCenter;
+  const lcdVao = gl.createVertexArray();
+  gl.bindVertexArray(lcdVao);
+  const lvb = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, lvb);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    // x, y, z, u, v (viewer facing +X sees +Y on RIGHT, +Z UP)
+    lc[0], lc[1]-hw, lc[2]-hh,  0, 0,
+    lc[0], lc[1]+hw, lc[2]-hh,  1, 0,
+    lc[0], lc[1]+hw, lc[2]+hh,  1, 1,
+    lc[0], lc[1]-hw, lc[2]-hh,  0, 0,
+    lc[0], lc[1]+hw, lc[2]+hh,  1, 1,
+    lc[0], lc[1]-hw, lc[2]+hh,  0, 1,
+  ]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 20, 0);
+  gl.enableVertexAttribArray(1);
+  gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 20, 12);
+
+  // Offscreen 64x58 LED Dot-Matrix Canvas Texture
+  const lcdCanvas = document.createElement("canvas");
+  lcdCanvas.width = 512;
+  lcdCanvas.height = 464;
+  const lcdCtx = lcdCanvas.getContext("2d");
+  const lcdTex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, lcdTex);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+  // Reusable dynamic flat-geometry VAO for bump & sensor frustums
+  const dynVao = gl.createVertexArray();
+  gl.bindVertexArray(dynVao);
+  const dynBuf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+
+  // Precompute 15mm Floor Threshold Bump Box (50mm wide x 760mm deep x 15mm high)
+  function makeBoxTris(cx, cy, cz, sx, sy, sz) {
+    const x0=cx-sx/2,x1=cx+sx/2,y0=cy-sy/2,y1=cy+sy/2,z0=cz-sz/2,z1=cz+sz/2;
+    return new Float32Array([
+      // top
+      x0,y0,z1, x1,y0,z1, x1,y1,z1,  x0,y0,z1, x1,y1,z1, x0,y1,z1,
+      // front
+      x1,y0,z0, x1,y0,z1, x1,y1,z1,  x1,y0,z0, x1,y1,z1, x1,y1,z0,
+      // back
+      x0,y0,z0, x0,y1,z0, x0,y1,z1,  x0,y0,z0, x0,y1,z1, x0,y0,z1,
+      // left/right
+      x0,y1,z0, x1,y1,z0, x1,y1,z1,  x0,y1,z0, x1,y1,z1, x0,y1,z1,
+      x0,y0,z0, x0,y0,z1, x1,y0,z1,  x0,y0,z0, x1,y0,z1, x1,y0,z0,
+    ]);
+  }
+  const bumpTris = makeBoxTris(0, 0, 7.5, 58, 820, 15);
+  const bumpVao = gl.createVertexArray();
+  gl.bindVertexArray(bumpVao);
+  const bvb = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bvb);
+  gl.bufferData(gl.ARRAY_BUFFER, bumpTris, gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);
+  gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+
+  // Precompute Wide-Cam -20° (140° H × 100° V) pyramid frustum in torso local space
+  const camO = KIN.camOrigin;
+  const fLen = 460;
+  const halfH = Math.tan(50 * Math.PI / 180) * fLen; // vertical half angle (clipped floor-side)
+  const halfW = Math.tan(58 * Math.PI / 180) * fLen; // horizontal visual width
+  const camRot = mat4Mul(mat4T(camO[0], camO[1], camO[2]), mat4Ry(20 * Math.PI / 180)); // tilt down 20 deg!
+  const fc = [
+    [0,0,0],
+    [fLen, -halfW, -halfH],
+    [fLen,  halfW, -halfH],
+    [fLen,  halfW,  halfH],
+    [fLen, -halfW,  halfH],
+  ].map(p => {
+    const w = transformPt(camRot, p);
+    if (w[2] < 2) w[2] = 2; // clip nicely to floor plane!
+    return w;
+  });
+  const camConeTris = new Float32Array([
+    ...fc[0], ...fc[1], ...fc[2],
+    ...fc[0], ...fc[2], ...fc[3],
+    ...fc[0], ...fc[3], ...fc[4],
+    ...fc[0], ...fc[4], ...fc[1],
+  ]);
+  const camEdgeLines = new Float32Array([
+    ...fc[0],...fc[1], ...fc[0],...fc[2], ...fc[0],...fc[3], ...fc[0],...fc[4],
+    ...fc[1],...fc[2], ...fc[2],...fc[3], ...fc[3],...fc[4], ...fc[4],...fc[1],
+  ]);
+  // Dual VL53L1X Cliff ToF beams
+  const tofLines = new Float32Array([
+    118,  34, 302,  215,  55, 2,
+    118, -34, 302,  215, -55, 2,
+  ]);
+
+  // =========================================================================
+  // 4. SIMULATION STATE (1,000 Hz STM32 INVERTED PENDULUM + 2-LINK IK)
+  // =========================================================================
+  const sim = {
+    // Inverted pendulum state (SI meters/radians/seconds)
+    x: 0, v: 0,
+    theta: 0, omega: 0, // +theta = torso leaning forward (+X)
+    xTarget: 0,
+    wheelPhi: 0,
+    lidarAng: 0,
+    scrollXmm: 0,
+    torqueNm: 0, // per wheel QDD
+    v24: 24.1,
+    v5: 5.12,
+
+    // Posture & Explode
+    dz: 0, dzTarget: 0,
+    manualPitchDeg: 0, manualPitchTarget: 0,
+    rollDeg: 0, rollTarget: 0,
+    explodeT: 0, explodeTarget: 0,
+
+    // Modes
+    xray: false,
+    showSensors: true,
+    watchdog: false,
+    watchdogTimer: 0,
+    killSwitch: false,
+    expr: "happy",
+    poseIdx: 0,
+
+    // Floor bump climb scenario
+    bumpActive: false,
+    bumpXmm: 520,
+    bumpZmm: 0,
+    suspLagMm: 0,
+
+    // Camera orbit (spherical around target in mm, Z-up)
+    camAz: -0.68,
+    camEl: 0.28,
+    camDist: 1180,
+    camTarget: [0, 0, 290],
+    camGoalAz: -0.68,
+    camGoalEl: 0.28,
+    camGoalDist: 1180,
+    camGoalTarget: [0, 0, 290],
+    camLerp: false,
+
+    // BOM Inspector
+    selectedBom: -1,
+    bomLot: "b100",
+    kneeDegDisplay: 0,
+    blink: 0,
+  };
+
+  // Telemetry ring buffer for real-time oscilloscope
+  const HIST = 140;
+  const histPitch = new Float32Array(HIST);
+  const histTorque = new Float32Array(HIST);
+  const histV5 = new Float32Array(HIST).fill(5.12);
+  let histPtr = 0;
+
+  let toastTimer = null;
+  function showToast(msg, cls = "") {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.className = "toast show " + cls;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
+  }
+
+  // Exact 1 kHz physics step (dt = 0.001 s)
+  const g = 9.81, mB = 7.4, mW = 1.6, rW = 0.070;
+  function stepPhysics1kHz(dt) {
+    const hCom = Math.max(0.24, (345 + sim.dz) * 0.001);
+    const Ieff = mB * hCom * hCom * 0.42 + 0.14;
+
+    if (sim.watchdog) {
+      sim.watchdogTimer += dt;
+      // First 0.42s: active STM32 braking + folding hips/knees down!
+      sim.dzTarget = -105;
+      sim.manualPitchTarget = -4.5;
+      if (sim.watchdogTimer < 0.48) {
+        const F = 200 * sim.theta + 54 * sim.omega + 28 * sim.v;
+        sim.torqueNm = Math.max(-9.0, Math.min(9.0, F * rW * 0.5));
+        const Ftot = (sim.torqueNm * 2) / rW;
+        const a = (Ftot - 2.2 * sim.v) / (mB + mW);
+        const thdd = (mB * g * hCom * Math.sin(sim.theta) - mB * hCom * a * Math.cos(sim.theta) - 3.6 * sim.omega) / Ieff;
+        sim.v += a * dt;
+        sim.omega += thdd * dt;
+        sim.theta = Math.max(-0.35, Math.min(0.35, sim.theta + sim.omega * dt));
+      } else {
+        // Seated safely on low chassis rest -> QDD torque cut to 0.0 N·m!
+        sim.v *= Math.exp(-8 * dt);
+        sim.omega *= Math.exp(-10 * dt);
+        sim.theta *= Math.exp(-7 * dt);
+        sim.torqueNm *= Math.exp(-10 * dt);
+      }
+    } else {
+      // Smooth LQR inverted-pendulum balance @ 1 kHz
+      let vRef = 0;
+      if (sim.bumpActive) {
+        // Cruise forward over the 15 mm bump
+        sim.bumpXmm -= 460 * dt;
+        if (sim.bumpXmm < -580) {
+          sim.bumpActive = false;
+          sim.bumpZmm = 0;
+          document.getElementById("btnBump").classList.remove("active");
+          showToast("✅ Đã vượt gờ thảm 15 mm êm ái — Khớp gối QDD + Coilover hấp thụ xung lực!");
+        }
+        // Smooth bump height profile under wheel at X=0
+        const d = Math.abs(sim.bumpXmm);
+        sim.bumpZmm = d < 32 ? 15 * Math.cos((d / 32) * Math.PI * 0.5) : 0;
+        sim.scrollXmm += 460 * dt;
+        sim.wheelPhi += (460 / 70) * dt;
+        vRef = 0;
+      } else {
+        sim.bumpZmm *= Math.exp(-14 * dt);
+      }
+
+      // Active suspension: wheel rises +15mm while torso stays smoothly isolated!
+      const suspTarget = sim.bumpZmm * 0.25;
+      sim.suspLagMm += (suspTarget - sim.suspLagMm) * Math.min(1, 7.5 * dt);
+
+      const K_th = 225, K_w = 56, K_x = 18, K_v = 28;
+      let Fcmd = K_th * sim.theta + K_w * sim.omega + K_x * (sim.x - sim.xTarget) + K_v * (sim.v - vRef);
+      const tauEach = Math.max(-9.0, Math.min(9.0, (Fcmd * rW) * 0.5));
+      const Ftot = (tauEach * 2) / rW;
+      sim.torqueNm = tauEach;
+
+      // Coupled 2x2 rigid-body inverted pendulum solve
+      const c = Math.cos(sim.theta), s = Math.sin(sim.theta);
+      const ml = mB * hCom;
+      const m11 = mW + mB, m12 = ml * c;
+      const m21 = ml * c,  m22 = Ieff;
+      const r1 = Ftot - 2.0 * sim.v + ml * sim.omega * sim.omega * s;
+      const r2 = mB * g * hCom * s - 2.8 * sim.omega;
+      const det = m11 * m22 - m12 * m21;
+      const a = (r1 * m22 - r2 * m12) / det;
+      const thdd = (m11 * r2 - m21 * r1) / det;
+
+      sim.v += a * dt;
+      sim.x += sim.v * dt;
+      sim.omega += thdd * dt;
+      sim.theta = Math.max(-0.42, Math.min(0.42, sim.theta + sim.omega * dt));
+      if (!sim.bumpActive) {
+        sim.scrollXmm += sim.v * 1000 * dt;
+        sim.wheelPhi += (sim.v / rW) * dt;
+      }
+      // Slowly return visual scroll anchor near 0
+      sim.xTarget *= Math.exp(-0.2 * dt);
+    }
+
+    // Smooth height, pose, and explode transitions
+    sim.dz += (sim.dzTarget - sim.dz) * Math.min(1, 5.5 * dt);
+    sim.manualPitchDeg += (sim.manualPitchTarget - sim.manualPitchDeg) * Math.min(1, 5.0 * dt);
+    sim.rollDeg += (sim.rollTarget - sim.rollDeg) * Math.min(1, 5.0 * dt);
+    sim.explodeT += (sim.explodeTarget - sim.explodeT) * Math.min(1, 6.2 * dt);
+
+    // 10 Hz LD19 LiDAR spin
+    sim.lidarAng += 2 * Math.PI * 1.8 * dt; // visually crisp spin (real 10 Hz aliases at 60 FPS)
+
+    // Power tree 3-rail voltage droop vs isolated 5.12V RPi 5 rail
+    const loadA = Math.abs(sim.torqueNm) * 2.4 + (sim.watchdog ? 0.3 : 1.1);
+    sim.v24 = 24.3 - Math.min(1.65, loadA * 0.068);
+    sim.v5 = 5.12 + (Math.random() - 0.5) * 0.01; // rock steady isolated Buck!
+  }
+
+  // =========================================================================
+  // 5. LIVE 64x58 LED DOT-MATRIX FACE RENDERER
+  // =========================================================================
+  const COLS = 64, ROWS = 58;
+  const grid = Array.from({ length: ROWS }, () => Array.from({ length: COLS }, () => ({ i: 0, t: "eye" })));
+  function clearGrid() { for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) { grid[r][c].i=0; grid[r][c].t="eye"; } }
+  function pDot(cx, cy, rad, t="eye", s=1) {
+    const r0=Math.max(0,Math.floor(cy-rad-2)), r1=Math.min(ROWS-1,Math.ceil(cy+rad+2));
+    const c0=Math.max(0,Math.floor(cx-rad-2)), c1=Math.min(COLS-1,Math.ceil(cx+rad+2));
+    for (let r=r0;r<=r1;r++) for (let c=c0;c<=c1;c++) {
+      const d = Math.hypot(c-cx, r-cy);
+      const v = d<=rad ? s : d<=rad+1.1 ? 0.5*s : d<=rad+2.0 ? 0.2*s : 0;
+      if (v > grid[r][c].i) { grid[r][c].i = v; grid[r][c].t = t; }
+    }
+  }
+  function pArc(cx, cy, rx, ry, a0, a1, th, t="eye") {
+    for (let i=0;i<=38;i++) {
+      const a = a0 + (a1-a0)*(i/38);
+      pDot(cx+Math.cos(a)*rx, cy+Math.sin(a)*ry, th, t);
+    }
+  }
+  function pPill(cx, cy, w, h, bl) {
+    const eh = Math.max(0.8, h*(1-bl*0.9));
+    for (let dy=-eh;dy<=eh;dy+=0.8) for (let dx=-w;dx<=w;dx+=0.8)
+      if ((dx*dx)/((w+0.4)**2)+(dy*dy)/((eh+0.4)**2)<=1) pDot(cx+dx, cy+dy, 0.85, "eye");
+  }
+  function drawLedFace(now) {
+    clearGrid();
+    const gx = Math.sin(now * 0.0011) * 2.2;
+    if (sim.killSwitch) {
+      pArc(32, 24, 9, 9, Math.PI, Math.PI*2, 1.3, "red");
+      for (let r=24;r<=38;r++) for (let c=20;c<=44;c++) if (r===24||r===38||c===20||c===44) pDot(c,r,0.9,"red");
+      pDot(32, 30, 2.2, "red"); pDot(32, 33, 1.2, "red");
+    } else if (sim.watchdog) {
+      pArc(19, 27, 7.5, 2.8, 0.15*Math.PI, 0.85*Math.PI, 1.4, "amber");
+      pArc(45, 27, 7.5, 2.8, 0.15*Math.PI, 0.85*Math.PI, 1.4, "amber");
+      pArc(32, 40, 5.5, 1.8, 0.1*Math.PI, 0.9*Math.PI, 1.2, "amber");
+    } else {
+      for (let r=33;r<=35;r++) {
+        for (let c=8;c<=13;c++) { grid[r][c].i=0.65; grid[r][c].t="blush"; }
+        for (let c=50;c<=55;c++) { grid[r][c].i=0.65; grid[r][c].t="blush"; }
+      }
+      if (sim.expr === "cafe") {
+        pPill(19+gx, 24, 4.4, 7.8, sim.blink);
+        pArc(45+gx, 26, 8.2, 7.0, Math.PI*1.08, Math.PI*1.92, 1.7, "eye");
+        for (let r=8;r<=11;r++) for (let c=53;c<=57;c++) { grid[r][c].i=0.95; grid[r][c].t="mint"; }
+        grid[9][58].i=0.9; grid[9][58].t="gold"; grid[10][58].i=0.9; grid[10][58].t="gold";
+      } else if (sim.expr === "study") {
+        pPill(19+gx, 24, 4.8, 6.2, sim.blink);
+        pPill(45+gx, 24, 4.8, 6.2, sim.blink);
+        for (let c=53;c<=58;c++) { grid[5][c].i=0.95; grid[5][c].t="cyan"; grid[11][c].i=0.95; grid[11][c].t="cyan"; }
+      } else if (Math.abs(sim.theta) > 0.08) {
+        pPill(19+gx, 24, 5.2, 8.4, 0);
+        pPill(45+gx, 24, 5.2, 8.4, 0);
+        pArc(32, 39, 5.5, 4.0, 0, Math.PI*2, 1.2, "eye");
+      } else {
+        pArc(19+gx, 26, 8.2, 7.4, Math.PI*1.08, Math.PI*1.92, 1.7, "eye");
+        pArc(45+gx, 26, 8.2, 7.4, Math.PI*1.08, Math.PI*1.92, 1.7, "eye");
+        [[56,6],[55,7],[57,7],[56,8],[52,10],[53,10]].forEach(([c,r]) => { grid[r][c].i=0.95; grid[r][c].t="gold"; });
+      }
+      if (Math.abs(sim.theta) <= 0.08) {
+        pArc(32+gx*0.4, 36, 8.0, 5.6, 0.12*Math.PI, 0.88*Math.PI, 1.6, "eye");
+      }
+    }
+
+    lcdCtx.fillStyle = "#080C14";
+    lcdCtx.fillRect(0, 0, 512, 464);
+    const cw = 512/COLS, ch = 464/ROWS, pad = 1.1;
+    for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) {
+      const cell = grid[r][c];
+      if (cell.i <= 0.02) lcdCtx.fillStyle = "#111827";
+      else {
+        const v = Math.min(1, cell.i);
+        if (cell.t === "eye") lcdCtx.fillStyle = `rgb(${Math.round(40+210*v*v)},${Math.round(90+160*v)},${Math.round(155+100*v)})`;
+        else if (cell.t === "blush") lcdCtx.fillStyle = `rgba(205,65,108,${0.4+0.5*v})`;
+        else if (cell.t === "mint") lcdCtx.fillStyle = `rgba(44,226,154,${0.5+0.5*v})`;
+        else if (cell.t === "gold") lcdCtx.fillStyle = `rgba(248,212,120,${0.5+0.5*v})`;
+        else if (cell.t === "cyan") lcdCtx.fillStyle = `rgba(56,189,248,${0.5+0.5*v})`;
+        else if (cell.t === "amber") lcdCtx.fillStyle = `rgba(245,158,11,${0.5+0.5*v})`;
+        else lcdCtx.fillStyle = `rgba(239,68,68,${0.5+0.5*v})`;
+      }
+      lcdCtx.beginPath();
+      lcdCtx.roundRect(c*cw+pad, r*ch+pad, cw-pad*2, ch-pad*2, 1.8);
+      lcdCtx.fill();
+    }
+    gl.bindTexture(gl.TEXTURE_2D, lcdTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, lcdCanvas);
+  }
+  setInterval(() => { sim.blink = 1; setTimeout(() => { sim.blink = 0; }, 125); }, 3400);
+
+  // =========================================================================
+  // 6. 3D ASSEMBLY SUBSYSTEM INSPECTOR (CLICK 3D OR LIST TO HIGHLIGHT)
+  // =========================================================================
+  function renderBomList() {
+    const list = document.getElementById("bomList");
+    list.innerHTML = "";
+    BOM.forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "bom-row" + (sim.selectedBom === item.id ? " selected" : "");
+      row.innerHTML = `
+        <div class="bom-top">
+          <span class="bom-code">${item.code}</span>
+          <span class="bom-name" title="${item.name}">${item.name}</span>
+          <span class="bom-price" style="color:#38BDF8;font-size:10px;">Xem 3D</span>
+        </div>`;
+      row.onclick = () => selectBom(item.id);
+      list.appendChild(row);
+    });
+  }
+  window.selectBom = function(id, autoReveal = true) {
+    sim.selectedBom = id;
+    renderBomList();
+    const box = document.getElementById("bomDetail");
+    if (id < 0) {
+      box.innerHTML = "Nhấp trực tiếp lên mô hình 3D (hoặc bật <b>X-Ray [X]</b> / <b>Tách lớp [5]</b>) để làm nổi bật và xem vai trò kỹ thuật của từng cụm chi tiết.";
+      return;
+    }
+    const b = BOM[id];
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <strong style="color:#FACC15;">[${b.code}] ${b.name}</strong>
+      </div>
+      <div>${b.note}</div>`;
+    if (autoReveal && [0,1,2,6,7].includes(id) && !sim.xray && sim.explodeT < 0.25) {
+      sim.xray = true;
+      document.getElementById("btnXray").classList.add("active");
+      showToast(`Đã tự bật chế độ X-Ray để hiển thị cụm [${b.code}] bên trong thân máy`);
+    }
+  };
+  renderBomList();
+
+  // =========================================================================
+  // 7. RAYCASTING (CLICK ANY 3D SOLID -> INSPECT BOM COST!)
+  // =========================================================================
+  let lastVP = mat4Id();
+  function rayTriangle(ro, rd, v0, v1, v2) {
+    const e1 = [v1[0]-v0[0], v1[1]-v0[1], v1[2]-v0[2]];
+    const e2 = [v2[0]-v0[0], v2[1]-v0[1], v2[2]-v0[2]];
+    const h = [rd[1]*e2[2]-rd[2]*e2[1], rd[2]*e2[0]-rd[0]*e2[2], rd[0]*e2[1]-rd[1]*e2[0]];
+    const a = e1[0]*h[0]+e1[1]*h[1]+e1[2]*h[2];
+    if (a > -1e-6 && a < 1e-6) return -1;
+    const f = 1 / a;
+    const s = [ro[0]-v0[0], ro[1]-v0[1], ro[2]-v0[2]];
+    const u = f * (s[0]*h[0]+s[1]*h[1]+s[2]*h[2]);
+    if (u < 0 || u > 1) return -1;
+    const q = [s[1]*e1[2]-s[2]*e1[1], s[2]*e1[0]-s[0]*e1[2], s[0]*e1[1]-s[1]*e1[0]];
+    const v = f * (rd[0]*q[0]+rd[1]*q[1]+rd[2]*q[2]);
+    if (v < 0 || u + v > 1) return -1;
+    const t = f * (e2[0]*q[0]+e2[1]*q[1]+e2[2]*q[2]);
+    return t > 1e-3 ? t : -1;
+  }
+  function rayAABB(ro, rd, bmin, bmax) {
+    let tmin = -1e9, tmax = 1e9;
+    for (let i = 0; i < 3; i++) {
+      const invD = Math.abs(rd[i]) > 1e-7 ? 1 / rd[i] : 1e9;
+      let t0 = (bmin[i] - ro[i]) * invD, t1 = (bmax[i] - ro[i]) * invD;
+      if (t0 > t1) { const tmp = t0; t0 = t1; t1 = tmp; }
+      tmin = Math.max(tmin, t0); tmax = Math.min(tmax, t1);
+      if (tmax < tmin) return false;
+    }
+    return tmax > 0;
+  }
+  function pickAt(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+    const ny = 1 - ((clientY - rect.top) / rect.height) * 2;
+    const invVP = mat4InvertVP(lastVP);
+    const pNear = unproject(nx, ny, -1, invVP);
+    const pFar  = unproject(nx, ny,  1, invVP);
+    const rdW = v3Norm(v3Sub(pFar, pNear));
+
+    let bestT = 1e9, bestBom = -1, bestName = "";
+    for (const m of meshes) {
+      if (sim.xray && m.outer) continue; // Click straight through X-ray outer shell!
+      if (m.mat === "screen_cover_glass") continue;
+      const invM = mat4InvertAffine(m.modelMat);
+      const ro = transformPt(invM, pNear);
+      const rd = [
+        invM[0]*rdW[0]+invM[4]*rdW[1]+invM[8]*rdW[2],
+        invM[1]*rdW[0]+invM[5]*rdW[1]+invM[9]*rdW[2],
+        invM[2]*rdW[0]+invM[6]*rdW[1]+invM[10]*rdW[2]
+      ];
+      if (!rayAABB(ro, rd, m.bmin, m.bmax)) continue;
+      const p = m.posF32, ix = m.idxBuf;
+      for (let i = 0; i < ix.length; i += 3) {
+        const i0=ix[i]*3, i1=ix[i+1]*3, i2=ix[i+2]*3;
+        const t = rayTriangle(ro, rd, [p[i0],p[i0+1],p[i0+2]], [p[i1],p[i1+1],p[i1+2]], [p[i2],p[i2+1],p[i2+2]]);
+        if (t > 0 && t < bestT) { bestT = t; bestBom = m.bom; bestName = m.name; }
+      }
+    }
+    if (bestBom >= 0) {
+      selectBom(bestBom, false);
+      showToast(`Đã chọn: ${bestName} → [${BOM[bestBom].code}] ${(BOM[bestBom][sim.bomLot]/1e6).toFixed(2)}M đ`);
+    }
+  }
+
+  // Orbit / Pan / Zoom pointer controls
+  let dragMode = 0, lastX = 0, lastY = 0, downX = 0, downY = 0;
+  canvas.addEventListener("contextmenu", e => e.preventDefault());
+  canvas.addEventListener("pointerdown", e => {
+    dragMode = e.button === 2 ? 2 : 1;
+    lastX = downX = e.clientX; lastY = downY = e.clientY;
+    sim.camLerp = false;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!dragMode) return;
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY;
+    if (dragMode === 1) {
+      sim.camAz -= dx * 0.0075;
+      sim.camEl = Math.max(-0.02, Math.min(1.42, sim.camEl + dy * 0.0075));
+    } else {
+      const right = [-Math.sin(sim.camAz), Math.cos(sim.camAz), 0];
+      const sc = sim.camDist * 0.0011;
+      sim.camTarget[0] -= right[0] * dx * sc;
+      sim.camTarget[1] -= right[1] * dx * sc;
+      sim.camTarget[2] = Math.max(40, Math.min(680, sim.camTarget[2] + dy * sc));
+    }
+  });
+  canvas.addEventListener("pointerup", e => {
+    const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
+    if (dragMode === 1 && moved < 5) pickAt(e.clientX, e.clientY);
+    dragMode = 0;
+  });
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    sim.camLerp = false;
+    sim.camDist = Math.max(320, Math.min(2400, sim.camDist * (1 + Math.sign(e.deltaY) * 0.09)));
+  }, { passive: false });
+
+  // =========================================================================
+  // 8. INTERACTIVE SCENARIO CONTROLS & HOTKEYS
+  // =========================================================================
+  window.setCamPreset = function(name, btn) {
+    if (btn) {
+      document.querySelectorAll(".cam-bar .t-btn").forEach(b => {
+        if (!["btnXray","btnSensors","btnPanels"].includes(b.id)) b.classList.remove("active");
+      });
+      btn.classList.add("active");
+    }
+    sim.camLerp = true;
+    if (name === "hero") {
+      sim.camGoalAz = -0.68; sim.camGoalEl = 0.28; sim.camGoalDist = 1180; sim.camGoalTarget = [0, 0, 290];
+    } else if (name === "xray") {
+      sim.xray = true; document.getElementById("btnXray").classList.add("active");
+      sim.camGoalAz = -0.58; sim.camGoalEl = 0.22; sim.camGoalDist = 860; sim.camGoalTarget = [0, 0, 385];
+    } else if (name === "side") {
+      sim.camGoalAz = Math.PI / 2; sim.camGoalEl = 0.08; sim.camGoalDist = 1040; sim.camGoalTarget = [-35, 0, 240];
+    } else if (name === "rear") {
+      sim.camGoalAz = Math.PI + 0.35; sim.camGoalEl = 0.16; sim.camGoalDist = 760; sim.camGoalTarget = [-60, 0, 355];
+    }
+  };
+  window.toggleXray = function() {
+    sim.xray = !sim.xray;
+    document.getElementById("btnXray").classList.toggle("active", sim.xray);
+  };
+  window.toggleSensors = function() {
+    sim.showSensors = !sim.showSensors;
+    document.getElementById("btnSensors").classList.toggle("active", sim.showSensors);
+  };
+  window.togglePanels = function() {
+    document.body.classList.toggle("hidden-panels");
+    document.getElementById("btnPanels").classList.toggle("active", !document.body.classList.contains("hidden-panels"));
+  };
+  window.setExplodeTarget = function(val) {
+    sim.explodeTarget = Math.max(0, Math.min(1, val));
+    const pct = Math.round(sim.explodeTarget * 100) + "%";
+    document.getElementById("sExpVal").textContent = pct;
+    document.getElementById("lblExpPct").textContent = pct;
+    document.getElementById("btnExp").classList.toggle("active", sim.explodeTarget > 0.05);
+    if (sim.explodeTarget > 0.35) {
+      sim.camLerp = true; sim.camGoalDist = 1520; sim.camGoalTarget = [25, 0, 385];
+    }
+  };
+  window.toggleExplode = function() {
+    const next = sim.explodeTarget > 0.5 ? 0 : 1;
+    document.getElementById("slExplode").value = Math.round(next * 100);
+    setExplodeTarget(next);
+    showToast(next ? "💥 Tách lớp toàn bộ 224 khối đặc CAD v4 — Click vào từng cụm để xem giá BOM!" : "Lắp ráp hoàn chỉnh CAD v4 (589×368×282 mm).");
+  };
+  window.setManualHeight = function(mm) {
+    sim.dzTarget = mm;
+    document.getElementById("sHVal").textContent = (mm > 0 ? "+" : "") + mm + " mm";
+  };
+  window.setManualPitch = function(deg) {
+    sim.manualPitchTarget = deg;
+    document.getElementById("sPVal").textContent = (deg > 0 ? "+" : "") + deg + "°";
+  };
+  window.applyPose = function(p) {
+    if (sim.watchdog) toggleWatchdog();
+    if (p === "living") {
+      setManualHeight(-50); setManualPitch(5); sim.rollTarget = 4; sim.expr = "happy";
+      showToast("Tư thế B2C Phòng khách: Hạ -50 mm, ngước +5° nhìn người ngồi trên sofa!");
+    } else if (p === "study") {
+      setManualHeight(25); setManualPitch(-5); sim.rollTarget = 0; sim.expr = "study";
+      showToast("Tư thế Trợ lý học tập: Nâng cao +25 mm, cúi tập trung -5° nhắc Pomodoro!");
+    } else {
+      setManualHeight(0); setManualPitch(-4); sim.rollTarget = -5; sim.expr = "cafe";
+      showToast("Tư thế B2B Café Mascot: Nghiêng chào thân thiện (Thuê 4.0M/tháng • Hoàn vốn ~4.2th)!");
+    }
+    document.getElementById("slHeight").value = sim.dzTarget;
+    document.getElementById("slPitch").value = sim.manualPitchTarget;
+  };
+  window.cyclePose = function() {
+    const arr = ["living","study","cafe"];
+    applyPose(arr[sim.poseIdx % 3]);
+    sim.poseIdx++;
+  };
+  window.triggerPush = function(dir) {
+    if (sim.watchdog) toggleWatchdog();
+    // Apply ~38 N sudden impulse to torso pitch velocity + wheel shift!
+    sim.omega += dir * 2.55;
+    sim.v += dir * 0.24;
+    showToast(`💥 Tác động lực xô ${dir > 0 ? "+38 N" : "-38 N"}! QDD 24V phản xạ cân bằng trong 1 ms (Rail Pi 5 giữ nguyên 5.12V!)`, "warn");
+  };
+  window.triggerBump = function() {
+    if (sim.watchdog) toggleWatchdog();
+    sim.bumpActive = true;
+    sim.bumpXmm = 520;
+    document.getElementById("btnBump").classList.add("active");
+    showToast("🪵 Đang leo gờ thảm 15 mm: Quan sát bánh xe nảy +15 mm nhưng thân vẫn êm nhờ 2 khớp gối QDD + Coilover!");
+  };
+  window.toggleWatchdog = function() {
+    sim.watchdog = !sim.watchdog;
+    sim.watchdogTimer = 0;
+    document.getElementById("btnWdt").classList.toggle("active", sim.watchdog);
+    if (sim.watchdog) {
+      document.getElementById("dotState").className = "dot amber";
+      document.getElementById("lblState").textContent = "WATCHDOG 102 ms → SAFE SIT-DOWN";
+      document.getElementById("kWdt").textContent = "102 ms!";
+      document.getElementById("kWdt").style.color = "#F59E0B";
+      showToast("⚠️ Giả lập treo Linux RPi 5 > 100 ms: STM32 tự hãm tốc & gập chân QDD hạ thân từ 589 mm → 484 mm an toàn!", "warn");
+    } else {
+      sim.dzTarget = 0; sim.manualPitchTarget = 0;
+      document.getElementById("slHeight").value = 0; document.getElementById("slPitch").value = 0;
+      document.getElementById("sHVal").textContent = "0 mm"; document.getElementById("sPVal").textContent = "0°";
+      document.getElementById("dotState").className = sim.killSwitch ? "dot red" : "dot";
+      document.getElementById("lblState").textContent = sim.killSwitch ? "PRIVACY KILL-SWITCH: 0.0V CAM/MIC" : "STM32 1,000 Hz • BALANCE";
+      document.getElementById("kWdt").textContent = "5 ms";
+      document.getElementById("kWdt").style.color = "#34D399";
+      showToast("✅ Host RPi 5 khôi phục gói UART CRC-16 → Robot đứng dậy cân bằng 1 kHz!");
+    }
+  };
+  window.toggleKillSwitch = function() {
+    sim.killSwitch = !sim.killSwitch;
+    document.getElementById("btnKill").classList.toggle("active", sim.killSwitch);
+    if (sim.killSwitch) {
+      setCamPreset("rear");
+      document.getElementById("dotState").className = "dot red";
+      document.getElementById("lblState").textContent = "PRIVACY KILL-SWITCH: 0.0V CAM/MIC";
+      showToast("🔒 Đã gạt công tắc đỏ mặt sau: Ngắt cứng 5V cấp cho Wide-Cam & Micro (Tuân thủ Luật DLCN 91/2025)!", "danger");
+    } else {
+      document.getElementById("dotState").className = sim.watchdog ? "dot amber" : "dot";
+      document.getElementById("lblState").textContent = sim.watchdog ? "WATCHDOG 102 ms → SAFE SIT-DOWN" : "STM32 1,000 Hz • BALANCE";
+      showToast("✅ Đã bật lại công tắc nguồn Camera & Micro (Nhận diện khuôn mặt 100% cục bộ trên NPU).");
+    }
+  };
+
+  window.addEventListener("keydown", e => {
+    if (e.key === "1") triggerPush(1);
+    else if (e.key.toLowerCase() === "q") triggerPush(-1);
+    else if (e.key === "2") triggerBump();
+    else if (e.key === "3") toggleWatchdog();
+    else if (e.key === "4") cyclePose();
+    else if (e.key === "5") toggleExplode();
+    else if (e.key.toLowerCase() === "x") toggleXray();
+    else if (e.key.toLowerCase() === "s") toggleSensors();
+    else if (e.key.toLowerCase() === "h") togglePanels();
+    else if (e.code === "Space") { e.preventDefault(); toggleKillSwitch(); }
+  });
+
+  // =========================================================================
+  // 9. REAL-TIME OSCILLOSCOPE DRAWING
+  // =========================================================================
+  const scope = document.getElementById("scopeCanvas");
+  const sCtx = scope.getContext("2d");
+  function drawScope() {
+    sCtx.fillStyle = "#05080E";
+    sCtx.fillRect(0, 0, scope.width, scope.height);
+    // Midline
+    sCtx.strokeStyle = "rgba(148,163,184,0.16)";
+    sCtx.beginPath();
+    sCtx.moveTo(0, scope.height/2);
+    sCtx.lineTo(scope.width, scope.height/2);
+    sCtx.stroke();
+
+    function plot(arr, minV, maxV, color) {
+      sCtx.strokeStyle = color;
+      sCtx.lineWidth = 1.8;
+      sCtx.beginPath();
+      for (let i = 0; i < HIST; i++) {
+        const idx = (histPtr + i) % HIST;
+        const x = (i / (HIST - 1)) * scope.width;
+        const t = (arr[idx] - minV) / (maxV - minV);
+        const y = scope.height - Math.max(4, Math.min(scope.height - 4, t * scope.height));
+        if (i === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
+      }
+      sCtx.stroke();
+    }
+    plot(histPitch,  -22, 22, "#38BDF8");
+    plot(histTorque, -10, 10, "#F59E0B");
+    plot(histV5,     4.2, 5.6, "#10B981");
+  }
+
+  // =========================================================================
+  // 10. MAIN RENDER LOOP (60 FPS + SUB-STEPPED 1,000 Hz PHYSICS)
+  // =========================================================================
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.floor(window.innerWidth * dpr);
+    const h = Math.floor(window.innerHeight * dpr);
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; canvas.height = h;
+    }
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  let lastTime = performance.now();
+  let physAccum = 0;
+  let frameCount = 0, fpsTimer = 0;
+
+  function renderFrame(now) {
+    const rawDt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    // 1,000 Hz fixed-step physics sub-stepping!
+    physAccum += rawDt;
+    let steps = 0;
+    while (physAccum >= 0.001 && steps < 40) {
+      stepPhysics1kHz(0.001);
+      physAccum -= 0.001;
+      steps++;
+    }
+
+    // Record telemetry
+    const pitchTotalDeg = sim.manualPitchDeg - (sim.theta * 180 / Math.PI);
+    histPitch[histPtr] = pitchTotalDeg;
+    histTorque[histPtr] = sim.torqueNm;
+    histV5[histPtr] = sim.v5;
+    histPtr = (histPtr + 1) % HIST;
+
+    // Smooth camera preset interpolation
+    if (sim.camLerp) {
+      const k = Math.min(1, rawDt * 5.2);
+      sim.camAz += (sim.camGoalAz - sim.camAz) * k;
+      sim.camEl += (sim.camGoalEl - sim.camEl) * k;
+      sim.camDist += (sim.camGoalDist - sim.camDist) * k;
+      for (let i=0;i<3;i++) sim.camTarget[i] += (sim.camGoalTarget[i] - sim.camTarget[i]) * k;
+    }
+
+    // Compute exact kinematic link matrices
+    const T_torso = mat4Mul(
+      mat4T(0, 0, KIN.hipZ + sim.dz + sim.suspLagMm),
+      mat4Mul(
+        mat4Rx(sim.rollDeg * Math.PI / 180),
+        mat4Mul(mat4Ry(-pitchTotalDeg * Math.PI / 180), mat4T(0, 0, -KIN.hipZ))
+      )
+    );
+    const T_lidar = mat4Mul(T_torso, mat4RotAbout(0, 0, KIN.lidarZ, mat4Rz(sim.lidarAng)));
+
+    // 2-Link IK for both legs (grounded wheel Z = 70 + bumpZmm)
+    const links = { torso: T_torso, lidar_rotor: T_lidar };
+    let avgKneeDeg = 0;
+    for (const side of [1, -1]) {
+      const sLbl = side > 0 ? "L" : "R";
+      const hW = transformPt(T_torso, [KIN.hipX, side * KIN.hipY, KIN.hipZ]);
+      const wz = KIN.wheelZ + sim.bumpZmm;
+      const ik = solve2LinkIK(hW[0], hW[2], KIN.wheelX, wz);
+      avgKneeDeg += (Math.atan2(wz - ik.kz, KIN.wheelX - ik.kx) - ik.thThigh - (TH_SHIN_0 - TH_THIGH_0)) * 180 / Math.PI * 0.5;
+
+      const T_thigh = makeLinkTransform([KIN.hipX, side * KIN.hipY, KIN.hipZ], [hW[0], side * KIN.hipY, hW[2]], TH_THIGH_0, ik.thThigh);
+      const T_shin  = makeLinkTransform([KIN.kneeX, side * KIN.kneeY, KIN.kneeZ], [ik.kx, side * KIN.kneeY, ik.kz], TH_SHIN_0, ik.thShin);
+      const T_wheel = mat4Mul(mat4T(0, 0, sim.bumpZmm), mat4RotAbout(KIN.wheelX, 0, KIN.wheelZ, mat4Ry(sim.wheelPhi)));
+
+      // Dynamic Coilover telescoping matrices (exact orthonormal alignment!)
+      const p0Ref = [KIN.strutChassis[0], side * KIN.strutY, KIN.strutChassis[1]];
+      const p1Ref = [KIN.strutThigh[0],   side * KIN.strutY, KIN.strutThigh[1]];
+      const p0Liv = transformPt(T_torso, p0Ref);
+      const p1Liv = transformPt(T_thigh, p1Ref);
+      const L0 = Math.hypot(p1Ref[0]-p0Ref[0], p1Ref[1]-p0Ref[1], p1Ref[2]-p0Ref[2]);
+      const L1 = Math.hypot(p1Liv[0]-p0Liv[0], p1Liv[1]-p0Liv[1], p1Liv[2]-p0Liv[2]);
+      const MrefInv = mat4InvertAffine(makeBasisMatrix(p0Ref, p1Ref));
+      const Mliv = makeBasisMatrix(p0Liv, p1Liv);
+      const T_strutBody = mat4Mul(Mliv, MrefInv);
+      const T_strutStretch = mat4Mul(Mliv, mat4Mul(mat4S(L1 / L0, 1, 1), MrefInv));
+
+      links["thigh_" + sLbl] = T_thigh;
+      links["shin_" + sLbl]  = T_shin;
+      links["wheel_" + sLbl] = T_wheel;
+      links["strut_body_" + sLbl]   = T_strutBody;
+      links["strut_rod_" + sLbl]    = T_strutStretch;
+      links["strut_spring_" + sLbl] = T_strutStretch;
+    }
+    sim.kneeDegDisplay = avgKneeDeg;
+
+    // Update live LED face canvas texture
+    drawLedFace(now);
+
+    // Build camera matrices
+    const aspect = canvas.width / canvas.height;
+    const eye = [
+      sim.camTarget[0] + sim.camDist * Math.cos(sim.camEl) * Math.cos(sim.camAz),
+      sim.camTarget[1] + sim.camDist * Math.cos(sim.camEl) * Math.sin(sim.camAz),
+      sim.camTarget[2] + sim.camDist * Math.sin(sim.camEl),
+    ];
+    const vp = mat4Mul(mat4Perspective(42 * Math.PI / 180, aspect, 15, 9000), mat4LookAt(eye, sim.camTarget, [0, 0, 1]));
+    lastVP = vp;
+
+    // Render pass
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.clearColor(0.028, 0.043, 0.070, 1.0);
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    gl.enable(gl.DEPTH_TEST);
+
+    // 1. Studio Floor Grid
+    gl.useProgram(floorProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(floorProg, "uVP"), false, vp);
+    gl.uniform1f(gl.getUniformLocation(floorProg, "uScrollX"), sim.scrollXmm);
+    gl.uniform2f(gl.getUniformLocation(floorProg, "uWheelPos"), 0, 0);
+    gl.uniform1f(gl.getUniformLocation(floorProg, "uBumpOn"), sim.bumpActive ? 1 : 0);
+    gl.uniform1f(gl.getUniformLocation(floorProg, "uBumpX"), sim.bumpXmm);
+    gl.bindVertexArray(floorVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    // 1b. Optional 15mm Floor Threshold Bump
+    if (sim.bumpActive) {
+      gl.useProgram(flatProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "uVP"), false, vp);
+      gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "uModel"), false, mat4T(sim.bumpXmm, 0, 0));
+      gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 0.92, 0.62, 0.12, 1.0);
+      gl.bindVertexArray(bumpVao);
+      gl.drawArrays(gl.TRIANGLES, 0, 30);
+    }
+
+    // 2. Opaque & Translucent CAD v4 Meshes (two-pass sort for clean glass & X-Ray!)
+    gl.useProgram(pbrProg);
+    const uModel = gl.getUniformLocation(pbrProg, "uModel");
+    const uVP = gl.getUniformLocation(pbrProg, "uVP");
+    const uCamPos = gl.getUniformLocation(pbrProg, "uCamPos");
+    const uColor = gl.getUniformLocation(pbrProg, "uColor");
+    const uMetal = gl.getUniformLocation(pbrProg, "uMetal");
+    const uRough = gl.getUniformLocation(pbrProg, "uRough");
+    const uAlpha = gl.getUniformLocation(pbrProg, "uAlpha");
+    const uEmissive = gl.getUniformLocation(pbrProg, "uEmissive");
+    const uHighlight = gl.getUniformLocation(pbrProg, "uHighlight");
+
+    gl.uniformMatrix4fv(uVP, false, vp);
+    gl.uniform3fv(uCamPos, eye);
+
+    const opaque = [], transparent = [];
+    for (const m of meshes) {
+      const expM = sim.explodeT > 0.0005
+        ? mat4T(m.exp[0] * sim.explodeT, m.exp[1] * sim.explodeT, m.exp[2] * sim.explodeT)
+        : null;
+      const baseM = links[m.link] || T_torso;
+      m.modelMat = expM ? mat4Mul(baseM, expM) : baseM;
+      const effAlpha = (sim.xray && m.outer) ? 0.18 : m.matProp.alpha;
+      if (effAlpha < 0.98) transparent.push({ m, effAlpha });
+      else opaque.push({ m, effAlpha });
+    }
+
+    function drawCadItem(m, effAlpha) {
+      const mp = m.matProp;
+      let col = mp.rgb;
+      let em = [0, 0, 0];
+      if (m.mat === "lidar_led_ring") {
+        if (sim.killSwitch) { col = [0.95, 0.15, 0.15]; em = [1.4, 0.12, 0.12]; }
+        else if (sim.watchdog) { col = [0.98, 0.65, 0.08]; em = [1.3, 0.78, 0.05]; }
+        else { col = [0.10, 0.95, 0.62]; em = [0.12, 1.35, 0.78]; }
+      } else if (m.mat === "killswitch_red" && sim.killSwitch) {
+        em = [1.6, 0.15, 0.15];
+      }
+      gl.uniformMatrix4fv(uModel, false, m.modelMat);
+      gl.uniform3fv(uColor, col);
+      gl.uniform1f(uMetal, mp.metal);
+      gl.uniform1f(uRough, mp.rough);
+      gl.uniform1f(uAlpha, effAlpha);
+      gl.uniform3fv(uEmissive, em);
+      const isHi = sim.selectedBom === m.bom ? (0.8 + 0.35 * Math.sin(now * 0.008)) : 0.0;
+      gl.uniform1f(uHighlight, isHi);
+      gl.bindVertexArray(m.vao);
+      gl.drawElements(gl.TRIANGLES, m.iCount, m.idxType, 0);
+    }
+
+    gl.disable(gl.BLEND);
+    gl.depthMask(true);
+    for (const item of opaque) drawCadItem(item.m, item.effAlpha);
+
+    // 3. Live 60 FPS 3D Emissive LED Dot-Matrix Quad (right behind cover glass!)
+    const lcdModel = sim.explodeT > 0.0005
+      ? mat4Mul(T_torso, mat4T(KIN.lcdExplode[0]*sim.explodeT, 0, 0))
+      : T_torso;
+    gl.useProgram(texProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(texProg, "uModel"), false, lcdModel);
+    gl.uniformMatrix4fv(gl.getUniformLocation(texProg, "uVP"), false, vp);
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, lcdTex);
+    gl.uniform1i(gl.getUniformLocation(texProg, "uTex"), 0);
+    gl.bindVertexArray(lcdVao);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    // 4. Translucent Glass & X-Ray Shell Pass
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    gl.depthMask(false);
+    gl.useProgram(pbrProg);
+    for (const item of transparent) drawCadItem(item.m, item.effAlpha);
+
+    // 5. Optional 3D Sensor Frustums (LD19 360° Ring + -20° Wide-Cam FOV + 2x ToF Cliff Beams)
+    if (sim.showSensors && sim.explodeT < 0.25) {
+      gl.useProgram(flatProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "uVP"), false, vp);
+      gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "uModel"), false, T_torso);
+      gl.bindVertexArray(dynVao);
+
+      // LD19 360° Scan Disc
+      const seg = 48, disc = new Float32Array(seg * 9);
+      const rL = 560, zL = KIN.lidarZ;
+      for (let i=0;i<seg;i++) {
+        const a0 = (i/seg)*Math.PI*2, a1 = ((i+1)/seg)*Math.PI*2;
+        const k = i*9;
+        disc[k]=0; disc[k+1]=0; disc[k+2]=zL;
+        disc[k+3]=Math.cos(a0)*rL; disc[k+4]=Math.sin(a0)*rL; disc[k+5]=zL;
+        disc[k+6]=Math.cos(a1)*rL; disc[k+7]=Math.sin(a1)*rL; disc[k+8]=zL;
+      }
+      gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, disc, gl.DYNAMIC_DRAW);
+      gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), sim.watchdog ? 0.96 : 0.08, sim.watchdog ? 0.65 : 0.88, sim.watchdog ? 0.1 : 0.60, 0.10);
+      gl.drawArrays(gl.TRIANGLES, 0, seg * 3);
+
+      // Wide-Cam -20° FOV Cone (cuts DEAD immediately on Kill-Switch!)
+      if (!sim.killSwitch) {
+        gl.bufferData(gl.ARRAY_BUFFER, camConeTris, gl.DYNAMIC_DRAW);
+        gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 0.22, 0.74, 0.98, 0.14);
+        gl.drawArrays(gl.TRIANGLES, 0, 12);
+        gl.bufferData(gl.ARRAY_BUFFER, camEdgeLines, gl.DYNAMIC_DRAW);
+        gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 0.30, 0.84, 1.0, 0.55);
+        gl.drawArrays(gl.LINES, 0, 16);
+      }
+
+      // 2x VL53L1X Cliff ToF Beams
+      gl.bufferData(gl.ARRAY_BUFFER, tofLines, gl.DYNAMIC_DRAW);
+      gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 1.0, 0.28, 0.28, 0.78);
+      gl.drawArrays(gl.LINES, 0, 4);
+    }
+
+    gl.depthMask(true);
+    gl.disable(gl.BLEND);
+
+    // Update UI Readouts
+    document.getElementById("kPitch").textContent = (pitchTotalDeg >= 0 ? "+" : "") + pitchTotalDeg.toFixed(1) + "°";
+    document.getElementById("kTorque").textContent = (sim.torqueNm >= 0 ? "+" : "") + sim.torqueNm.toFixed(2) + " N·m";
+    document.getElementById("kV24").textContent = sim.v24.toFixed(1) + " V";
+    document.getElementById("kV5").textContent = sim.v5.toFixed(2) + " V";
+    document.getElementById("kHeight").textContent = Math.round(589 + sim.dz) + " mm";
+    document.getElementById("kKnee").textContent = `Gối: ${sim.kneeDegDisplay.toFixed(1)}° • Coil: 45%`;
+    drawScope();
+
+    frameCount++;
+    fpsTimer += rawDt;
+    if (fpsTimer >= 0.5) {
+      document.getElementById("fpsChip").textContent = Math.round(frameCount / fpsTimer) + " FPS";
+      frameCount = 0; fpsTimer = 0;
+    }
+
+    requestAnimationFrame(renderFrame);
+  }
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>

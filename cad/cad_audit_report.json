@@ -1,0 +1,762 @@
+{
+  "version": "v4_maxscreen_widelidar",
+  "fcstd_path": "E:\\p_inovation\\cad_3d\\ZIRO_Complete_Assembly.FCStd",
+  "step_path": "E:\\p_inovation\\cad_3d\\ZIRO_Complete_Assembly.step",
+  "step_size_mb": 6.3,
+  "fcstd_size_mb": 1.12,
+  "step_valid": true,
+  "step_total_solids": 224,
+  "step_invalid_solids": 0,
+  "step_bbox_mm": {
+    "xmin": -157.75,
+    "xmax": 124.277,
+    "x_span": 282.027,
+    "ymin": -184.0,
+    "ymax": 184.0,
+    "y_span": 368.0,
+    "zmin": -0.0,
+    "zmax": 589.0,
+    "z_span": 589.0
+  },
+  "exploded_bbox_mm": {
+    "xmin": -372.2,
+    "xmax": 456.3,
+    "x_span": 828.5,
+    "ymin": -379.0,
+    "ymax": 379.0,
+    "y_span": 758.0,
+    "zmin": 0.0,
+    "zmax": 1015.0,
+    "z_span": 1015.0
+  },
+  "lcd_panel_bbox": {
+    "assembled_mm": {
+      "xmin": 117.6,
+      "xmax": 118.4,
+      "x_span": 0.8,
+      "ymin": -99.0,
+      "ymax": 99.0,
+      "y_span": 198.0,
+      "zmin": 335.0,
+      "zmax": 513.0,
+      "z_span": 178.0
+    },
+    "exploded_mm": {
+      "xmin": 407.6,
+      "xmax": 408.4,
+      "x_span": 0.8,
+      "ymin": -99.0,
+      "ymax": 99.0,
+      "y_span": 198.0,
+      "zmin": 335.0,
+      "zmax": 513.0,
+      "z_span": 178.0
+    },
+    "front_face_x_assembled_mm": 118.4,
+    "front_face_x_exploded_mm": 408.4
+  },
+  "parts": {
+    "tires_rubber": {
+      "valid": true,
+      "solids": 2,
+      "volume_cm3": 507.29,
+      "bbox_mm": {
+        "xmin": -69.99,
+        "xmax": 70.0,
+        "x_span": 139.99,
+        "ymin": -184.0,
+        "ymax": 184.0,
+        "y_span": 368.0,
+        "zmin": 0.008,
+        "zmax": 139.992,
+        "z_span": 139.984
+      }
+    },
+    "rims_cnc_silver": {
+      "valid": true,
+      "solids": 6,
+      "volume_cm3": 193.59,
+      "bbox_mm": {
+        "xmin": -134.997,
+        "xmax": 46.0,
+        "x_span": 180.997,
+        "ymin": -182.0,
+        "ymax": 182.0,
+        "y_span": 364.0,
+        "zmin": 24.005,
+        "zmax": 371.0,
+        "z_span": 346.995
+      }
+    },
+    "chrome_steel": {
+      "valid": true,
+      "solids": 23,
+      "volume_cm3": 20.11,
+      "bbox_mm": {
+        "xmin": -120.8,
+        "xmax": 54.0,
+        "x_span": 174.8,
+        "ymin": -180.8,
+        "ymax": 180.8,
+        "y_span": 361.6,
+        "zmin": 59.209,
+        "zmax": 413.0,
+        "z_span": 353.791
+      }
+    },
+    "metal_fasteners": {
+      "valid": true,
+      "solids": 95,
+      "volume_cm3": 3.45,
+      "bbox_mm": {
+        "xmin": -132.0,
+        "xmax": 124.234,
+        "x_span": 256.234,
+        "ymin": -182.4,
+        "ymax": 182.4,
+        "y_span": 364.8,
+        "zmin": 27.268,
+        "zmax": 498.6,
+        "z_span": 471.332
+      }
+    },
+    "qdd_motors": {
+      "valid": true,
+      "solids": 6,
+      "volume_cm3": 1486.39,
+      "bbox_mm": {
+        "xmin": -153.1,
+        "xmax": 48.2,
+        "x_span": 201.3,
+        "ymin": -158.0,
+        "ymax": 158.0,
+        "y_span": 316.0,
+        "zmin": 21.8,
+        "zmax": 391.15,
+        "z_span": 369.35
+      }
+    },
+    "aluminum_cnc": {
+      "valid": true,
+      "solids": 21,
+      "volume_cm3": 1716.04,
+      "bbox_mm": {
+        "xmin": -157.75,
+        "xmax": 76.0,
+        "x_span": 233.75,
+        "ymin": -162.0,
+        "ymax": 162.0,
+        "y_span": 324.0,
+        "zmin": 22.018,
+        "zmax": 585.0,
+        "z_span": 562.982
+      }
+    },
+    "fairing_white": {
+      "valid": true,
+      "solids": 8,
+      "volume_cm3": 360.61,
+      "bbox_mm": {
+        "xmin": -120.2,
+        "xmax": 120.0,
+        "x_span": 240.2,
+        "ymin": -154.5,
+        "ymax": 154.5,
+        "y_span": 309.0,
+        "zmin": 219.062,
+        "zmax": 533.0,
+        "z_span": 313.938
+      }
+    },
+    "servos_dark": {
+      "valid": true,
+      "solids": 12,
+      "volume_cm3": 39.35,
+      "bbox_mm": {
+        "xmin": -118.8,
+        "xmax": 124.277,
+        "x_span": 243.077,
+        "ymin": -118.199,
+        "ymax": 118.199,
+        "y_span": 236.398,
+        "zmin": 277.229,
+        "zmax": 433.75,
+        "z_span": 156.521
+      }
+    },
+    "coil_spring_red": {
+      "valid": true,
+      "solids": 3,
+      "volume_cm3": 10.79,
+      "bbox_mm": {
+        "xmin": -91.667,
+        "xmax": 57.5,
+        "x_span": 149.167,
+        "ymin": -120.999,
+        "ymax": 120.999,
+        "y_span": 241.998,
+        "zmin": 248.329,
+        "zmax": 370.0,
+        "z_span": 121.671
+      }
+    },
+    "shell_red": {
+      "valid": true,
+      "solids": 1,
+      "volume_cm3": 839.58,
+      "bbox_mm": {
+        "xmin": -120.0,
+        "xmax": 116.548,
+        "x_span": 236.548,
+        "ymin": -126.0,
+        "ymax": 126.0,
+        "y_span": 252.0,
+        "zmin": 275.0,
+        "zmax": 545.0,
+        "z_span": 270.0
+      }
+    },
+    "screen_bezel_dark": {
+      "valid": true,
+      "solids": 1,
+      "volume_cm3": 27.98,
+      "bbox_mm": {
+        "xmin": 116.5,
+        "xmax": 120.8,
+        "x_span": 4.3,
+        "ymin": -107.0,
+        "ymax": 107.0,
+        "y_span": 214.0,
+        "zmin": 326.0,
+        "zmax": 522.0,
+        "z_span": 196.0
+      }
+    },
+    "screen_lcd_panel": {
+      "valid": true,
+      "solids": 1,
+      "volume_cm3": 28.2,
+      "bbox_mm": {
+        "xmin": 117.6,
+        "xmax": 118.4,
+        "x_span": 0.8,
+        "ymin": -99.0,
+        "ymax": 99.0,
+        "y_span": 198.0,
+        "zmin": 335.0,
+        "zmax": 513.0,
+        "z_span": 178.0
+      }
+    },
+    "screen_cover_glass": {
+      "valid": true,
+      "solids": 1,
+      "volume_cm3": 72.04,
+      "bbox_mm": {
+        "xmin": 119.5,
+        "xmax": 121.3,
+        "x_span": 1.8,
+        "ymin": -105.0,
+        "ymax": 105.0,
+        "y_span": 210.0,
+        "zmin": 328.0,
+        "zmax": 520.0,
+        "z_span": 192.0
+      }
+    },
+    "pcb_green": {
+      "valid": true,
+      "solids": 6,
+      "volume_cm3": 97.15,
+      "bbox_mm": {
+        "xmin": -76.5,
+        "xmax": 100.0,
+        "x_span": 176.5,
+        "ymin": -84.0,
+        "ymax": 84.0,
+        "y_span": 168.0,
+        "zmin": 330.2,
+        "zmax": 487.0,
+        "z_span": 156.8
+      }
+    },
+    "killswitch_red": {
+      "valid": true,
+      "solids": 1,
+      "volume_cm3": 0.58,
+      "bbox_mm": {
+        "xmin": -124.2,
+        "xmax": -116.8,
+        "x_span": 7.4,
+        "ymin": -33.25,
+        "ymax": -18.75,
+        "y_span": 14.5,
+        "zmin": 320.3,
+        "zmax": 327.7,
+        "z_span": 7.4
+      }
+    },
+    "battery_blue": {
+      "valid": true,
+      "solids": 16,
+      "volume_cm3": 285.58,
+      "bbox_mm": {
+        "xmin": -72.998,
+        "xmax": 62.998,
+        "x_span": 135.996,
+        "ymin": -37.0,
+        "ymax": 37.0,
+        "y_span": 74.0,
+        "zmin": 282.0,
+        "zmax": 331.0,
+        "z_span": 49.0
+      }
+    },
+    "battery_holders_black": {
+      "valid": true,
+      "solids": 2,
+      "volume_cm3": 72.38,
+      "bbox_mm": {
+        "xmin": -75.0,
+        "xmax": 65.0,
+        "x_span": 140.0,
+        "ymin": -35.25,
+        "ymax": 35.25,
+        "y_span": 70.5,
+        "zmin": 282.7,
+        "zmax": 329.7,
+        "z_span": 47.0
+      }
+    },
+    "xt60_yellow": {
+      "valid": true,
+      "solids": 1,
+      "volume_cm3": 1.95,
+      "bbox_mm": {
+        "xmin": 58.0,
+        "xmax": 73.0,
+        "x_span": 15.0,
+        "ymin": -32.0,
+        "ymax": -16.0,
+        "y_span": 16.0,
+        "zmin": 301.7,
+        "zmax": 310.3,
+        "z_span": 8.6
+      }
+    },
+    "copper_brass": {
+      "valid": true,
+      "solids": 11,
+      "volume_cm3": 3.02,
+      "bbox_mm": {
+        "xmin": -66.798,
+        "xmax": 76.0,
+        "x_span": 142.798,
+        "ymin": -44.799,
+        "ymax": 44.799,
+        "y_span": 89.599,
+        "zmin": 304.002,
+        "zmax": 428.0,
+        "z_span": 123.998
+      }
+    },
+    "rubber_pads": {
+      "valid": true,
+      "solids": 1,
+      "volume_cm3": 1.3,
+      "bbox_mm": {
+        "xmin": -9.0,
+        "xmax": 9.0,
+        "x_span": 18.0,
+        "ymin": -9.0,
+        "ymax": 9.0,
+        "y_span": 18.0,
+        "zmin": 355.0,
+        "zmax": 359.0,
+        "z_span": 4.0
+      }
+    },
+    "rpi_ports_blue": {
+      "valid": true,
+      "solids": 1,
+      "volume_cm3": 3.69,
+      "bbox_mm": {
+        "xmin": 7.0,
+        "xmax": 21.0,
+        "x_span": 14.0,
+        "ymin": -43.5,
+        "ymax": -26.5,
+        "y_span": 17.0,
+        "zmin": 398.75,
+        "zmax": 414.25,
+        "z_span": 15.5
+      }
+    },
+    "speaker_chamber": {
+      "valid": true,
+      "solids": 1,
+      "volume_cm3": 117.76,
+      "bbox_mm": {
+        "xmin": -84.0,
+        "xmax": -56.0,
+        "x_span": 28.0,
+        "ymin": -39.0,
+        "ymax": 39.0,
+        "y_span": 78.0,
+        "zmin": 417.0,
+        "zmax": 479.0,
+        "z_span": 62.0
+      }
+    },
+    "lidar_black": {
+      "valid": true,
+      "solids": 2,
+      "volume_cm3": 190.32,
+      "bbox_mm": {
+        "xmin": -55.956,
+        "xmax": 56.0,
+        "x_span": 111.956,
+        "ymin": -55.989,
+        "ymax": 55.989,
+        "y_span": 111.978,
+        "zmin": 545.0,
+        "zmax": 589.0,
+        "z_span": 44.0
+      }
+    },
+    "lidar_led_ring": {
+      "valid": true,
+      "solids": 1,
+      "volume_cm3": 3.82,
+      "bbox_mm": {
+        "xmin": -52.96,
+        "xmax": 53.0,
+        "x_span": 105.96,
+        "ymin": -52.99,
+        "ymax": 52.99,
+        "y_span": 105.98,
+        "zmin": 546.5,
+        "zmax": 549.8,
+        "z_span": 3.3
+      }
+    },
+    "lidar_rotor": {
+      "valid": true,
+      "solids": 1,
+      "volume_cm3": 48.23,
+      "bbox_mm": {
+        "xmin": -43.5,
+        "xmax": 43.5,
+        "x_span": 87.0,
+        "ymin": -38.992,
+        "ymax": 38.992,
+        "y_span": 77.985,
+        "zmin": 557.2,
+        "zmax": 568.8,
+        "z_span": 11.6
+      }
+    }
+  },
+  "mesh_inventory": {
+    "tires_rubber": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\tires_rubber.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\tires_rubber.stl",
+      "facets": 19584,
+      "points": 9792,
+      "watertight": true,
+      "color_rgb": [
+        0.1,
+        0.11,
+        0.12
+      ]
+    },
+    "rims_cnc_silver": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\rims_cnc_silver.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\rims_cnc_silver.stl",
+      "facets": 6172,
+      "points": 3074,
+      "watertight": true,
+      "color_rgb": [
+        0.8,
+        0.82,
+        0.85
+      ]
+    },
+    "chrome_steel": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\chrome_steel.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\chrome_steel.stl",
+      "facets": 3916,
+      "points": 2000,
+      "watertight": true,
+      "color_rgb": [
+        0.88,
+        0.9,
+        0.93
+      ]
+    },
+    "metal_fasteners": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\metal_fasteners.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\metal_fasteners.stl",
+      "facets": 2512,
+      "points": 1444,
+      "watertight": true,
+      "color_rgb": [
+        0.84,
+        0.86,
+        0.89
+      ]
+    },
+    "qdd_motors": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\qdd_motors.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\qdd_motors.stl",
+      "facets": 12484,
+      "points": 6258,
+      "watertight": true,
+      "color_rgb": [
+        0.18,
+        0.2,
+        0.24
+      ]
+    },
+    "aluminum_cnc": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\aluminum_cnc.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\aluminum_cnc.stl",
+      "facets": 17424,
+      "points": 8696,
+      "watertight": true,
+      "color_rgb": [
+        0.72,
+        0.75,
+        0.78
+      ]
+    },
+    "fairing_white": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\fairing_white.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\fairing_white.stl",
+      "facets": 58252,
+      "points": 28944,
+      "watertight": true,
+      "color_rgb": [
+        0.96,
+        0.96,
+        0.97
+      ]
+    },
+    "servos_dark": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\servos_dark.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\servos_dark.stl",
+      "facets": 4214,
+      "points": 2123,
+      "watertight": true,
+      "color_rgb": [
+        0.16,
+        0.17,
+        0.2
+      ]
+    },
+    "coil_spring_red": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\coil_spring_red.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\coil_spring_red.stl",
+      "facets": 149772,
+      "points": 74892,
+      "watertight": true,
+      "color_rgb": [
+        0.85,
+        0.12,
+        0.12
+      ]
+    },
+    "shell_red": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\shell_red.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\shell_red.stl",
+      "facets": 35330,
+      "points": 17611,
+      "watertight": true,
+      "color_rgb": [
+        0.85,
+        0.14,
+        0.14
+      ]
+    },
+    "screen_bezel_dark": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\screen_bezel_dark.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\screen_bezel_dark.stl",
+      "facets": 672,
+      "points": 336,
+      "watertight": true,
+      "color_rgb": [
+        0.08,
+        0.09,
+        0.11
+      ]
+    },
+    "screen_lcd_panel": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\screen_lcd_panel.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\screen_lcd_panel.stl",
+      "facets": 12,
+      "points": 8,
+      "watertight": true,
+      "color_rgb": [
+        0.06,
+        0.08,
+        0.12
+      ]
+    },
+    "screen_cover_glass": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\screen_cover_glass.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\screen_cover_glass.stl",
+      "facets": 500,
+      "points": 252,
+      "watertight": true,
+      "color_rgb": [
+        0.82,
+        0.9,
+        0.94
+      ]
+    },
+    "pcb_green": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\pcb_green.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\pcb_green.stl",
+      "facets": 72,
+      "points": 48,
+      "watertight": true,
+      "color_rgb": [
+        0.06,
+        0.43,
+        0.26
+      ]
+    },
+    "killswitch_red": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\killswitch_red.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\killswitch_red.stl",
+      "facets": 44,
+      "points": 24,
+      "watertight": true,
+      "color_rgb": [
+        0.9,
+        0.11,
+        0.11
+      ]
+    },
+    "battery_blue": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\battery_blue.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\battery_blue.stl",
+      "facets": 3792,
+      "points": 1928,
+      "watertight": true,
+      "color_rgb": [
+        0.11,
+        0.36,
+        0.68
+      ]
+    },
+    "battery_holders_black": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\battery_holders_black.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\battery_holders_black.stl",
+      "facets": 24,
+      "points": 16,
+      "watertight": true,
+      "color_rgb": [
+        0.12,
+        0.13,
+        0.15
+      ]
+    },
+    "xt60_yellow": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\xt60_yellow.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\xt60_yellow.stl",
+      "facets": 332,
+      "points": 168,
+      "watertight": true,
+      "color_rgb": [
+        0.95,
+        0.76,
+        0.06
+      ]
+    },
+    "copper_brass": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\copper_brass.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\copper_brass.stl",
+      "facets": 3132,
+      "points": 1588,
+      "watertight": true,
+      "color_rgb": [
+        0.82,
+        0.63,
+        0.24
+      ]
+    },
+    "rubber_pads": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\rubber_pads.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\rubber_pads.stl",
+      "facets": 12,
+      "points": 8,
+      "watertight": true,
+      "color_rgb": [
+        0.11,
+        0.12,
+        0.13
+      ]
+    },
+    "rpi_ports_blue": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\rpi_ports_blue.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\rpi_ports_blue.stl",
+      "facets": 12,
+      "points": 8,
+      "watertight": true,
+      "color_rgb": [
+        0.09,
+        0.35,
+        0.78
+      ]
+    },
+    "speaker_chamber": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\speaker_chamber.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\speaker_chamber.stl",
+      "facets": 964,
+      "points": 484,
+      "watertight": true,
+      "color_rgb": [
+        0.17,
+        0.18,
+        0.21
+      ]
+    },
+    "lidar_black": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\lidar_black.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\lidar_black.stl",
+      "facets": 1414,
+      "points": 711,
+      "watertight": true,
+      "color_rgb": [
+        0.09,
+        0.1,
+        0.12
+      ]
+    },
+    "lidar_led_ring": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\lidar_led_ring.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\lidar_led_ring.stl",
+      "facets": 640,
+      "points": 320,
+      "watertight": true,
+      "color_rgb": [
+        0.1,
+        0.92,
+        0.62
+      ]
+    },
+    "lidar_rotor": {
+      "assembled_stl": "E:\\p_inovation\\cad_3d\\meshes\\assembled\\lidar_rotor.stl",
+      "exploded_stl": "E:\\p_inovation\\cad_3d\\meshes\\exploded\\lidar_rotor.stl",
+      "facets": 1444,
+      "points": 722,
+      "watertight": true,
+      "color_rgb": [
+        0.28,
+        0.31,
+        0.35
+      ]
+    }
+  }
+}
