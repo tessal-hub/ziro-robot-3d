@@ -2,7 +2,7 @@
 <html lang="vi" data-seed="crimson" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ZIRO — Bản Vẽ 3D Tương Tác &amp; Mô Phỏng Cân Bằng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11,6 +11,7 @@
   /* Material Design 3 (Material You) Dynamic Tonal System — Seed: ZIRO Crimson (#C81E1E) */
   :root,
   :root[data-seed="crimson"] {
+    color-scheme: light;
     --md-surface: #fff8f7;
     --md-surface-lowest: #ffffff;
     --md-surface-low: #fdf1ef;
@@ -33,6 +34,11 @@
     --md-warn-ink: #5a3800;
     --md-err-bg: #ffdad6;
     --md-err-ink: #690005;
+    --swatch-crimson: #c81e1e;
+    --swatch-sage: #216b4c;
+    --swatch-titan: #3b5274;
+    --brand-face-bg: #181515;
+    --brand-face-ink: #ffffff;
   }
 
   :root[data-seed="sage"] {
@@ -73,8 +79,9 @@
     --md-on-secondary-container: #151c28;
   }
 
-  /* Material You Dark Mode (neutral charcoal surfaces tinted gently by seed) */
+  /* Material You Dark Mode (seed-tinted neutral charcoal surfaces) */
   :root[data-theme="dark"] {
+    color-scheme: dark;
     --md-surface: #161313;
     --md-surface-lowest: #1e1a1a;
     --md-surface-low: #221e1e;
@@ -107,6 +114,7 @@
     --md-viewport: #181b19;
     --md-on-surface: #dfe5e0;
     --md-on-surface-var: #b3beb7;
+    --md-outline: #89938c;
     --md-outline-var: #38433c;
     --md-primary: #8ed6b3;
     --md-on-primary: #003824;
@@ -124,6 +132,7 @@
     --md-viewport: #18191c;
     --md-on-surface: #e2e5ec;
     --md-on-surface-var: #b7bcc8;
+    --md-outline: #8c919b;
     --md-outline-var: #3c424d;
     --md-primary: #b5c9e8;
     --md-on-primary: #142a46;
@@ -134,47 +143,77 @@
   }
 
   :root {
-    --radius-xl: 24px;
-    --radius-lg: 16px;
+    /* 4-step semantic rem type scale (12px -> 14px -> 18px -> 24px, ratio 2.0:1) */
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.5rem;
+
+    /* 4pt spacing scale & semantic z-index scale */
+    --sp-1: 4px;
+    --sp-2: 8px;
+    --sp-3: 12px;
+    --sp-4: 16px;
+    --radius-xl: 20px;
+    --radius-lg: 14px;
     --radius-pill: 9999px;
-    --sidebar-w: 312px;
-    --gap: 12px;
+    --sidebar-w: 320px;
+    --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+    --z-hint: 10;
+    --z-toolbar: 20;
+    --z-toast: 30;
+    --z-drawer: 40;
+    --z-showroom: 50;
+
     --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, monospace; /* taste-skill-ignore */
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
-  html, body {
+  html {
+    width: 100%;
+    height: 100%;
+    font-size: 100%;
+  }
+
+  body {
     width: 100%;
     height: 100%;
     overflow: hidden;
     background: var(--md-surface);
     color: var(--md-on-surface);
     font-family: var(--font-sans);
-    font-size: 14px;
+    font-size: var(--text-sm);
     line-height: 1.45;
+    font-kerning: normal;
     -webkit-font-smoothing: antialiased;
-    transition: background-color 220ms, color 220ms;
+    transition: background-color 200ms var(--ease-out), color 200ms var(--ease-out);
   }
 
-  /* M3 Top App Bar (56px, flat tonal ground, generous breathing room) */
+  :root[data-theme="dark"] body {
+    line-height: 1.52;
+    letter-spacing: 0.01em;
+  }
+
+  /* M3 Top App Bar (56px, flat tonal ground) */
   .topbar {
     height: 56px;
-    padding: 0 14px;
+    padding: 0 var(--sp-3);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--sp-3);
     background: var(--md-surface);
-    transition: background-color 220ms;
+    transition: background-color 200ms var(--ease-out);
   }
 
   .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--sp-2);
     min-width: 0;
+    flex-shrink: 0;
   }
 
   .ziro-mark {
@@ -185,20 +224,22 @@
   }
 
   h1.app-title {
-    font-size: 17px;
+    font-size: var(--text-xl);
     font-weight: 700;
+    line-height: 1.15;
     color: var(--md-on-surface);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     white-space: nowrap;
+    text-wrap: balance;
   }
 
   .status-pill {
     display: inline-flex;
     align-items: center;
     height: 28px;
-    padding: 0 12px;
+    padding: 0 var(--sp-3);
     border-radius: var(--radius-pill);
-    font-size: 12px;
+    font-size: var(--text-xs);
     font-weight: 600;
     white-space: nowrap;
   }
@@ -218,22 +259,23 @@
   }
   .tab-btn {
     height: 30px;
-    padding: 0 14px;
+    padding: 0 var(--sp-3);
     border: none;
     border-radius: var(--radius-pill);
     background: transparent;
     color: var(--md-on-surface-var);
     font-family: var(--font-sans);
-    font-size: 13px;
+    font-size: var(--text-sm);
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: background-color 180ms, color 180ms;
+    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), transform 120ms var(--ease-out);
   }
   .tab-btn:hover { color: var(--md-on-surface); background: var(--md-surface-high); }
+  .tab-btn:active { transform: scale(0.98); }
   .tab-btn.active {
     background: var(--md-primary-container);
     color: var(--md-on-primary-container);
@@ -244,19 +286,19 @@
   .top-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--sp-2);
   }
 
-  /* M3 Pill Buttons (Tonal, Outlined, Filled Primary) */
+  /* M3 Pill Buttons (Tonal, Outlined with WCAG >=3:1 border, Filled Primary) */
   .btn {
     height: 36px;
-    padding: 0 14px;
+    padding: 0 var(--sp-3);
     border-radius: var(--radius-pill);
     border: 1px solid transparent;
     background: var(--md-surface-container);
     color: var(--md-on-surface);
     font-family: var(--font-sans);
-    font-size: 13px;
+    font-size: var(--text-sm);
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
@@ -264,12 +306,13 @@
     align-items: center;
     justify-content: center;
     gap: 6px;
-    transition: background-color 160ms, color 160ms, border-color 160ms;
+    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 120ms var(--ease-out);
   }
   .btn:hover { background: var(--md-surface-high); }
+  .btn:active { transform: scale(0.98); }
   .btn.outlined {
     background: transparent;
-    border-color: var(--md-outline-var);
+    border-color: var(--md-outline);
   }
   .btn.outlined:hover { background: var(--md-surface-low); }
   .btn.active {
@@ -282,59 +325,88 @@
     color: var(--md-on-primary);
   }
   .btn.primary:hover { opacity: 0.92; }
-  .btn:focus-visible, .tab-btn:focus-visible, .bom-row:focus-visible, .swatch-btn:focus-visible, .face-chip:focus-visible {
+
+  .btn:focus-visible,
+  .tab-btn:focus-visible,
+  .bom-row:focus-visible,
+  .swatch-btn:focus-visible,
+  .face-chip:focus-visible,
+  .text-action:focus-visible,
+  input[type="range"]:focus-visible {
     outline: 2px solid var(--md-primary);
     outline-offset: 2px;
   }
 
   .mobile-only { display: none; }
 
-  /* Two-Panel M3 Tonal Workspace: 12px margins, 12px gap, 24px expressive radii */
-  /* Grid arithmetic at 1440px: 12 + 312 + 12 + 1092 + 12 = 1440px */
+  /* Two-Panel M3 Tonal Workspace */
   .workspace {
     height: calc(100vh - 56px);
-    padding: 0 12px 12px 12px;
+    height: calc(100dvh - 56px);
+    padding: 0 var(--sp-3) var(--sp-3) var(--sp-3);
     display: grid;
     grid-template-columns: var(--sidebar-w) 1fr;
-    gap: var(--gap);
+    gap: var(--sp-3);
   }
 
   /* Left M3 Surface Container Low Rail */
   .inspector {
     background: var(--md-surface-low);
     border-radius: var(--radius-xl);
-    padding: 10px;
+    padding: var(--sp-2);
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--sp-2);
     overflow-y: auto;
     min-height: 0;
-    transition: background-color 220ms;
+    transition: background-color 200ms var(--ease-out);
   }
 
-  /* M3 Tonal Cards inside rail (surface-lowest white on surface-low, 16px corners, zero harsh borders) */
+  /* Single Card Layer inside rail (flat hairline internals, zero nested cards) */
   .m3-card {
     background: var(--md-surface-lowest);
     border-radius: var(--radius-lg);
-    padding: 10px 12px;
-    transition: background-color 220ms;
+    padding: 10px var(--sp-3);
+    transition: background-color 200ms var(--ease-out);
+  }
+
+  /* Narrow-viewport quick controls inside drawer (hidden on desktop) */
+  .drawer-quick {
+    display: none;
+  }
+  .drawer-chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .drawer-chip-grid + .drawer-chip-grid {
+    margin-top: var(--sp-2);
+    padding-top: var(--sp-2);
+    border-top: 1px solid var(--md-outline-var);
   }
 
   .sec-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 6px;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-2);
+  }
+  .sec-head.compact { margin-bottom: var(--sp-1); }
+  .drawer-status-row {
+    display: none;
+    margin-bottom: var(--sp-2);
   }
   .sec-head h2 {
-    font-size: 14px;
+    font-size: var(--text-sm);
     font-weight: 700;
+    line-height: 1.25;
     color: var(--md-on-surface);
     white-space: nowrap;
+    text-wrap: balance;
   }
   .sec-meta {
-    font-size: 12px;
+    font-size: var(--text-xs);
     font-weight: 500;
     color: var(--md-on-surface-var);
     font-variant-numeric: tabular-nums;
@@ -344,11 +416,12 @@
     border: none;
     color: var(--md-primary);
     font-family: var(--font-sans);
-    font-size: 12px;
+    font-size: var(--text-xs);
     font-weight: 600;
     cursor: pointer;
-    padding: 2px 6px;
+    padding: 4px 8px;
     border-radius: var(--radius-pill);
+    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
   }
   .text-action:hover { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 
@@ -357,8 +430,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-bottom: 7px;
+    gap: var(--sp-2);
+    margin-bottom: var(--sp-2);
   }
   .swatches {
     display: flex;
@@ -366,27 +439,32 @@
     gap: 6px;
   }
   .swatch-btn {
-    height: 28px;
+    height: 30px;
     padding: 0 10px 0 6px;
     border-radius: var(--radius-pill);
     border: 1.5px solid transparent;
     background: var(--md-surface-low);
     color: var(--md-on-surface-var);
     font-family: var(--font-sans);
-    font-size: 12px;
+    font-size: var(--text-xs);
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    transition: background-color 160ms, border-color 160ms;
+    transition: background-color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 120ms var(--ease-out);
   }
+  .swatch-btn:hover { background: var(--md-surface-container); color: var(--md-on-surface); }
+  .swatch-btn:active { transform: scale(0.98); }
   .swatch-btn.active {
     background: var(--md-primary-container);
     color: var(--md-on-primary-container);
     border-color: var(--md-primary);
   }
-  .sw-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+  .sw-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .sw-dot.crimson { background: var(--swatch-crimson); }
+  .sw-dot.sage    { background: var(--swatch-sage); }
+  .sw-dot.titan   { background: var(--swatch-titan); }
 
   /* 5 Face Expression Tonal Chips */
   .face-row {
@@ -395,32 +473,33 @@
     gap: 6px;
   }
   .face-chip {
-    height: 26px;
-    padding: 0 9px;
+    height: 28px;
+    padding: 0 10px;
     border-radius: var(--radius-pill);
     border: none;
     background: var(--md-surface-low);
     color: var(--md-on-surface-var);
     font-family: var(--font-sans);
-    font-size: 12px;
+    font-size: var(--text-xs);
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 150ms, color 150ms;
+    transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out);
   }
   .face-chip:hover { background: var(--md-surface-container); color: var(--md-on-surface); }
+  .face-chip:active { transform: scale(0.98); }
   .face-chip.active {
     background: var(--md-primary);
     color: var(--md-on-primary);
   }
 
-  /* Subsystem List */
+  /* Subsystem List (semantic <button> rows) */
   .bom-list {
     display: flex;
     flex-direction: column;
-    gap: 1px;
-    max-height: 92px;
+    gap: 2px;
+    max-height: 88px;
     overflow-y: auto;
-    margin-bottom: 6px;
+    margin-bottom: var(--sp-2);
   }
   .bom-row {
     width: 100%;
@@ -428,74 +507,78 @@
     background: transparent;
     border: none;
     border-radius: var(--radius-pill);
-    padding: 4px 10px;
+    padding: 5px 10px;
+    font-family: var(--font-sans);
     cursor: pointer;
-    transition: background-color 140ms;
+    transition: background-color 140ms var(--ease-out);
   }
   .bom-row:hover { background: var(--md-surface-low); }
   .bom-row.selected { background: var(--md-secondary-container); }
-  .bom-top { display: flex; align-items: center; gap: 8px; }
+  .bom-top { display: flex; align-items: center; gap: var(--sp-2); }
   .bom-code {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--text-xs);
     font-weight: 500;
     color: var(--md-on-surface-var);
     flex-shrink: 0;
-    min-width: 50px;
+    min-width: 54px;
   }
   .bom-row.selected .bom-code { color: var(--md-primary); }
   .bom-name {
-    font-size: 12.5px;
+    font-size: var(--text-sm);
     font-weight: 500;
     color: var(--md-on-surface);
     flex: 1;
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .bom-row.selected .bom-name { font-weight: 700; color: var(--md-on-secondary-container); }
-  .part-arrow { font-size: 12px; color: var(--md-primary); opacity: 0; }
+  .part-arrow { font-size: var(--text-xs); color: var(--md-primary); opacity: 0; transition: opacity 140ms var(--ease-out); }
   .bom-row:hover .part-arrow, .bom-row.selected .part-arrow { opacity: 1; }
 
+  /* Flat hairline-separated detail area (no nested card) */
   .bom-detail-box {
-    background: var(--md-surface-low);
-    border-radius: 12px;
-    padding: 6px 10px;
-    font-size: 12px;
-    line-height: 1.38;
+    border-top: 1px solid var(--md-outline-var);
+    padding-top: var(--sp-2);
+    font-size: var(--text-sm);
+    line-height: 1.45;
     color: var(--md-on-surface-var);
   }
   .bom-detail-box strong { color: var(--md-on-surface); font-weight: 700; }
 
-  /* Divided 2x2 M3 Tonal Telemetry Strip */
+  /* Flat hairline-divided 2x2 Telemetry Grid (no nested card) */
   .metric-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    background: var(--md-surface-low);
-    border-radius: 12px;
-    overflow: hidden;
-    margin-bottom: 6px;
+    border-top: 1px solid var(--md-outline-var);
+    border-bottom: 1px solid var(--md-outline-var);
+    margin-bottom: var(--sp-2);
   }
-  .metric-cell { padding: 5px 10px; }
-  .metric-cell:nth-child(1), .metric-cell:nth-child(2) { border-bottom: 1px solid var(--md-surface-lowest); }
-  .metric-cell:nth-child(odd) { border-right: 1px solid var(--md-surface-lowest); }
-  .metric-lbl { font-size: 11.5px; font-weight: 500; color: var(--md-on-surface-var); }
+  .metric-cell { padding: 4px var(--sp-2); }
+  .metric-cell:nth-child(1), .metric-cell:nth-child(2) { border-bottom: 1px solid var(--md-outline-var); }
+  .metric-cell:nth-child(odd) { border-right: 1px solid var(--md-outline-var); padding-left: 0; }
+  .metric-cell:nth-child(even) { padding-right: 0; }
+  .metric-lbl { font-size: var(--text-xs); font-weight: 500; color: var(--md-on-surface-var); }
   .metric-val {
-    font-size: 16px;
-    font-weight: 600;
+    font-size: var(--text-lg);
+    font-weight: 700;
     color: var(--md-on-surface);
     font-variant-numeric: tabular-nums;
     line-height: 1.25;
   }
+  .metric-val.ok   { color: var(--md-pos-ink); }
+  .metric-val.warn { color: var(--md-warn-ink); }
 
   .scope-legend {
     display: flex;
     align-items: center;
-    gap: 12px;
-    font-size: 11.5px;
+    gap: var(--sp-3);
+    font-size: var(--text-xs);
     font-weight: 500;
     color: var(--md-on-surface-var);
-    margin-bottom: 4px;
+    margin-bottom: var(--sp-1);
   }
   .leg-item { display: inline-flex; align-items: center; gap: 5px; }
   .leg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
@@ -506,21 +589,22 @@
     width: 100%;
     height: 44px;
     display: block;
-    border-radius: 10px;
+    border-radius: var(--sp-2);
     background: var(--md-surface-lowest);
   }
 
-  /* M3 Tactile Sliders */
-  .slider-row { margin-bottom: 6px; }
+  /* M3 Tactile Sliders with proper <label> bindings */
+  .slider-row { margin-bottom: var(--sp-2); }
   .slider-row:last-of-type { margin-bottom: 0; }
   .slider-lbl {
     display: flex;
     justify-content: space-between;
-    font-size: 12px;
+    font-size: var(--text-xs);
     font-weight: 500;
     color: var(--md-on-surface-var);
-    margin-bottom: 3px;
+    margin-bottom: var(--sp-1);
   }
+  .slider-lbl label { cursor: pointer; }
   .slider-lbl .num { color: var(--md-on-surface); font-weight: 700; font-variant-numeric: tabular-nums; }
   input[type="range"] {
     width: 100%;
@@ -529,7 +613,7 @@
     cursor: pointer;
   }
 
-  /* Right 3D Studio Viewport Sheet (24px expressive M3 radius) */
+  /* Right 3D Studio Viewport Sheet */
   .viewport-sheet {
     position: relative;
     background: var(--md-viewport);
@@ -537,29 +621,77 @@
     overflow: hidden;
     min-width: 0;
     min-height: 0;
-    transition: background-color 220ms;
+    transition: background-color 200ms var(--ease-out);
   }
 
-  #glCanvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  #glCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: grab;
+    touch-action: none;
+  }
   #glCanvas:active { cursor: grabbing; }
+  #glCanvas:focus-visible {
+    outline: 2px solid var(--md-primary);
+    outline-offset: -3px;
+  }
+
+  /* Lightweight Loading Overlay while decoding 224-solid mesh bundle */
+  .stage-loader {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--sp-2);
+    background: var(--md-viewport);
+    color: var(--md-on-surface);
+    z-index: var(--z-toast);
+    transition: opacity 220ms var(--ease-out);
+  }
+  .stage-loader.hidden { opacity: 0; pointer-events: none; }
+  .stage-loader-title { font-size: var(--text-lg); font-weight: 700; }
+  .stage-loader-sub { font-size: var(--text-xs); color: var(--md-on-surface-var); }
+
+  /* Readable Fallback Error Card (works in both Light & Dark modes) */
+  .fallback-screen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--sp-4);
+    background: var(--md-surface);
+    color: var(--md-on-surface);
+  }
+  .fallback-card {
+    max-width: 480px;
+    background: var(--md-surface-lowest);
+    border: 1px solid var(--md-outline-var);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+  }
+  .fallback-card h2 { font-size: var(--text-lg); margin-bottom: var(--sp-2); color: var(--md-on-surface); }
+  .fallback-card p  { font-size: var(--text-sm); color: var(--md-on-surface-var); }
 
   /* M3 Snackbar / Toast */
   .toast {
     position: absolute;
-    top: 16px;
-    left: 16px;
+    top: var(--sp-4);
+    left: var(--sp-4);
     max-width: min(460px, calc(100% - 32px));
-    padding: 10px 16px;
+    padding: 10px var(--sp-4);
     border-radius: var(--radius-lg);
     background: var(--md-on-surface);
     color: var(--md-surface-lowest);
-    font-size: 13px;
+    font-size: var(--text-xs);
     font-weight: 500;
     opacity: 0;
     pointer-events: none;
     transform: translateY(-8px);
-    transition: opacity 180ms, transform 180ms;
-    z-index: 14;
+    transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+    z-index: var(--z-toast);
   }
   .toast.show { opacity: 1; transform: translateY(0); }
   .toast.warn { background: var(--md-warn-bg); color: var(--md-warn-ink); }
@@ -568,21 +700,20 @@
   /* Bottom M3 Floating Pill Toolbar inside Canvas */
   .scenario-bar {
     position: absolute;
-    left: 16px;
-    bottom: 16px;
+    left: var(--sp-4);
+    bottom: var(--sp-4);
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
     padding: 6px;
     background: var(--md-surface-lowest);
     border-radius: var(--radius-pill);
-    z-index: 10;
-    transition: opacity 220ms, transform 220ms, background-color 220ms;
+    z-index: var(--z-toolbar);
+    transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), background-color 200ms var(--ease-out);
   }
   .scenario-bar .btn {
     height: 34px;
-    padding: 0 13px;
-    font-size: 12.5px;
+    padding: 0 var(--sp-3);
     background: var(--md-surface-low);
   }
   .scenario-bar .btn:hover { background: var(--md-surface-container); }
@@ -597,48 +728,49 @@
 
   .hint-chip {
     position: absolute;
-    top: 16px;
-    right: 16px;
-    font-size: 12px;
+    top: var(--sp-4);
+    right: var(--sp-4);
+    font-size: var(--text-xs);
     font-weight: 500;
     color: var(--md-on-surface-var);
     background: var(--md-surface-lowest);
-    padding: 5px 12px;
+    padding: 6px var(--sp-3);
     border-radius: var(--radius-pill);
     pointer-events: none;
-    z-index: 8;
-    transition: opacity 220ms;
+    z-index: var(--z-hint);
+    transition: opacity 200ms var(--ease-out);
   }
 
-  /* Showroom 360 Turntable Mode (Feature #4) */
+  /* Showroom 360 Turntable Mode */
   .showroom-exit {
     display: none;
     position: fixed;
-    top: 18px;
-    right: 18px;
-    z-index: 40;
+    top: var(--sp-4);
+    right: var(--sp-4);
+    z-index: var(--z-showroom);
   }
   .showroom-caption {
     display: none;
     position: fixed;
     left: 24px;
-    bottom: 22px;
-    z-index: 40;
+    bottom: 20px;
+    z-index: var(--z-showroom);
     background: var(--md-surface-lowest);
     padding: 10px 18px;
     border-radius: var(--radius-pill);
-    font-size: 13px;
+    font-size: var(--text-sm);
     font-weight: 600;
     color: var(--md-on-surface);
     pointer-events: none;
   }
-  .showroom-caption span { color: var(--md-on-surface-var); font-weight: 500; margin-left: 8px; }
+  .showroom-caption span { color: var(--md-on-surface-var); font-weight: 500; margin-left: var(--sp-2); font-size: var(--text-xs); }
 
   body.showroom-mode .topbar { display: none; }
   body.showroom-mode .inspector { display: none; }
   body.showroom-mode .workspace {
     height: 100vh;
-    padding: 12px;
+    height: 100dvh;
+    padding: var(--sp-3);
     grid-template-columns: 1fr;
   }
   body.showroom-mode .scenario-bar,
@@ -646,41 +778,66 @@
   body.showroom-mode .showroom-exit { display: inline-flex; }
   body.showroom-mode .showroom-caption { display: inline-flex; align-items: center; }
 
-  /* Responsive Tablet & Phone */
-  @media (max-width: 1240px) {
+  /* Responsive Narrow Desktop, Tablet & Phone */
+  @media (max-width: 1260px) {
     .hint-chip { display: none; }
-    .tab-btn { padding: 0 10px; font-size: 12.5px; }
+    .tab-btn { padding: 0 10px; }
+    .btn { padding: 0 var(--sp-3); }
   }
 
   @media (max-width: 980px) {
     .mobile-only { display: inline-flex; }
     .cam-tabs { display: none; }
     #btnSensors, #btnTheme { display: none; }
+    .drawer-quick { display: block; }
     .workspace { grid-template-columns: 1fr; position: relative; }
     .inspector {
       display: none;
       position: fixed;
       top: 60px;
-      left: 12px;
-      right: 12px;
-      bottom: 12px;
-      z-index: 30;
+      left: var(--sp-3);
+      right: var(--sp-3);
+      bottom: max(var(--sp-3), env(safe-area-inset-bottom));
+      z-index: var(--z-drawer);
     }
     .inspector.open { display: flex; }
     .scenario-bar {
-      right: 16px;
-      overflow-x: auto;
-      flex-wrap: nowrap;
+      right: var(--sp-4);
+      bottom: max(var(--sp-4), env(safe-area-inset-bottom));
+      flex-wrap: wrap;
+      justify-content: center;
       border-radius: var(--radius-lg);
+    }
+    .scenario-bar .btn {
+      font-size: var(--text-xs);
+      height: 32px;
+      padding: 0 10px;
     }
   }
 
   @media (max-width: 540px) {
-    .topbar { padding: 0 10px; gap: 6px; }
-    .status-pill { display: none; }
+    .topbar { padding: 0 var(--sp-2); gap: 6px; }
+    .topbar .status-pill { display: none; }
+    .drawer-status-row { display: flex; }
     #btnXray, #btnExp { display: none; }
-    h1.app-title { font-size: 15px; }
-    .btn { padding: 0 11px; font-size: 12px; height: 34px; }
+    h1.app-title { font-size: var(--text-lg); white-space: nowrap; }
+    .btn { padding: 0 10px; height: 34px; font-size: var(--text-xs); }
+    .scenario-bar .btn { font-size: var(--text-sm); height: 34px; padding: 0 10px; }
+  }
+
+  /* Expand touch targets on coarse pointer (touchscreen) devices */
+  @media (pointer: coarse) {
+    .btn, .swatch-btn, .face-chip, .bom-row { min-height: 40px; }
+    .text-action { min-height: 36px; padding: 6px 10px; }
+  }
+
+  /* Respect user motion preferences */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 </style>
 </head>
@@ -690,69 +847,92 @@
   <div class="brand">
     <svg class="ziro-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
       <rect width="28" height="28" rx="9" fill="var(--md-primary)"/>
-      <rect x="5" y="6" width="18" height="15" rx="4.5" fill="#181515"/>
-      <path d="M9.2 13.4c.7-1.4 2.5-1.4 3.2 0M15.6 13.4c.7-1.4 2.5-1.4 3.2 0" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>
-      <path d="M11.6 16.4c1.2 1.3 3.6 1.3 4.8 0" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="5" y="6" width="18" height="15" rx="4.5" fill="var(--brand-face-bg)"/>
+      <path d="M9.2 13.4c.7-1.4 2.5-1.4 3.2 0M15.6 13.4c.7-1.4 2.5-1.4 3.2 0" stroke="var(--brand-face-ink)" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M11.6 16.4c1.2 1.3 3.6 1.3 4.8 0" stroke="var(--brand-face-ink)" stroke-width="1.6" stroke-linecap="round"/>
     </svg>
     <h1 class="app-title">ZIRO 3D</h1>
     <span class="status-pill positive" id="pillState"><span id="lblState">Cân bằng 1.000 Hz</span></span>
   </div>
 
   <nav class="cam-tabs" aria-label="Góc nhìn mô hình 3D">
-    <button class="tab-btn active" onclick="setCamPreset('hero', this)">
-      <svg class="chk" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <button type="button" class="tab-btn active" data-cam="hero" aria-pressed="true" onclick="setCamPreset('hero')">
+      <svg class="chk" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Góc 3/4
     </button>
-    <button class="tab-btn" onclick="setCamPreset('xray', this)">
-      <svg class="chk" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <button type="button" class="tab-btn" data-cam="xray" aria-pressed="false" onclick="setCamPreset('xray')">
+      <svg class="chk" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       X-Ray nội thất
     </button>
-    <button class="tab-btn" onclick="setCamPreset('side', this)">
-      <svg class="chk" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <button type="button" class="tab-btn" data-cam="side" aria-pressed="false" onclick="setCamPreset('side')">
+      <svg class="chk" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Khớp chân IK
     </button>
-    <button class="tab-btn" onclick="setCamPreset('rear', this)">
-      <svg class="chk" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <button type="button" class="tab-btn" data-cam="rear" aria-pressed="false" onclick="setCamPreset('rear')">
+      <svg class="chk" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
       Mặt sau
     </button>
   </nav>
 
   <div class="top-actions">
-    <button class="btn mobile-only" id="btnPanels" onclick="togglePanels()">Chi tiết</button>
-    <button class="btn" id="btnXray" onclick="toggleXray()">X-Ray</button>
-    <button class="btn" id="btnSensors" onclick="toggleSensors()">Cảm biến</button>
-    <button class="btn" id="btnExp" onclick="toggleExplode()">Tách lớp</button>
-    <button class="btn" id="btnTurntable" onclick="toggleTurntable()">Trình chiếu 360°</button>
-    <button class="btn outlined" id="btnTheme" onclick="toggleTheme()">Nền tối</button>
-    <button class="btn primary" onclick="resetView()">Đặt lại</button>
+    <button type="button" class="btn mobile-only" id="btnPanels" aria-expanded="false" aria-controls="inspectorDrawer" onclick="togglePanels()">Chi tiết</button>
+    <button type="button" class="btn" id="btnXray" aria-pressed="false" onclick="toggleXray()">X-Ray</button>
+    <button type="button" class="btn" id="btnSensors" aria-pressed="false" onclick="toggleSensors()">Cảm biến</button>
+    <button type="button" class="btn" id="btnExp" aria-pressed="false" onclick="toggleExplode()">Tách lớp</button>
+    <button type="button" class="btn" id="btnTurntable" aria-pressed="false" onclick="toggleTurntable()">Trình chiếu 360°</button>
+    <button type="button" class="btn outlined" id="btnTheme" aria-pressed="false" onclick="toggleTheme()">Nền tối</button>
+    <button type="button" class="btn primary" onclick="resetView()">Đặt lại</button>
   </div>
 </header>
 
-<button class="btn primary showroom-exit" onclick="toggleTurntable(true)">Thoát trình chiếu 360°</button>
+<button type="button" class="btn primary showroom-exit" id="btnShowroomExit" onclick="toggleTurntable(true)">Thoát trình chiếu 360°</button>
 <div class="showroom-caption">ZIRO — Robot đồng hành AI<span>Chế độ trưng bày 360° · Kéo để xoay tự do</span></div>
 
 <main class="workspace">
   <aside class="inspector" id="inspectorDrawer" aria-label="Bảng điều khiển và thông số 3D">
 
-    <!-- Card 1: Material You Shell Colorway + 5 Face Expressions (Feature #3) -->
+    <!-- Narrow-viewport Quick Access (ensures zero lost features at <=980px / <=540px) -->
+    <section class="m3-card drawer-quick" aria-label="Góc nhìn và chế độ hiển thị nhanh">
+      <div class="sec-head">
+        <h2>Góc nhìn &amp; Hiển thị</h2>
+        <button type="button" class="text-action" onclick="togglePanels()">Đóng</button>
+      </div>
+      <div class="drawer-status-row">
+        <span class="status-pill positive" id="mPillState"><span id="mLblState">Cân bằng 1.000 Hz</span></span>
+      </div>
+      <div class="drawer-chip-grid" role="group" aria-label="Góc nhìn camera nhanh">
+        <button type="button" class="face-chip active" data-cam="hero" aria-pressed="true" onclick="setCamPreset('hero')">Góc 3/4</button>
+        <button type="button" class="face-chip" data-cam="xray" aria-pressed="false" onclick="setCamPreset('xray')">X-Ray nội thất</button>
+        <button type="button" class="face-chip" data-cam="side" aria-pressed="false" onclick="setCamPreset('side')">Khớp chân IK</button>
+        <button type="button" class="face-chip" data-cam="rear" aria-pressed="false" onclick="setCamPreset('rear')">Mặt sau</button>
+      </div>
+      <div class="drawer-chip-grid" role="group" aria-label="Chế độ hiển thị nhanh">
+        <button type="button" class="face-chip" id="mBtnXray" aria-pressed="false" onclick="toggleXray()">X-Ray</button>
+        <button type="button" class="face-chip" id="mBtnSensors" aria-pressed="false" onclick="toggleSensors()">Cảm biến</button>
+        <button type="button" class="face-chip" id="mBtnExp" aria-pressed="false" onclick="toggleExplode()">Tách lớp</button>
+        <button type="button" class="face-chip" id="mBtnTheme" aria-pressed="false" onclick="toggleTheme()">Nền tối</button>
+      </div>
+    </section>
+
+    <!-- Card 1: Material You Shell Colorway + 5 Face Expressions -->
     <section class="m3-card">
       <div class="sec-head">
         <h2>Ngoại quan &amp; Biểu cảm</h2>
-        <button class="text-action" onclick="triggerHeadTouch()">Vuốt đỉnh đầu</button>
+        <button type="button" class="text-action" onclick="triggerHeadTouch()">Vuốt đỉnh đầu</button>
       </div>
       <div class="theme-row">
         <div class="swatches" role="group" aria-label="Chọn màu vỏ Material You">
-          <button class="swatch-btn active" data-seed="crimson" onclick="setColorway('crimson')"><span class="sw-dot" style="background:#c81e1e;"></span>Đỏ</button>
-          <button class="swatch-btn" data-seed="sage" onclick="setColorway('sage')"><span class="sw-dot" style="background:#216b4c;"></span>Sage</button>
-          <button class="swatch-btn" data-seed="titan" onclick="setColorway('titan')"><span class="sw-dot" style="background:#3b5274;"></span>Titan</button>
+          <button type="button" class="swatch-btn active" data-seed="crimson" aria-pressed="true" onclick="setColorway('crimson')"><span class="sw-dot crimson" aria-hidden="true"></span>Đỏ</button>
+          <button type="button" class="swatch-btn" data-seed="sage" aria-pressed="false" onclick="setColorway('sage')"><span class="sw-dot sage" aria-hidden="true"></span>Sage</button>
+          <button type="button" class="swatch-btn" data-seed="titan" aria-pressed="false" onclick="setColorway('titan')"><span class="sw-dot titan" aria-hidden="true"></span>Titan</button>
         </div>
       </div>
       <div class="face-row" role="group" aria-label="Chọn biểu cảm khuôn mặt">
-        <button class="face-chip active" data-expr="happy" onclick="setExpression('happy')">Vui vẻ</button>
-        <button class="face-chip" data-expr="study" onclick="setExpression('study')">Tập trung</button>
-        <button class="face-chip" data-expr="cafe" onclick="setExpression('cafe')">Nháy mắt</button>
-        <button class="face-chip" data-expr="heart" onclick="setExpression('heart')">Trái tim</button>
-        <button class="face-chip" data-expr="sleep" onclick="setExpression('sleep')">Ngủ nghỉ</button>
+        <button type="button" class="face-chip active" data-expr="happy" aria-pressed="true" onclick="setExpression('happy')">Vui vẻ</button>
+        <button type="button" class="face-chip" data-expr="study" aria-pressed="false" onclick="setExpression('study')">Tập trung</button>
+        <button type="button" class="face-chip" data-expr="cafe" aria-pressed="false" onclick="setExpression('cafe')">Nháy mắt</button>
+        <button type="button" class="face-chip" data-expr="heart" aria-pressed="false" onclick="setExpression('heart')">Trái tim</button>
+        <button type="button" class="face-chip" data-expr="sleep" aria-pressed="false" onclick="setExpression('sleep')">Ngủ nghỉ</button>
       </div>
     </section>
 
@@ -762,10 +942,10 @@
         <h2>Cụm chi tiết 3D</h2>
         <span class="sec-meta" id="bundleMeta">224 khối · 589 mm</span>
       </div>
-      <div class="bom-list" id="bomList"></div>
-      <div class="sec-head" style="margin-bottom:5px;">
+      <div class="bom-list" id="bomList" role="group" aria-label="Danh sách cụm chi tiết lắp ráp 3D"></div>
+      <div class="sec-head compact">
         <span class="sec-meta">Mô tả cụm đang chọn</span>
-        <button class="text-action" onclick="selectBom(-1)">Bỏ chọn</button>
+        <button type="button" class="text-action" onclick="selectBom(-1)">Bỏ chọn</button>
       </div>
       <div class="bom-detail-box" id="bomDetail">
         Nhấp vào đỉnh đầu ZIRO để thử cảm biến chạm, hoặc chọn bất kỳ cụm nào trên mô hình 3D.
@@ -793,14 +973,14 @@
         </div>
         <div class="metric-cell">
           <div class="metric-lbl">Watchdog</div>
-          <div class="metric-val" id="kWdt" style="color:var(--md-pos-ink);">5 ms</div>
+          <div class="metric-val ok" id="kWdt">5 ms</div>
         </div>
       </div>
       <div class="scope-legend">
-        <span class="leg-item"><span class="leg-dot pitch"></span>Góc nghiêng (°)</span>
-        <span class="leg-item"><span class="leg-dot torque"></span>Mô-men (N·m)</span>
+        <span class="leg-item"><span class="leg-dot pitch" aria-hidden="true"></span>Góc nghiêng (°)</span>
+        <span class="leg-item"><span class="leg-dot torque" aria-hidden="true"></span>Mô-men (N·m)</span>
       </div>
-      <canvas id="scopeCanvas" width="260" height="52"></canvas>
+      <canvas id="scopeCanvas" width="260" height="52" role="img" aria-label="Biểu đồ thời gian thực góc nghiêng thân và mô-men bánh xe QDD"></canvas>
     </section>
 
     <!-- Card 4: Mechanical Sliders -->
@@ -810,45 +990,56 @@
         <span class="sec-meta" id="lblExpPct">0%</span>
       </div>
       <div class="slider-row">
-        <div class="slider-lbl"><span>Tách lớp lắp ráp</span><span class="num" id="sExpVal">0%</span></div>
-        <input type="range" id="slExplode" min="0" max="100" value="0" oninput="setExplodeTarget(this.value / 100)">
+        <div class="slider-lbl"><label for="slExplode">Tách lớp lắp ráp</label><span class="num" id="sExpVal">0%</span></div>
+        <input type="range" id="slExplode" min="0" max="100" value="0" aria-valuetext="0%" oninput="setExplodeTarget(this.value / 100)">
       </div>
       <div class="slider-row">
-        <div class="slider-lbl"><span>Độ cao thân IK</span><span class="num" id="sHVal">0 mm</span></div>
-        <input type="range" id="slHeight" min="-105" max="55" value="0" oninput="setManualHeight(Number(this.value))">
+        <div class="slider-lbl"><label for="slHeight">Độ cao thân IK</label><span class="num" id="sHVal">0 mm</span></div>
+        <input type="range" id="slHeight" min="-105" max="55" value="0" aria-valuetext="0 mm" oninput="setManualHeight(Number(this.value))">
       </div>
       <div class="slider-row">
-        <div class="slider-lbl"><span>Góc nghiêng thân</span><span class="num" id="sPVal">0°</span></div>
-        <input type="range" id="slPitch" min="-12" max="12" value="0" oninput="setManualPitch(Number(this.value))">
+        <div class="slider-lbl"><label for="slPitch">Góc nghiêng thân</label><span class="num" id="sPVal">0°</span></div>
+        <input type="range" id="slPitch" min="-12" max="12" value="0" aria-valuetext="0°" oninput="setManualPitch(Number(this.value))">
       </div>
     </section>
   </aside>
 
   <section class="viewport-sheet" aria-label="Khung nhìn 3D tương tác ZIRO">
-    <canvas id="glCanvas"></canvas>
+    <canvas id="glCanvas" tabindex="0" role="img" aria-label="Mô hình 3D tương tác robot ZIRO gồm 224 khối đặc WebGL2 — kéo hoặc dùng phím mũi tên để xoay, cuộn hoặc nhấn +/- để phóng to thu nhỏ"></canvas>
+    <div class="stage-loader" id="stageLoader" role="status" aria-live="polite">
+      <div class="stage-loader-title">Đang nạp mô hình CAD 3D ZIRO…</div>
+      <div class="stage-loader-sub">Giải mã 224 khối đặc và khởi tạo bộ giải cân bằng 1.000 Hz</div>
+    </div>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <div class="scenario-bar" role="toolbar" aria-label="Kịch bản kiểm thử vật lý">
-      <button class="btn" onclick="triggerPush(1)">Xô đẩy +38 N</button>
-      <button class="btn" onclick="triggerPush(-1)">Xô ngược -38 N</button>
-      <button class="btn" id="btnBump" onclick="triggerBump()">Leo gờ 15 mm</button>
-      <button class="btn" id="btnWdt" onclick="toggleWatchdog()">Treo Host &gt; 100 ms</button>
-      <button class="btn" onclick="triggerHeadTouch()">Vuốt đầu</button>
-      <button class="btn danger-active" id="btnKill" onclick="toggleKillSwitch()">Ngắt Cam/Mic</button>
+      <button type="button" class="btn" onclick="triggerPush(1)">Xô đẩy +38 N</button>
+      <button type="button" class="btn" onclick="triggerPush(-1)">Xô ngược -38 N</button>
+      <button type="button" class="btn" id="btnBump" aria-pressed="false" onclick="triggerBump()">Leo gờ 15 mm</button>
+      <button type="button" class="btn" id="btnWdt" aria-pressed="false" onclick="toggleWatchdog()">Treo Host &gt; 100 ms</button>
+      <button type="button" class="btn" onclick="triggerHeadTouch()">Vuốt đầu</button>
+      <button type="button" class="btn danger-active" id="btnKill" aria-pressed="false" onclick="toggleKillSwitch()">Ngắt Cam/Mic</button>
     </div>
 
     <div class="hint-chip">Kéo xoay 360° · Cuộn phóng to · Chạm đỉnh đầu hoặc chọn chi tiết</div>
   </section>
 </main>
 
-<script src="./ziro_3d_twin_meshes.js"></script>
+<script defer src="./ziro_3d_twin_meshes.js"></script>
 <script>
-(function () {
+window.addEventListener("DOMContentLoaded", function () {
   "use strict";
+
+  function showFallback(title, desc) {
+    document.body.innerHTML = `<div class="fallback-screen"><div class="fallback-card"><h2>${title}</h2><p>${desc}</p></div></div>`;
+  }
 
   const BUNDLE = window.ZIRO_CAD_BUNDLE;
   if (!BUNDLE) {
-    document.body.innerHTML = "<h2 style='color:#fff;padding:40px;'>Không tìm thấy ziro_3d_twin_meshes.js cùng thư mục!</h2>";
+    showFallback(
+      "Không tìm thấy dữ liệu lưới CAD 3D",
+      "Vui lòng đảm bảo tệp ziro_3d_twin_meshes.js nằm cùng thư mục với index.html rồi tải lại trang."
+    );
     return;
   }
 
@@ -1039,9 +1230,16 @@
   const canvas = document.getElementById("glCanvas");
   const gl = canvas.getContext("webgl2", { antialias: true, alpha: false, powerPreference: "high-performance" });
   if (!gl) {
-    document.body.innerHTML = "<h2 style='color:#fff;padding:40px;'>Trình duyệt không hỗ trợ WebGL2!</h2>";
+    showFallback(
+      "Trình duyệt không hỗ trợ WebGL2",
+      "Vui lòng bật tăng tốc phần cứng (Hardware Acceleration) hoặc mở bằng Chrome, Edge hoặc Firefox phiên bản mới."
+    );
     return;
   }
+  canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    showToast("Ngữ cảnh đồ họa WebGL2 tạm gián đoạn — vui lòng tải lại trang nếu khung hình không tự khôi phục.", "warn");
+  });
 
   function compileShader(type, src) {
     const sh = gl.createShader(type);
@@ -1264,6 +1462,39 @@
   const floorProg = createProgram(FLOOR_VS, FLOOR_FS);
   const flatProg = createProgram(FLAT_VS, FLAT_FS);
 
+  // Cache all WebGL2 uniform locations once (zero per-frame string lookups)
+  const U_PBR = {
+    model: gl.getUniformLocation(pbrProg, "uModel"),
+    vp: gl.getUniformLocation(pbrProg, "uVP"),
+    camPos: gl.getUniformLocation(pbrProg, "uCamPos"),
+    color: gl.getUniformLocation(pbrProg, "uColor"),
+    metal: gl.getUniformLocation(pbrProg, "uMetal"),
+    rough: gl.getUniformLocation(pbrProg, "uRough"),
+    alpha: gl.getUniformLocation(pbrProg, "uAlpha"),
+    emissive: gl.getUniformLocation(pbrProg, "uEmissive"),
+    highlight: gl.getUniformLocation(pbrProg, "uHighlight"),
+  };
+  const U_TEX = {
+    model: gl.getUniformLocation(texProg, "uModel"),
+    vp: gl.getUniformLocation(texProg, "uVP"),
+    tex: gl.getUniformLocation(texProg, "uTex"),
+  };
+  const U_FLOOR = {
+    vp: gl.getUniformLocation(floorProg, "uVP"),
+    scrollX: gl.getUniformLocation(floorProg, "uScrollX"),
+    wheelPos: gl.getUniformLocation(floorProg, "uWheelPos"),
+    bumpOn: gl.getUniformLocation(floorProg, "uBumpOn"),
+    bumpX: gl.getUniformLocation(floorProg, "uBumpX"),
+    horizon: gl.getUniformLocation(floorProg, "uHorizon"),
+    accent: gl.getUniformLocation(floorProg, "uAccent"),
+    dark: gl.getUniformLocation(floorProg, "uDark"),
+  };
+  const U_FLAT = {
+    vp: gl.getUniformLocation(flatProg, "uVP"),
+    model: gl.getUniformLocation(flatProg, "uModel"),
+    color: gl.getUniformLocation(flatProg, "uColor"),
+  };
+
   // =========================================================================
   // 3. DECODE BASE64 224-SOLID CAD BUNDLE INTO GPU VAOS + RAYCAST DATA
   // =========================================================================
@@ -1440,6 +1671,49 @@
     118, -34, 302,  215, -55, 2,
   ]);
 
+  // Static VAO factory for zero per-frame GPU re-upload of sensor frustums
+  function makeStaticPosVao(verts) {
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const vb = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vb);
+    gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    gl.bindVertexArray(null);
+    return vao;
+  }
+
+  // Precomputed static VAOs for LiDAR disc, Wide-Cam FOV cone/edges, and ToF beams
+  const LIDAR_SEG = 48;
+  const lidarDiscVerts = new Float32Array(LIDAR_SEG * 9);
+  for (let i = 0; i < LIDAR_SEG; i++) {
+    const a0 = (i / LIDAR_SEG) * Math.PI * 2;
+    const a1 = ((i + 1) / LIDAR_SEG) * Math.PI * 2;
+    const k = i * 9;
+    lidarDiscVerts[k] = 0; lidarDiscVerts[k+1] = 0; lidarDiscVerts[k+2] = KIN.lidarZ;
+    lidarDiscVerts[k+3] = Math.cos(a0) * 560; lidarDiscVerts[k+4] = Math.sin(a0) * 560; lidarDiscVerts[k+5] = KIN.lidarZ;
+    lidarDiscVerts[k+6] = Math.cos(a1) * 560; lidarDiscVerts[k+7] = Math.sin(a1) * 560; lidarDiscVerts[k+8] = KIN.lidarZ;
+  }
+  const lidarDiscVao = makeStaticPosVao(lidarDiscVerts);
+  const camConeVao = makeStaticPosVao(camConeTris);
+  const camEdgeVao = makeStaticPosVao(camEdgeLines);
+  const tofVao = makeStaticPosVao(tofLines);
+
+  // Pre-allocated dynamic GPU buffer for 3D push force arrow (bufferSubData only, zero realloc)
+  const arrowTris = new Float32Array(54);
+  gl.bindVertexArray(dynVao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, arrowTris.byteLength, gl.DYNAMIC_DRAW);
+  gl.bindVertexArray(null);
+
+  // Hide loading overlay now that all 224-solid VAOs are ready on GPU
+  const stageLoader = document.getElementById("stageLoader");
+  if (stageLoader) {
+    stageLoader.classList.add("hidden");
+    setTimeout(() => stageLoader.remove(), 260);
+  }
+
   // =========================================================================
   // 4. SIMULATION STATE (1,000 Hz STM32 INVERTED PENDULUM + 2-LINK IK)
   // =========================================================================
@@ -1489,8 +1763,6 @@
 
     // BOM Inspector
     selectedBom: -1,
-    bomLot: "b100",
-    kneeDegDisplay: 0,
     blink: 0,
     pushVis: 0,
     pushDir: 1,
@@ -1501,34 +1773,35 @@
     prevExpr: "happy",
   };
 
-  // Material You 3 Seed Colorways (simultaneously drives 3D shell material + UI tonal palette!)
+  // Respect prefers-reduced-motion live across CSS & WebGL
+  const rmQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+  let reducedMotion = rmQuery ? rmQuery.matches : false;
+  if (rmQuery && rmQuery.addEventListener) {
+    rmQuery.addEventListener("change", (e) => { reducedMotion = e.matches; });
+  }
+
+  // Material You 3 Seed Colorways (simultaneously drives 3D shell material + UI tonal palette)
   const COLORWAYS = {
     crimson: {
       name: "Đỏ ZIRO",
       shellRgb: [0.85, 0.14, 0.14],
       accentRgb: [0.78, 0.12, 0.12],
-      lightHorizon: [0.961, 0.945, 0.941], // #F5F1F0 warm M3 rose-neutral cyclorama
-      darkHorizon:  [0.106, 0.094, 0.094], // #1B1818 M3 dark surface
-      chart1Light: "#b3261e",
-      chart1Dark:  "#f2b8b5",
+      lightHorizon: [0.961, 0.945, 0.941],
+      darkHorizon:  [0.106, 0.094, 0.094],
     },
     sage: {
       name: "Xanh Sage",
       shellRgb: [0.19, 0.44, 0.33],
       accentRgb: [0.16, 0.42, 0.31],
-      lightHorizon: [0.945, 0.961, 0.951], // #F1F5F2 M3 sage cyclorama
+      lightHorizon: [0.945, 0.961, 0.951],
       darkHorizon:  [0.094, 0.106, 0.098],
-      chart1Light: "#216b4c",
-      chart1Dark:  "#8ed6b3",
     },
     titan: {
       name: "Xám Titan",
       shellRgb: [0.27, 0.31, 0.38],
       accentRgb: [0.24, 0.31, 0.43],
-      lightHorizon: [0.945, 0.949, 0.961], // #F1F2F5 M3 slate-neutral cyclorama
+      lightHorizon: [0.945, 0.949, 0.961],
       darkHorizon:  [0.094, 0.098, 0.110],
-      chart1Light: "#3b5274",
-      chart1Dark:  "#b5c9e8",
     },
   };
 
@@ -1536,42 +1809,101 @@
   const HIST = 140;
   const histPitch = new Float32Array(HIST);
   const histTorque = new Float32Array(HIST);
-  const histV5 = new Float32Array(HIST).fill(5.12);
   let histPtr = 0;
 
-  function setStatusBadge(kind, text) {
-    const pill = document.getElementById("pillState");
-    const lbl = document.getElementById("lblState");
-    if (pill) pill.className = "status-pill " + kind;
-    if (lbl) lbl.textContent = text;
+  // Cached DOM references (zero getElementById in 60 FPS loop)
+  const dom = {
+    pillState: document.getElementById("pillState"),
+    lblState: document.getElementById("lblState"),
+    mPillState: document.getElementById("mPillState"),
+    mLblState: document.getElementById("mLblState"),
+    btnShowroomExit: document.getElementById("btnShowroomExit"),
+    btnPanels: document.getElementById("btnPanels"),
+    inspector: document.getElementById("inspectorDrawer"),
+    btnXray: document.getElementById("btnXray"),
+    mBtnXray: document.getElementById("mBtnXray"),
+    btnSensors: document.getElementById("btnSensors"),
+    mBtnSensors: document.getElementById("mBtnSensors"),
+    btnExp: document.getElementById("btnExp"),
+    mBtnExp: document.getElementById("mBtnExp"),
+    btnTurntable: document.getElementById("btnTurntable"),
+    btnTheme: document.getElementById("btnTheme"),
+    mBtnTheme: document.getElementById("mBtnTheme"),
+    btnBump: document.getElementById("btnBump"),
+    btnWdt: document.getElementById("btnWdt"),
+    btnKill: document.getElementById("btnKill"),
+    slExplode: document.getElementById("slExplode"),
+    slHeight: document.getElementById("slHeight"),
+    slPitch: document.getElementById("slPitch"),
+    sExpVal: document.getElementById("sExpVal"),
+    lblExpPct: document.getElementById("lblExpPct"),
+    sHVal: document.getElementById("sHVal"),
+    sPVal: document.getElementById("sPVal"),
+    kPitch: document.getElementById("kPitch"),
+    kTorque: document.getElementById("kTorque"),
+    kHeight: document.getElementById("kHeight"),
+    kWdt: document.getElementById("kWdt"),
+    fpsChip: document.getElementById("fpsChip"),
+    toast: document.getElementById("toast"),
+    bomList: document.getElementById("bomList"),
+    bomDetail: document.getElementById("bomDetail"),
+  };
+
+  function syncToggleButtons(els, active, labelOn, labelOff) {
+    els.forEach((el) => {
+      if (!el) return;
+      el.classList.toggle("active", active);
+      el.setAttribute("aria-pressed", active ? "true" : "false");
+      if (labelOn && labelOff) el.textContent = active ? labelOn : labelOff;
+    });
   }
+
+  let headTouchTimers = [];
+  function clearHeadTouchTimers() {
+    headTouchTimers.forEach((id) => clearTimeout(id));
+    headTouchTimers = [];
+  }
+
+  let ledDirty = true;
+
+  function setStatusBadge(kind, text) {
+    if (dom.pillState) dom.pillState.className = "status-pill " + kind;
+    if (dom.lblState) dom.lblState.textContent = text;
+    if (dom.mPillState) dom.mPillState.className = "status-pill " + kind;
+    if (dom.mLblState) dom.mLblState.textContent = text;
+  }
+
   window.setColorway = function(key) {
     if (!COLORWAYS[key]) return;
     sim.colorway = key;
     document.documentElement.setAttribute("data-seed", key);
     document.querySelectorAll(".swatch-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.seed === key);
+      const active = b.dataset.seed === key;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
     });
+    syncScopePalette();
     showToast(`Đã đổi vỏ và bảng màu Material You: ${COLORWAYS[key].name}.`);
   };
 
   window.toggleTheme = function() {
     sim.darkMode = !sim.darkMode;
     document.documentElement.setAttribute("data-theme", sim.darkMode ? "dark" : "light");
-    const btn = document.getElementById("btnTheme");
-    if (btn) {
-      btn.classList.toggle("active", sim.darkMode);
-      btn.textContent = sim.darkMode ? "Nền sáng" : "Nền tối";
-    }
+    syncToggleButtons([dom.btnTheme, dom.mBtnTheme], sim.darkMode, "Nền sáng", "Nền tối");
+    syncScopePalette();
   };
 
   window.setExpression = function(expr, silent = false) {
     if (sim.watchdog) toggleWatchdog();
     if (sim.killSwitch) toggleKillSwitch();
+    clearHeadTouchTimers();
     sim.expr = expr;
     sim.touchTimer = 0;
-    document.querySelectorAll(".face-chip").forEach((b) => {
-      b.classList.toggle("active", b.dataset.expr === expr);
+    ledDirty = true;
+    document.querySelectorAll(".face-chip[data-expr]").forEach((b) => {
+      const active = b.dataset.expr === expr;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
     });
     if (expr === "sleep") {
       setManualHeight(-60); setManualPitch(-7); sim.rollTarget = 0;
@@ -1584,10 +1916,8 @@
     } else {
       setManualHeight(0); setManualPitch(0); sim.rollTarget = 0;
     }
-    const slH = document.getElementById("slHeight");
-    const slP = document.getElementById("slPitch");
-    if (slH) slH.value = sim.dzTarget;
-    if (slP) slP.value = sim.manualPitchTarget;
+    if (dom.slHeight) dom.slHeight.value = sim.dzTarget;
+    if (dom.slPitch) dom.slPitch.value = sim.manualPitchTarget;
     if (!silent) {
       const names = { happy: "Vui vẻ", study: "Tập trung học", cafe: "Nháy mắt Café", heart: "Trái tim thân thiện", sleep: "Nghỉ ngơi tiết kiệm pin" };
       showToast(`Biểu cảm màn hình 10.5": ${names[expr] || expr}.`);
@@ -1596,52 +1926,63 @@
 
   window.triggerHeadTouch = function() {
     if (sim.watchdog || sim.killSwitch) return;
+    clearHeadTouchTimers();
     sim.prevExpr = sim.expr;
     sim.expr = "heart";
     sim.touchTimer = 2.6;
+    ledDirty = true;
     sim.rollTarget = 7;
     setManualHeight(-22);
     setManualPitch(6);
-    const slH = document.getElementById("slHeight");
-    const slP = document.getElementById("slPitch");
-    if (slH) slH.value = sim.dzTarget;
-    if (slP) slP.value = sim.manualPitchTarget;
-    document.querySelectorAll(".face-chip").forEach((b) => {
-      b.classList.toggle("active", b.dataset.expr === "heart");
+    if (dom.slHeight) dom.slHeight.value = sim.dzTarget;
+    if (dom.slPitch) dom.slPitch.value = sim.manualPitchTarget;
+    document.querySelectorAll(".face-chip[data-expr]").forEach((b) => {
+      const active = b.dataset.expr === "heart";
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
     });
-    setTimeout(() => {
+    headTouchTimers.push(setTimeout(() => {
       if (sim.touchTimer > 0.2) {
         sim.rollTarget = -5;
         setManualHeight(12);
-        if (slH) slH.value = sim.dzTarget;
+        if (dom.slHeight) dom.slHeight.value = sim.dzTarget;
       }
-    }, 520);
-    setTimeout(() => {
+    }, 520));
+    headTouchTimers.push(setTimeout(() => {
       if (sim.touchTimer > 0) {
         sim.rollTarget = 0;
         setManualHeight(0);
         setManualPitch(0);
-        if (slH) slH.value = 0;
-        if (slP) slP.value = 0;
+        if (dom.slHeight) dom.slHeight.value = 0;
+        if (dom.slPitch) dom.slPitch.value = 0;
       }
-    }, 1500);
+    }, 1500));
     showToast("Cảm biến chạm điện dung (đỉnh đầu): ZIRO nghiêng đầu hưởng ứng và hiển thị biểu cảm trái tim.");
   };
 
   window.toggleTurntable = function(forceOff = false) {
+    const wasOn = sim.turntable;
     sim.turntable = forceOff ? false : !sim.turntable;
     document.body.classList.toggle("showroom-mode", sim.turntable);
-    const btn = document.getElementById("btnTurntable");
-    if (btn) btn.classList.toggle("active", sim.turntable);
+    syncToggleButtons([dom.btnTurntable], sim.turntable);
     if (sim.turntable) {
       sim.camLerp = false;
-      const dr = document.getElementById("inspectorDrawer");
-      if (dr) dr.classList.remove("open");
-      showToast("Chế độ trưng bày Showroom 360°: nhấn Esc hoặc nút góc trên phải để thoát.");
+      if (dom.inspector) dom.inspector.classList.remove("open");
+      if (dom.btnPanels) {
+        dom.btnPanels.classList.remove("active");
+        dom.btnPanels.setAttribute("aria-expanded", "false");
+      }
+      if (dom.btnShowroomExit) dom.btnShowroomExit.focus();
+      showToast(reducedMotion
+        ? "Chế độ trưng bày 360° (đã giảm chuyển động tự xoay): kéo để xoay tự do, nhấn Esc để thoát."
+        : "Chế độ trưng bày Showroom 360°: nhấn Esc hoặc nút góc trên phải để thoát.");
+    } else if (wasOn && dom.btnTurntable) {
+      dom.btnTurntable.focus();
     }
   };
 
   window.resetView = function() {
+    clearHeadTouchTimers();
     if (sim.watchdog) toggleWatchdog();
     if (sim.killSwitch) toggleKillSwitch();
     sim.theta = 0;
@@ -1654,35 +1995,39 @@
     sim.torqueNm = 0;
     sim.bumpActive = false;
     sim.bumpZmm = 0;
-    document.getElementById("btnBump").classList.remove("active");
+    syncToggleButtons([dom.btnBump], false);
     sim.xray = false;
-    document.getElementById("btnXray").classList.remove("active");
+    syncToggleButtons([dom.btnXray, dom.mBtnXray], false);
     sim.showSensors = false;
-    document.getElementById("btnSensors").classList.remove("active");
-    document.getElementById("slExplode").value = 0;
+    syncToggleButtons([dom.btnSensors, dom.mBtnSensors], false);
+    if (dom.slExplode) dom.slExplode.value = 0;
     setExplodeTarget(0);
     setManualHeight(0);
     setManualPitch(0);
     sim.rollTarget = 0;
     sim.expr = "happy";
     sim.touchTimer = 0;
+    ledDirty = true;
     if (sim.turntable) toggleTurntable(true);
-    document.querySelectorAll(".face-chip").forEach((b) => b.classList.toggle("active", b.dataset.expr === "happy"));
-    document.getElementById("slHeight").value = 0;
-    document.getElementById("slPitch").value = 0;
+    document.querySelectorAll(".face-chip[data-expr]").forEach((b) => {
+      const active = b.dataset.expr === "happy";
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    if (dom.slHeight) dom.slHeight.value = 0;
+    if (dom.slPitch) dom.slPitch.value = 0;
     selectBom(-1, false);
-    const firstTab = document.querySelector(".cam-tabs .tab-btn");
-    setCamPreset("hero", firstTab);
+    setCamPreset("hero");
     showToast("Đã đặt lại góc nhìn và trạng thái cân bằng mặc định.");
   };
 
   let toastTimer = null;
   function showToast(msg, cls = "") {
-    const el = document.getElementById("toast");
-    el.textContent = msg;
-    el.className = "toast show " + cls;
+    if (!dom.toast) return;
+    dom.toast.textContent = msg;
+    dom.toast.className = "toast show " + cls;
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
+    toastTimer = setTimeout(() => dom.toast.classList.remove("show"), 3600);
   }
 
   // Exact 1 kHz physics step (dt = 0.001 s) — positive-definite rigid-body inverted pendulum
@@ -1720,7 +2065,7 @@
         if (sim.bumpXmm < -580) {
           sim.bumpActive = false;
           sim.bumpZmm = 0;
-          document.getElementById("btnBump").classList.remove("active");
+          syncToggleButtons([dom.btnBump], false);
           showToast("Đã vượt gờ 15 mm ổn định — cụm khớp gối QDD và lò xo Coilover hấp thụ xung lực.");
         }
         const d = Math.abs(sim.bumpXmm);
@@ -1773,8 +2118,10 @@
     sim.explodeT += (sim.explodeTarget - sim.explodeT) * Math.min(1, 6.2 * dt);
     if (sim.pushVis > 0) sim.pushVis = Math.max(0, sim.pushVis - dt * 1.15);
 
-    // 10 Hz LD19 LiDAR spin
-    sim.lidarAng += 2 * Math.PI * 1.8 * dt; // visually crisp spin (real 10 Hz aliases at 60 FPS)
+    // 10 Hz LD19 LiDAR spin (paused under reduced-motion preference)
+    if (!reducedMotion) {
+      sim.lidarAng += 2 * Math.PI * 1.8 * dt;
+    }
 
     // Power tree 3-rail voltage droop vs isolated 5.12V RPi 5 rail
     const loadA = Math.abs(sim.torqueNm) * 2.4 + (sim.watchdog ? 0.3 : 1.1);
@@ -1810,7 +2157,7 @@
   }
   function drawLedFace(now) {
     clearGrid();
-    const gx = Math.sin(now * 0.0011) * 2.2;
+    const gx = reducedMotion ? 0 : Math.sin(now * 0.0011) * 2.2;
     if (sim.killSwitch) {
       pArc(32, 24, 9, 9, Math.PI, Math.PI*2, 1.3, "red");
       for (let r=24;r<=38;r++) for (let c=20;c<=44;c++) if (r===24||r===38||c===20||c===44) pDot(c,r,0.9,"red");
@@ -1891,48 +2238,70 @@
     gl.bindTexture(gl.TEXTURE_2D, lcdTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, lcdCanvas);
   }
-  setInterval(() => { sim.blink = 1; setTimeout(() => { sim.blink = 0; }, 125); }, 3400);
+  setInterval(() => {
+    if (document.hidden || reducedMotion) return;
+    sim.blink = 1;
+    ledDirty = true;
+    setTimeout(() => { sim.blink = 0; ledDirty = true; }, 125);
+  }, 3400);
 
   // =========================================================================
-  // 6. 3D ASSEMBLY SUBSYSTEM INSPECTOR (CLICK 3D OR LIST TO HIGHLIGHT)
+  // 6. 3D ASSEMBLY SUBSYSTEM INSPECTOR (SEMANTIC <button>, IN-PLACE SYNC)
   // =========================================================================
-  function renderBomList() {
-    const list = document.getElementById("bomList");
-    list.innerHTML = "";
+  const bomButtons = new Map();
+  function initBomList() {
+    if (!dom.bomList) return;
+    const frag = document.createDocumentFragment();
     BOM.forEach((item) => {
-      const row = document.createElement("div");
-      row.className = "bom-row" + (sim.selectedBom === item.id ? " selected" : "");
-      row.innerHTML = `
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "bom-row";
+      btn.setAttribute("aria-pressed", "false");
+      btn.innerHTML = `
         <div class="bom-top">
           <span class="bom-code">${item.code}</span>
           <span class="bom-name" title="${item.name}">${item.name}</span>
           <span class="part-arrow" aria-hidden="true">→</span>
         </div>`;
-      row.onclick = () => selectBom(item.id);
-      list.appendChild(row);
+      btn.onclick = () => selectBom(item.id);
+      bomButtons.set(item.id, btn);
+      frag.appendChild(btn);
+    });
+    dom.bomList.appendChild(frag);
+  }
+  function syncBomSelection() {
+    bomButtons.forEach((btn, id) => {
+      const selected = sim.selectedBom === id;
+      btn.classList.toggle("selected", selected);
+      btn.setAttribute("aria-pressed", selected ? "true" : "false");
     });
   }
   window.selectBom = function(id, autoReveal = true) {
     sim.selectedBom = id;
-    renderBomList();
-    const box = document.getElementById("bomDetail");
+    syncBomSelection();
+    if (!dom.bomDetail) return;
+    dom.bomDetail.textContent = "";
     if (id < 0) {
-      box.innerHTML = "Nhấp trực tiếp lên mô hình 3D (hoặc bật <b>X-Ray [X]</b> / <b>Tách lớp [5]</b>) để làm nổi bật và xem vai trò kỹ thuật của từng cụm chi tiết.";
+      dom.bomDetail.textContent = "Nhấp trực tiếp lên mô hình 3D (hoặc bật X-Ray [X] / Tách lớp [5]) để làm nổi bật và xem vai trò kỹ thuật của từng cụm chi tiết.";
       return;
     }
     const b = BOM[id];
-    box.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-        <strong style="color:var(--md-on-surface);">[${b.code}] ${b.name}</strong>
-      </div>
-      <div>${b.note}</div>`;
+    const head = document.createElement("div");
+    head.style.marginBottom = "4px";
+    const title = document.createElement("strong");
+    title.textContent = `[${b.code}] ${b.name}`;
+    head.appendChild(title);
+    const body = document.createElement("div");
+    body.textContent = b.note;
+    dom.bomDetail.appendChild(head);
+    dom.bomDetail.appendChild(body);
     if (autoReveal && [0,1,2,6,7].includes(id) && !sim.xray && sim.explodeT < 0.25) {
       sim.xray = true;
-      document.getElementById("btnXray").classList.add("active");
+      syncToggleButtons([dom.btnXray, dom.mBtnXray], true);
       showToast(`Đã bật chế độ X-Ray để quan sát cụm [${b.code}] bên trong thân máy.`);
     }
   };
-  renderBomList();
+  initBomList();
 
   // =========================================================================
   // 7. RAYCASTING (CLICK ANY 3D SOLID -> INSPECT BOM COST!)
@@ -2007,16 +2376,38 @@
     }
   }
 
-  // Orbit / Pan / Zoom pointer controls
-  let dragMode = 0, lastX = 0, lastY = 0, downX = 0, downY = 0;
-  canvas.addEventListener("contextmenu", e => e.preventDefault());
-  canvas.addEventListener("pointerdown", e => {
-    dragMode = e.button === 2 ? 2 : 1;
-    lastX = downX = e.clientX; lastY = downY = e.clientY;
-    sim.camLerp = false;
+  // Orbit / Pan / Zoom pointer + 2-finger pinch-to-zoom + keyboard camera controls
+  const activePointers = new Map();
+  let dragMode = 0, lastX = 0, lastY = 0, downX = 0, downY = 0, lastPinchDist = 0, hadPinch = false;
+  canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+  canvas.addEventListener("pointerdown", (e) => {
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     canvas.setPointerCapture(e.pointerId);
+    sim.camLerp = false;
+    if (activePointers.size === 1) {
+      dragMode = e.button === 2 ? 2 : 1;
+      lastX = downX = e.clientX;
+      lastY = downY = e.clientY;
+      hadPinch = false;
+    } else if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+      dragMode = 0;
+      hadPinch = true;
+    }
   });
-  canvas.addEventListener("pointermove", e => {
+  canvas.addEventListener("pointermove", (e) => {
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      if (lastPinchDist > 0 && dist > 0) {
+        sim.camDist = Math.max(320, Math.min(2400, sim.camDist * (lastPinchDist / dist)));
+      }
+      lastPinchDist = dist;
+      return;
+    }
     if (!dragMode) return;
     const dx = e.clientX - lastX, dy = e.clientY - lastY;
     lastX = e.clientX; lastY = e.clientY;
@@ -2031,74 +2422,122 @@
       sim.camTarget[2] = Math.max(40, Math.min(680, sim.camTarget[2] + dy * sc));
     }
   });
-  canvas.addEventListener("pointerup", e => {
+  function handlePointerRelease(e) {
     const moved = Math.hypot(e.clientX - downX, e.clientY - downY);
-    if (dragMode === 1 && moved < 5) pickAt(e.clientX, e.clientY);
-    dragMode = 0;
-  });
-  canvas.addEventListener("wheel", e => {
+    activePointers.delete(e.pointerId);
+    if (dragMode === 1 && !hadPinch && activePointers.size === 0 && moved < 5) {
+      pickAt(e.clientX, e.clientY);
+    }
+    if (activePointers.size === 0) {
+      dragMode = 0;
+      lastPinchDist = 0;
+      hadPinch = false;
+    } else if (activePointers.size === 1) {
+      const remaining = Array.from(activePointers.values())[0];
+      lastX = remaining.x;
+      lastY = remaining.y;
+      dragMode = 1;
+      lastPinchDist = 0;
+    }
+  }
+  canvas.addEventListener("pointerup", handlePointerRelease);
+  canvas.addEventListener("pointercancel", handlePointerRelease);
+  canvas.addEventListener("wheel", (e) => {
     e.preventDefault();
     sim.camLerp = false;
     sim.camDist = Math.max(320, Math.min(2400, sim.camDist * (1 + Math.sign(e.deltaY) * 0.09)));
   }, { passive: false });
+  canvas.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "ArrowLeft")  { e.preventDefault(); sim.camLerp = false; sim.camAz += 0.14; }
+    else if (e.key === "ArrowRight") { e.preventDefault(); sim.camLerp = false; sim.camAz -= 0.14; }
+    else if (e.key === "ArrowUp")    { e.preventDefault(); sim.camLerp = false; sim.camEl = Math.min(1.42, sim.camEl + 0.10); }
+    else if (e.key === "ArrowDown")  { e.preventDefault(); sim.camLerp = false; sim.camEl = Math.max(-0.02, sim.camEl - 0.10); }
+    else if (e.key === "+" || e.key === "=") { e.preventDefault(); sim.camLerp = false; sim.camDist = Math.max(320, sim.camDist * 0.9); }
+    else if (e.key === "-" || e.key === "_") { e.preventDefault(); sim.camLerp = false; sim.camDist = Math.min(2400, sim.camDist * 1.1); }
+    else if (e.key === "0" || e.key === "Home") { e.preventDefault(); setCamPreset("hero"); }
+  });
 
   // =========================================================================
-  // 8. INTERACTIVE SCENARIO CONTROLS & HOTKEYS
+  // 8. INTERACTIVE SCENARIO CONTROLS & KEYBOARD-SAFE HOTKEYS
   // =========================================================================
-  window.setCamPreset = function(name, btn) {
-    if (btn) {
-      document.querySelectorAll(".cam-tabs .tab-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-    }
-    sim.camLerp = true;
+  window.setCamPreset = function(name) {
+    document.querySelectorAll("[data-cam]").forEach((b) => {
+      const active = b.dataset.cam === name;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    });
     if (name === "hero") {
       sim.camGoalAz = -0.68; sim.camGoalEl = 0.28; sim.camGoalDist = 1180; sim.camGoalTarget = [0, 0, 290];
     } else if (name === "xray") {
-      sim.xray = true; document.getElementById("btnXray").classList.add("active");
+      sim.xray = true;
+      syncToggleButtons([dom.btnXray, dom.mBtnXray], true);
       sim.camGoalAz = -0.58; sim.camGoalEl = 0.22; sim.camGoalDist = 860; sim.camGoalTarget = [0, 0, 385];
     } else if (name === "side") {
       sim.camGoalAz = Math.PI / 2; sim.camGoalEl = 0.08; sim.camGoalDist = 1040; sim.camGoalTarget = [-35, 0, 240];
     } else if (name === "rear") {
       sim.camGoalAz = Math.PI + 0.35; sim.camGoalEl = 0.16; sim.camGoalDist = 760; sim.camGoalTarget = [-60, 0, 355];
     }
+    if (reducedMotion) {
+      sim.camAz = sim.camGoalAz;
+      sim.camEl = sim.camGoalEl;
+      sim.camDist = sim.camGoalDist;
+      sim.camTarget = sim.camGoalTarget.slice();
+      sim.camLerp = false;
+    } else {
+      sim.camLerp = true;
+    }
   };
   window.toggleXray = function() {
     sim.xray = !sim.xray;
-    document.getElementById("btnXray").classList.toggle("active", sim.xray);
+    syncToggleButtons([dom.btnXray, dom.mBtnXray], sim.xray);
   };
   window.toggleSensors = function() {
     sim.showSensors = !sim.showSensors;
-    document.getElementById("btnSensors").classList.toggle("active", sim.showSensors);
+    syncToggleButtons([dom.btnSensors, dom.mBtnSensors], sim.showSensors);
   };
   window.togglePanels = function() {
-    const dr = document.getElementById("inspectorDrawer");
-    if (dr) dr.classList.toggle("open");
-    const bp = document.getElementById("btnPanels");
-    if (bp && dr) bp.classList.toggle("active", dr.classList.contains("open"));
+    if (!dom.inspector) return;
+    const isOpen = dom.inspector.classList.toggle("open");
+    if (dom.btnPanels) {
+      dom.btnPanels.classList.toggle("active", isOpen);
+      dom.btnPanels.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    }
   };
   window.setExplodeTarget = function(val) {
     sim.explodeTarget = Math.max(0, Math.min(1, val));
     const pct = Math.round(sim.explodeTarget * 100) + "%";
-    document.getElementById("sExpVal").textContent = pct;
-    const lep = document.getElementById("lblExpPct"); if (lep) lep.textContent = pct;
-    const be = document.getElementById("btnExp"); if (be) be.classList.toggle("active", sim.explodeTarget > 0.05);
+    if (dom.sExpVal) dom.sExpVal.textContent = pct;
+    if (dom.lblExpPct) dom.lblExpPct.textContent = pct;
+    if (dom.slExplode) dom.slExplode.setAttribute("aria-valuetext", pct);
+    syncToggleButtons([dom.btnExp, dom.mBtnExp], sim.explodeTarget > 0.05);
     if (sim.explodeTarget > 0.35) {
-      sim.camLerp = true; sim.camGoalDist = 1520; sim.camGoalTarget = [25, 0, 385];
+      sim.camGoalDist = 1520; sim.camGoalTarget = [25, 0, 385];
+      if (reducedMotion) {
+        sim.camDist = sim.camGoalDist;
+        sim.camTarget = sim.camGoalTarget.slice();
+      } else {
+        sim.camLerp = true;
+      }
     }
   };
   window.toggleExplode = function() {
     const next = sim.explodeTarget > 0.5 ? 0 : 1;
-    document.getElementById("slExplode").value = Math.round(next * 100);
+    if (dom.slExplode) dom.slExplode.value = Math.round(next * 100);
     setExplodeTarget(next);
     showToast(next ? "Đã tách lớp toàn bộ 224 khối đặc — nhấp lên từng cụm để xem thông tin kỹ thuật." : "Đã đưa về trạng thái lắp ráp hoàn chỉnh (589 × 368 × 282 mm).");
   };
   window.setManualHeight = function(mm) {
     sim.dzTarget = mm;
-    document.getElementById("sHVal").textContent = (mm > 0 ? "+" : "") + mm + " mm";
+    const txt = (mm > 0 ? "+" : "") + mm + " mm";
+    if (dom.sHVal) dom.sHVal.textContent = txt;
+    if (dom.slHeight) dom.slHeight.setAttribute("aria-valuetext", txt);
   };
   window.setManualPitch = function(deg) {
     sim.manualPitchTarget = deg;
-    document.getElementById("sPVal").textContent = (deg > 0 ? "+" : "") + deg + "°";
+    const txt = (deg > 0 ? "+" : "") + deg + "°";
+    if (dom.sPVal) dom.sPVal.textContent = txt;
+    if (dom.slPitch) dom.slPitch.setAttribute("aria-valuetext", txt);
   };
   window.applyPose = function(p) {
     if (sim.watchdog) toggleWatchdog();
@@ -2112,8 +2551,9 @@
       setManualHeight(0); setManualPitch(-4); sim.rollTarget = -5; sim.expr = "cafe";
       showToast("Tư thế đón khách B2B: nghiêng chào thân thiện với góc quan sát mở rộng.");
     }
-    document.getElementById("slHeight").value = sim.dzTarget;
-    document.getElementById("slPitch").value = sim.manualPitchTarget;
+    ledDirty = true;
+    if (dom.slHeight) dom.slHeight.value = sim.dzTarget;
+    if (dom.slPitch) dom.slPitch.value = sim.manualPitchTarget;
   };
   window.cyclePose = function() {
     const arr = ["living","study","cafe"];
@@ -2122,7 +2562,6 @@
   };
   window.triggerPush = function(dir) {
     if (sim.watchdog) toggleWatchdog();
-    // Apply ~38 N sudden impulse to torso pitch velocity + wheel shift!
     sim.omega += dir * 3.1;
     sim.v += dir * 0.55;
     sim.pushDir = dir;
@@ -2133,31 +2572,31 @@
     if (sim.watchdog) toggleWatchdog();
     sim.bumpActive = true;
     sim.bumpXmm = 520;
-    document.getElementById("btnBump").classList.add("active");
+    syncToggleButtons([dom.btnBump], true);
     showToast("Đang mô phỏng vượt gờ 15 mm: khớp gối chủ động và lò xo Coilover giảm chấn cho thân máy.");
   };
   window.toggleWatchdog = function() {
     sim.watchdog = !sim.watchdog;
     sim.watchdogTimer = 0;
-    document.getElementById("btnWdt").classList.toggle("active", sim.watchdog);
+    ledDirty = true;
+    syncToggleButtons([dom.btnWdt], sim.watchdog);
     if (sim.watchdog) {
       setStatusBadge("warning", "Watchdog > 100 ms · Hạ thân an toàn");
-      document.getElementById("kWdt").textContent = "102 ms";
-      document.getElementById("kWdt").style.color = "var(--md-warn-ink)";
+      if (dom.kWdt) { dom.kWdt.textContent = "102 ms"; dom.kWdt.className = "metric-val warn"; }
       showToast("Giả lập mất kết nối Host > 100 ms: mạch STM32 tự hãm tốc và gập chân hạ thấp trọng tâm an toàn.", "warn");
     } else {
-      sim.dzTarget = 0; sim.manualPitchTarget = 0;
-      document.getElementById("slHeight").value = 0; document.getElementById("slPitch").value = 0;
-      document.getElementById("sHVal").textContent = "0 mm"; document.getElementById("sPVal").textContent = "0°";
+      setManualHeight(0); setManualPitch(0);
+      if (dom.slHeight) dom.slHeight.value = 0;
+      if (dom.slPitch) dom.slPitch.value = 0;
       setStatusBadge(sim.killSwitch ? "negative" : "positive", sim.killSwitch ? "Đã ngắt nguồn Cam/Mic" : "Cân bằng 1.000 Hz");
-      document.getElementById("kWdt").textContent = "5 ms";
-      document.getElementById("kWdt").style.color = "var(--md-pos-ink)";
+      if (dom.kWdt) { dom.kWdt.textContent = "5 ms"; dom.kWdt.className = "metric-val ok"; }
       showToast("Đã khôi phục liên kết Host: robot trở lại trạng thái tự cân bằng 1.000 Hz.");
     }
   };
   window.toggleKillSwitch = function() {
     sim.killSwitch = !sim.killSwitch;
-    document.getElementById("btnKill").classList.toggle("active", sim.killSwitch);
+    ledDirty = true;
+    syncToggleButtons([dom.btnKill], sim.killSwitch);
     if (sim.killSwitch) {
       setCamPreset("rear");
       setStatusBadge("negative", "Đã ngắt nguồn Cam/Mic");
@@ -2168,31 +2607,56 @@
     }
   };
 
-  window.addEventListener("keydown", e => {
-    if (e.key === "1") triggerPush(1);
-    else if (e.key.toLowerCase() === "q") triggerPush(-1);
-    else if (e.key === "2") triggerBump();
-    else if (e.key === "3") toggleWatchdog();
-    else if (e.key === "4") cyclePose();
-    else if (e.key === "5") toggleExplode();
-    else if (e.key.toLowerCase() === "x") toggleXray();
-    else if (e.key.toLowerCase() === "s") toggleSensors();
-    else if (e.key.toLowerCase() === "h") togglePanels();
-    else if (e.key.toLowerCase() === "t") toggleTurntable();
-    else if (e.key === "Escape" && sim.turntable) toggleTurntable(true);
-    else if (e.code === "Space") { e.preventDefault(); toggleKillSwitch(); }
+  window.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = (document.activeElement && document.activeElement.tagName) || "";
+    const inFormControl = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+    if (e.key === "Escape") {
+      if (sim.turntable) toggleTurntable(true);
+      else if (dom.inspector && dom.inspector.classList.contains("open")) togglePanels();
+      return;
+    }
+    if (inFormControl) return;
+    if (e.code === "Space") {
+      // Never hijack Space when a button/link has keyboard focus
+      if (tag === "BUTTON" || tag === "A") return;
+      e.preventDefault();
+      toggleKillSwitch();
+      return;
+    }
+    const k = e.key.toLowerCase();
+    if (k === "1") triggerPush(1);
+    else if (k === "q") triggerPush(-1);
+    else if (k === "2") triggerBump();
+    else if (k === "3") toggleWatchdog();
+    else if (k === "4") cyclePose();
+    else if (k === "5") toggleExplode();
+    else if (k === "x") toggleXray();
+    else if (k === "s") toggleSensors();
+    else if (k === "h") togglePanels();
+    else if (k === "t") toggleTurntable();
+    else if (k === "k") toggleKillSwitch();
   });
 
   // =========================================================================
-  // 9. REAL-TIME OSCILLOSCOPE DRAWING
+  // 9. REAL-TIME OSCILLOSCOPE DRAWING (100% DYNAMIC CSS TOKEN COLORS)
   // =========================================================================
   const scope = document.getElementById("scopeCanvas");
   const sCtx = scope.getContext("2d");
+  const scopePalette = { bg: "#ffffff", grid: "#e4d3cf", torque: "#534341", pitch: "#b3261e" };
+  function syncScopePalette() {
+    const cs = getComputedStyle(document.documentElement);
+    scopePalette.bg     = cs.getPropertyValue("--md-surface-lowest").trim() || "#ffffff";
+    scopePalette.grid   = cs.getPropertyValue("--md-outline-var").trim() || "#e4d3cf";
+    scopePalette.torque = cs.getPropertyValue("--md-on-surface-var").trim() || "#534341";
+    scopePalette.pitch  = cs.getPropertyValue("--md-primary").trim() || "#b3261e";
+  }
+  syncScopePalette();
+
   function drawScope() {
-    const cwCfg = COLORWAYS[sim.colorway] || COLORWAYS.crimson;
-    sCtx.fillStyle = sim.darkMode ? "#1E1B1B" : "#FFFFFF";
+    sCtx.fillStyle = scopePalette.bg;
     sCtx.fillRect(0, 0, scope.width, scope.height);
-    sCtx.strokeStyle = sim.darkMode ? "#353030" : "#EAE2E0";
+    sCtx.strokeStyle = scopePalette.grid;
     sCtx.lineWidth = 1;
     [0.2, 0.5, 0.8].forEach((r) => {
       const y = Math.round(scope.height * r) + 0.5;
@@ -2215,8 +2679,8 @@
       }
       sCtx.stroke();
     }
-    plot(histTorque, -10, 10, sim.darkMode ? "#A39B9A" : "#6E6564", 1.4);
-    plot(histPitch,  -22, 22, sim.darkMode ? cwCfg.chart1Dark : cwCfg.chart1Light, 2.2);
+    plot(histTorque, -10, 10, scopePalette.torque, 1.4);
+    plot(histPitch,  -22, 22, scopePalette.pitch, 2.2);
   }
 
   // =========================================================================
@@ -2240,12 +2704,16 @@
   let lastTime = performance.now();
   let physAccum = 0;
   let frameCount = 0, fpsTimer = 0;
+  let lastLedMs = -1000;
+  let lastUiMs = -1000;
+  let wasTilted = false;
+  const opaque = [], transparent = [];
 
   function renderFrame(now) {
     const rawDt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
 
-    // 1,000 Hz fixed-step physics sub-stepping!
+    // 1,000 Hz fixed-step physics sub-stepping
     physAccum += rawDt;
     let steps = 0;
     while (physAccum >= 0.001 && steps < 40) {
@@ -2258,14 +2726,13 @@
     const pitchTotalDeg = sim.manualPitchDeg - (sim.theta * 180 / Math.PI);
     histPitch[histPtr] = pitchTotalDeg;
     histTorque[histPtr] = sim.torqueNm;
-    histV5[histPtr] = sim.v5;
     histPtr = (histPtr + 1) % HIST;
 
-    // Touch timer recovery & Showroom 360° Turntable rotation
+    // Touch timer recovery & Showroom 360° Turntable rotation (honors reducedMotion)
     if (sim.touchTimer > 0) {
       sim.touchTimer = Math.max(0, sim.touchTimer - rawDt);
     }
-    if (sim.turntable && !dragMode) {
+    if (sim.turntable && !dragMode && !reducedMotion) {
       sim.camAz += rawDt * 0.34;
     }
 
@@ -2290,19 +2757,17 @@
 
     // 2-Link IK for both legs (grounded wheel Z = 70 + bumpZmm)
     const links = { torso: T_torso, lidar_rotor: T_lidar };
-    let avgKneeDeg = 0;
     for (const side of [1, -1]) {
       const sLbl = side > 0 ? "L" : "R";
       const hW = transformPt(T_torso, [KIN.hipX, side * KIN.hipY, KIN.hipZ]);
       const wz = KIN.wheelZ + sim.bumpZmm;
       const ik = solve2LinkIK(hW[0], hW[2], KIN.wheelX, wz);
-      avgKneeDeg += (Math.atan2(wz - ik.kz, KIN.wheelX - ik.kx) - ik.thThigh - (TH_SHIN_0 - TH_THIGH_0)) * 180 / Math.PI * 0.5;
 
       const T_thigh = makeLinkTransform([KIN.hipX, side * KIN.hipY, KIN.hipZ], [hW[0], side * KIN.hipY, hW[2]], TH_THIGH_0, ik.thThigh);
       const T_shin  = makeLinkTransform([KIN.kneeX, side * KIN.kneeY, KIN.kneeZ], [ik.kx, side * KIN.kneeY, ik.kz], TH_SHIN_0, ik.thShin);
       const T_wheel = mat4Mul(mat4T(0, 0, sim.bumpZmm), mat4RotAbout(KIN.wheelX, 0, KIN.wheelZ, mat4Ry(sim.wheelPhi)));
 
-      // Dynamic Coilover telescoping matrices (exact orthonormal alignment!)
+      // Dynamic Coilover telescoping matrices
       const p0Ref = [KIN.strutChassis[0], side * KIN.strutY, KIN.strutChassis[1]];
       const p1Ref = [KIN.strutThigh[0],   side * KIN.strutY, KIN.strutThigh[1]];
       const p0Liv = transformPt(T_torso, p0Ref);
@@ -2321,12 +2786,17 @@
       links["strut_rod_" + sLbl]    = T_strutStretch;
       links["strut_spring_" + sLbl] = T_strutStretch;
     }
-    sim.kneeDegDisplay = avgKneeDeg;
 
-    // Update live LED face canvas texture
-    drawLedFace(now);
+    // Throttle LED dot-matrix texture redraw/upload to ~18 Hz (or immediate on state transition)
+    const isTilted = Math.abs(sim.theta) > 0.08;
+    if (isTilted !== wasTilted) { wasTilted = isTilted; ledDirty = true; }
+    if (ledDirty || (!reducedMotion && (now - lastLedMs >= 55))) {
+      drawLedFace(now);
+      lastLedMs = now;
+      ledDirty = false;
+    }
 
-    // Build camera matrices (pull back slightly on narrow portrait phone screens so full robot stays framed!)
+    // Build camera matrices (pull back slightly on narrow portrait phone screens)
     const aspect = canvas.width / canvas.height;
     const effDist = aspect < 0.85 ? sim.camDist * Math.min(1.65, 0.92 / Math.max(0.42, aspect)) : sim.camDist;
     const eye = [
@@ -2345,45 +2815,36 @@
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
 
-    // 1. Studio Floor Grid (Material You dynamic tonal cyclorama)
+    // 1. Studio Floor Grid (cached uniforms)
     gl.useProgram(floorProg);
-    gl.uniformMatrix4fv(gl.getUniformLocation(floorProg, "uVP"), false, vp);
-    gl.uniform1f(gl.getUniformLocation(floorProg, "uScrollX"), sim.scrollXmm);
-    gl.uniform2f(gl.getUniformLocation(floorProg, "uWheelPos"), 0, 0);
-    gl.uniform1f(gl.getUniformLocation(floorProg, "uBumpOn"), sim.bumpActive ? 1 : 0);
-    gl.uniform1f(gl.getUniformLocation(floorProg, "uBumpX"), sim.bumpXmm);
-    gl.uniform3fv(gl.getUniformLocation(floorProg, "uHorizon"), hz);
-    gl.uniform3fv(gl.getUniformLocation(floorProg, "uAccent"), cw.accentRgb);
-    gl.uniform1f(gl.getUniformLocation(floorProg, "uDark"), sim.darkMode ? 1.0 : 0.0);
+    gl.uniformMatrix4fv(U_FLOOR.vp, false, vp);
+    gl.uniform1f(U_FLOOR.scrollX, sim.scrollXmm);
+    gl.uniform2f(U_FLOOR.wheelPos, 0, 0);
+    gl.uniform1f(U_FLOOR.bumpOn, sim.bumpActive ? 1 : 0);
+    gl.uniform1f(U_FLOOR.bumpX, sim.bumpXmm);
+    gl.uniform3fv(U_FLOOR.horizon, hz);
+    gl.uniform3fv(U_FLOOR.accent, cw.accentRgb);
+    gl.uniform1f(U_FLOOR.dark, sim.darkMode ? 1.0 : 0.0);
     gl.bindVertexArray(floorVao);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
     // 1b. Optional 15mm Floor Threshold Bump
     if (sim.bumpActive) {
       gl.useProgram(flatProg);
-      gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "uVP"), false, vp);
-      gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "uModel"), false, mat4T(sim.bumpXmm, 0, 0));
-      gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 0.92, 0.62, 0.12, 1.0);
+      gl.uniformMatrix4fv(U_FLAT.vp, false, vp);
+      gl.uniformMatrix4fv(U_FLAT.model, false, mat4T(sim.bumpXmm, 0, 0));
+      gl.uniform4f(U_FLAT.color, 0.92, 0.62, 0.12, 1.0);
       gl.bindVertexArray(bumpVao);
       gl.drawArrays(gl.TRIANGLES, 0, 30);
     }
 
-    // 2. Opaque & Translucent CAD v4 Meshes (two-pass sort for clean glass & X-Ray!)
+    // 2. Opaque & Translucent CAD v4 Meshes (cached uniforms + reused arrays)
     gl.useProgram(pbrProg);
-    const uModel = gl.getUniformLocation(pbrProg, "uModel");
-    const uVP = gl.getUniformLocation(pbrProg, "uVP");
-    const uCamPos = gl.getUniformLocation(pbrProg, "uCamPos");
-    const uColor = gl.getUniformLocation(pbrProg, "uColor");
-    const uMetal = gl.getUniformLocation(pbrProg, "uMetal");
-    const uRough = gl.getUniformLocation(pbrProg, "uRough");
-    const uAlpha = gl.getUniformLocation(pbrProg, "uAlpha");
-    const uEmissive = gl.getUniformLocation(pbrProg, "uEmissive");
-    const uHighlight = gl.getUniformLocation(pbrProg, "uHighlight");
+    gl.uniformMatrix4fv(U_PBR.vp, false, vp);
+    gl.uniform3fv(U_PBR.camPos, eye);
 
-    gl.uniformMatrix4fv(uVP, false, vp);
-    gl.uniform3fv(uCamPos, eye);
-
-    const opaque = [], transparent = [];
+    opaque.length = 0;
+    transparent.length = 0;
     for (const m of meshes) {
       const expM = sim.explodeT > 0.0005
         ? mat4T(m.exp[0] * sim.explodeT, m.exp[1] * sim.explodeT, m.exp[2] * sim.explodeT)
@@ -2406,14 +2867,14 @@
       } else if (m.mat === "killswitch_red" && sim.killSwitch) {
         em = [1.6, 0.15, 0.15];
       }
-      gl.uniformMatrix4fv(uModel, false, m.modelMat);
-      gl.uniform3fv(uColor, col);
-      gl.uniform1f(uMetal, mp.metal);
-      gl.uniform1f(uRough, mp.rough);
-      gl.uniform1f(uAlpha, effAlpha);
-      gl.uniform3fv(uEmissive, em);
-      const isHi = sim.selectedBom === m.bom ? (0.8 + 0.35 * Math.sin(now * 0.008)) : 0.0;
-      gl.uniform1f(uHighlight, isHi);
+      gl.uniformMatrix4fv(U_PBR.model, false, m.modelMat);
+      gl.uniform3fv(U_PBR.color, col);
+      gl.uniform1f(U_PBR.metal, mp.metal);
+      gl.uniform1f(U_PBR.rough, mp.rough);
+      gl.uniform1f(U_PBR.alpha, effAlpha);
+      gl.uniform3fv(U_PBR.emissive, em);
+      const isHi = sim.selectedBom === m.bom ? (reducedMotion ? 0.9 : (0.8 + 0.35 * Math.sin(now * 0.008))) : 0.0;
+      gl.uniform1f(U_PBR.highlight, isHi);
       gl.bindVertexArray(m.vao);
       gl.drawElements(gl.TRIANGLES, m.iCount, m.idxType, 0);
     }
@@ -2422,16 +2883,16 @@
     gl.depthMask(true);
     for (const item of opaque) drawCadItem(item.m, item.effAlpha);
 
-    // 3. Live 60 FPS 3D Emissive LED Dot-Matrix Quad (right behind cover glass!)
+    // 3. Live 3D Emissive LED Dot-Matrix Quad
     const lcdModel = sim.explodeT > 0.0005
       ? mat4Mul(T_torso, mat4T(KIN.lcdExplode[0]*sim.explodeT, 0, 0))
       : T_torso;
     gl.useProgram(texProg);
-    gl.uniformMatrix4fv(gl.getUniformLocation(texProg, "uModel"), false, lcdModel);
-    gl.uniformMatrix4fv(gl.getUniformLocation(texProg, "uVP"), false, vp);
+    gl.uniformMatrix4fv(U_TEX.model, false, lcdModel);
+    gl.uniformMatrix4fv(U_TEX.vp, false, vp);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, lcdTex);
-    gl.uniform1i(gl.getUniformLocation(texProg, "uTex"), 0);
+    gl.uniform1i(U_TEX.tex, 0);
     gl.bindVertexArray(lcdVao);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
@@ -2442,100 +2903,81 @@
     gl.useProgram(pbrProg);
     for (const item of transparent) drawCadItem(item.m, item.effAlpha);
 
-    // 5. Optional 3D Sensor Frustums (LD19 360° Ring + -20° Wide-Cam FOV + 2x ToF Cliff Beams)
+    // 5. Optional 3D Sensor Frustums (100% static GPU VAOs, zero per-frame uploads)
     if (sim.showSensors && sim.explodeT < 0.25) {
       gl.useProgram(flatProg);
-      gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "uVP"), false, vp);
-      gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "uModel"), false, T_torso);
-      gl.bindVertexArray(dynVao);
+      gl.uniformMatrix4fv(U_FLAT.vp, false, vp);
+      gl.uniformMatrix4fv(U_FLAT.model, false, T_torso);
 
-      // LD19 360° Scan Disc
-      const seg = 48, disc = new Float32Array(seg * 9);
-      const rL = 560, zL = KIN.lidarZ;
-      for (let i=0;i<seg;i++) {
-        const a0 = (i/seg)*Math.PI*2, a1 = ((i+1)/seg)*Math.PI*2;
-        const k = i*9;
-        disc[k]=0; disc[k+1]=0; disc[k+2]=zL;
-        disc[k+3]=Math.cos(a0)*rL; disc[k+4]=Math.sin(a0)*rL; disc[k+5]=zL;
-        disc[k+6]=Math.cos(a1)*rL; disc[k+7]=Math.sin(a1)*rL; disc[k+8]=zL;
-      }
-      gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, disc, gl.DYNAMIC_DRAW);
-      gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), sim.watchdog ? 0.66 : 0.11, sim.watchdog ? 0.44 : 0.42, sim.watchdog ? 0.05 : 0.50, 0.11);
-      gl.drawArrays(gl.TRIANGLES, 0, seg * 3);
+      gl.bindVertexArray(lidarDiscVao);
+      gl.uniform4f(U_FLAT.color, sim.watchdog ? 0.66 : 0.11, sim.watchdog ? 0.44 : 0.42, sim.watchdog ? 0.05 : 0.50, 0.11);
+      gl.drawArrays(gl.TRIANGLES, 0, LIDAR_SEG * 3);
 
-      // Wide-Cam -20° FOV Cone (cuts DEAD immediately on Kill-Switch!)
       if (!sim.killSwitch) {
-        gl.bufferData(gl.ARRAY_BUFFER, camConeTris, gl.DYNAMIC_DRAW);
-        gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 0.11, 0.42, 0.50, 0.13);
+        gl.bindVertexArray(camConeVao);
+        gl.uniform4f(U_FLAT.color, 0.11, 0.42, 0.50, 0.13);
         gl.drawArrays(gl.TRIANGLES, 0, 12);
-        gl.bufferData(gl.ARRAY_BUFFER, camEdgeLines, gl.DYNAMIC_DRAW);
-        gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 0.11, 0.42, 0.50, 0.48);
+        gl.bindVertexArray(camEdgeVao);
+        gl.uniform4f(U_FLAT.color, 0.11, 0.42, 0.50, 0.48);
         gl.drawArrays(gl.LINES, 0, 16);
       }
 
-      // 2x VL53L1X Cliff ToF Beams
-      gl.bufferData(gl.ARRAY_BUFFER, tofLines, gl.DYNAMIC_DRAW);
-      gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 0.78, 0.12, 0.12, 0.72);
+      gl.bindVertexArray(tofVao);
+      gl.uniform4f(U_FLAT.color, 0.78, 0.12, 0.12, 0.72);
       gl.drawArrays(gl.LINES, 0, 4);
     }
 
-    // 5b. 3D Force Impulse Arrow (clearly shows +38N forward push vs -38N reverse push!)
+    // 5b. 3D Force Impulse Arrow (bufferSubData into pre-allocated GPU buffer)
     if (sim.pushVis > 0.01) {
       gl.enable(gl.BLEND);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(flatProg);
-      gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "uVP"), false, vp);
-      gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "uModel"), false, T_torso);
+      gl.uniformMatrix4fv(U_FLAT.vp, false, vp);
+      gl.uniformMatrix4fv(U_FLAT.model, false, T_torso);
       gl.bindVertexArray(dynVao);
-      const d = sim.pushDir; // +1: push from rear (-X) toward +X; -1: push from front (+X) toward -X
+      const d = sim.pushDir;
       const tipX = d > 0 ? -135 : 145;
       const tailX = tipX - d * 190;
       const headBaseX = tipX - d * 56;
       const zA = 420;
       const hwS = 14, hwH = 38;
-      // 3D arrow ribbon (horizontal + vertical fins so visible from every orbit angle)
-      const arrowTris = new Float32Array([
-        // Horizontal shaft
+      arrowTris.set([
         tailX, -hwS, zA,  headBaseX, -hwS, zA,  headBaseX, hwS, zA,
         tailX, -hwS, zA,  headBaseX,  hwS, zA,  tailX,     hwS, zA,
-        // Horizontal arrowhead
         headBaseX, -hwH, zA,  tipX, 0, zA,  headBaseX, hwH, zA,
-        // Vertical shaft
         tailX, 0, zA - hwS,  headBaseX, 0, zA - hwS,  headBaseX, 0, zA + hwS,
         tailX, 0, zA - hwS,  headBaseX, 0, zA + hwS,  tailX,     0, zA + hwS,
-        // Vertical arrowhead
         headBaseX, 0, zA - hwH,  tipX, 0, zA,  headBaseX, 0, zA + hwH,
       ]);
       gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
-      gl.bufferData(gl.ARRAY_BUFFER, arrowTris, gl.DYNAMIC_DRAW);
-      gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), cw.accentRgb[0], cw.accentRgb[1], cw.accentRgb[2], 0.90 * sim.pushVis);
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, arrowTris);
+      gl.uniform4f(U_FLAT.color, cw.accentRgb[0], cw.accentRgb[1], cw.accentRgb[2], 0.90 * sim.pushVis);
       gl.drawArrays(gl.TRIANGLES, 0, 18);
     }
 
     gl.depthMask(true);
     gl.disable(gl.BLEND);
 
-    // Update UI Readouts
-    document.getElementById("kPitch").textContent = (pitchTotalDeg >= 0 ? "+" : "") + pitchTotalDeg.toFixed(1) + "°";
-    document.getElementById("kTorque").textContent = (sim.torqueNm >= 0 ? "+" : "") + sim.torqueNm.toFixed(2) + " N·m";
-    const v24El = document.getElementById("kV24"); if (v24El) v24El.textContent = sim.v24.toFixed(1) + " V";
-    const v5El = document.getElementById("kV5"); if (v5El) v5El.textContent = sim.v5.toFixed(2) + " V";
-    document.getElementById("kHeight").textContent = Math.round(589 + sim.dz) + " mm";
-    const knEl = document.getElementById("kKnee"); if (knEl) knEl.textContent = `Gối ${sim.kneeDegDisplay.toFixed(1)}°`;
-    drawScope();
+    // Throttle DOM readouts & 2D oscilloscope redraw to ~15 Hz (zero layout thrash)
+    if (now - lastUiMs >= 66) {
+      if (dom.kPitch) dom.kPitch.textContent = (pitchTotalDeg >= 0 ? "+" : "") + pitchTotalDeg.toFixed(1) + "°";
+      if (dom.kTorque) dom.kTorque.textContent = (sim.torqueNm >= 0 ? "+" : "") + sim.torqueNm.toFixed(2) + " N·m";
+      if (dom.kHeight) dom.kHeight.textContent = Math.round(589 + sim.dz) + " mm";
+      drawScope();
+      lastUiMs = now;
+    }
 
     frameCount++;
     fpsTimer += rawDt;
     if (fpsTimer >= 0.5) {
-      const fpsEl = document.getElementById("fpsChip"); if (fpsEl) fpsEl.textContent = Math.round(frameCount / fpsTimer) + " FPS";
+      if (dom.fpsChip) dom.fpsChip.textContent = Math.round(frameCount / fpsTimer) + " FPS";
       frameCount = 0; fpsTimer = 0;
     }
 
     requestAnimationFrame(renderFrame);
   }
   requestAnimationFrame(renderFrame);
-})();
+});
 </script>
 </body>
 </html>
