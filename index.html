@@ -1256,6 +1256,15 @@
   window.resetView = function() {
     if (sim.watchdog) toggleWatchdog();
     if (sim.killSwitch) toggleKillSwitch();
+    sim.theta = 0;
+    sim.omega = 0;
+    sim.v = 0;
+    sim.x = 0;
+    sim.xTarget = 0;
+    sim.torqueNm = 0;
+    sim.bumpActive = false;
+    sim.bumpZmm = 0;
+    document.getElementById("btnBump").classList.remove("active");
     sim.xray = false;
     document.getElementById("btnXray").classList.remove("active");
     sim.showSensors = false;
@@ -1283,38 +1292,37 @@
     toastTimer = setTimeout(() => el.classList.remove("show"), 3600);
   }
 
-  // Exact 1 kHz physics step (dt = 0.001 s)
-  const g = 9.81, mB = 7.4, mW = 1.6, rW = 0.070;
+  // Exact 1 kHz physics step (dt = 0.001 s) — positive-definite rigid-body inverted pendulum
+  const g = 9.81, mB = 7.4, mW = 1.6, rW = 0.070, Icm = 0.18;
   function stepPhysics1kHz(dt) {
     const hCom = Math.max(0.24, (345 + sim.dz) * 0.001);
-    const Ieff = mB * hCom * hCom * 0.42 + 0.14;
+    const Ieff = Icm + mB * hCom * hCom; // parallel-axis inertia about wheel axle (always > mB*hCom^2)
 
     if (sim.watchdog) {
       sim.watchdogTimer += dt;
-      // First 0.42s: active STM32 braking + folding hips/knees down!
+      // First 0.48s: active STM32 braking + folding hips/knees down
       sim.dzTarget = -105;
       sim.manualPitchTarget = -4.5;
       if (sim.watchdogTimer < 0.48) {
-        const F = 200 * sim.theta + 54 * sim.omega + 28 * sim.v;
+        const F = 240 * sim.theta + 60 * sim.omega + 30 * sim.v;
         sim.torqueNm = Math.max(-9.0, Math.min(9.0, F * rW * 0.5));
         const Ftot = (sim.torqueNm * 2) / rW;
-        const a = (Ftot - 2.2 * sim.v) / (mB + mW);
-        const thdd = (mB * g * hCom * Math.sin(sim.theta) - mB * hCom * a * Math.cos(sim.theta) - 3.6 * sim.omega) / Ieff;
-        sim.v += a * dt;
-        sim.omega += thdd * dt;
+        const a = (Ftot - 2.4 * sim.v) / (mB + mW);
+        const thdd = (mB * g * hCom * Math.sin(sim.theta) - mB * hCom * a * Math.cos(sim.theta) - 4.2 * sim.omega) / Ieff;
+        sim.v = Math.max(-3.0, Math.min(3.0, sim.v + a * dt));
+        sim.omega = Math.max(-8.0, Math.min(8.0, sim.omega + thdd * dt));
         sim.theta = Math.max(-0.35, Math.min(0.35, sim.theta + sim.omega * dt));
       } else {
-        // Seated safely on low chassis rest -> QDD torque cut to 0.0 N·m!
+        // Seated safely on low chassis rest -> QDD torque smoothly decays to 0.0 N·m
         sim.v *= Math.exp(-8 * dt);
         sim.omega *= Math.exp(-10 * dt);
         sim.theta *= Math.exp(-7 * dt);
         sim.torqueNm *= Math.exp(-10 * dt);
       }
     } else {
-      // Smooth LQR inverted-pendulum balance @ 1 kHz
+      // Critically damped LQR inverted-pendulum balance @ 1 kHz
       let vRef = 0;
       if (sim.bumpActive) {
-        // Cruise forward over the 15 mm bump
         sim.bumpXmm -= 460 * dt;
         if (sim.bumpXmm < -580) {
           sim.bumpActive = false;
@@ -1322,7 +1330,6 @@
           document.getElementById("btnBump").classList.remove("active");
           showToast("Đã vượt gờ 15 mm ổn định — cụm khớp gối QDD và lò xo Coilover hấp thụ xung lực.");
         }
-        // Smooth bump height profile under wheel at X=0
         const d = Math.abs(sim.bumpXmm);
         sim.bumpZmm = d < 32 ? 15 * Math.cos((d / 32) * Math.PI * 0.5) : 0;
         sim.scrollXmm += 460 * dt;
@@ -1332,37 +1339,38 @@
         sim.bumpZmm *= Math.exp(-14 * dt);
       }
 
-      // Active suspension: wheel rises +15mm while torso stays smoothly isolated!
       const suspTarget = sim.bumpZmm * 0.25;
       sim.suspLagMm += (suspTarget - sim.suspLagMm) * Math.min(1, 7.5 * dt);
 
-      const K_th = 225, K_w = 56, K_x = 18, K_v = 28;
-      let Fcmd = K_th * sim.theta + K_w * sim.omega + K_x * (sim.x - sim.xTarget) + K_v * (sim.v - vRef);
+      const K_th = 285, K_w = 66, K_x = 8, K_v = 32;
+      const Fcmd = K_th * sim.theta + K_w * sim.omega + K_x * (sim.x - sim.xTarget) + K_v * (sim.v - vRef);
       const tauEach = Math.max(-9.0, Math.min(9.0, (Fcmd * rW) * 0.5));
       const Ftot = (tauEach * 2) / rW;
       sim.torqueNm = tauEach;
 
-      // Coupled 2x2 rigid-body inverted pendulum solve
+      // Coupled 2x2 positive-definite rigid-body equations of motion
       const c = Math.cos(sim.theta), s = Math.sin(sim.theta);
       const ml = mB * hCom;
       const m11 = mW + mB, m12 = ml * c;
       const m21 = ml * c,  m22 = Ieff;
-      const r1 = Ftot - 2.0 * sim.v + ml * sim.omega * sim.omega * s;
-      const r2 = mB * g * hCom * s - 2.8 * sim.omega;
-      const det = m11 * m22 - m12 * m21;
+      const r1 = Ftot - 2.4 * sim.v + ml * sim.omega * sim.omega * s;
+      const r2 = mB * g * hCom * s - 3.0 * sim.omega;
+      const det = Math.max(0.5, m11 * m22 - m12 * m21);
       const a = (r1 * m22 - r2 * m12) / det;
       const thdd = (m11 * r2 - m21 * r1) / det;
 
-      sim.v += a * dt;
-      sim.x += sim.v * dt;
-      sim.omega += thdd * dt;
+      sim.v = Math.max(-3.0, Math.min(3.0, sim.v + a * dt));
+      sim.x = Math.max(-2.5, Math.min(2.5, sim.x + sim.v * dt));
+      sim.omega = Math.max(-8.0, Math.min(8.0, sim.omega + thdd * dt));
       sim.theta = Math.max(-0.42, Math.min(0.42, sim.theta + sim.omega * dt));
+      if (!Number.isFinite(sim.theta) || !Number.isFinite(sim.omega) || !Number.isFinite(sim.v)) {
+        sim.theta = 0; sim.omega = 0; sim.v = 0; sim.x = 0; sim.torqueNm = 0;
+      }
       if (!sim.bumpActive) {
         sim.scrollXmm += sim.v * 1000 * dt;
         sim.wheelPhi += (sim.v / rW) * dt;
       }
-      // Slowly return visual scroll anchor near 0
-      sim.xTarget *= Math.exp(-0.2 * dt);
+      sim.xTarget *= Math.exp(-0.5 * dt);
     }
 
     // Smooth height, pose, and explode transitions
