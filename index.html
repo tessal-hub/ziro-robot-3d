@@ -3,34 +3,386 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZIRO — Mô Hình 3D Tương Tác & Mô Phỏng Cân Bằng (P-Innovation 2027)</title>
+<title>ZIRO — Bản Vẽ 3D Tương Tác &amp; Mô Phỏng Cân Bằng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
+  /* Framed sheet (light) — warm aluminum frame, white sheet, ZIRO crimson data hue */
   :root {
-    --red: #D92323;
-    --red-bright: #EF4444;
-    --bg: #070B12;
-    --panel: rgba(12, 18, 29, 0.90);
-    --border: rgba(148, 163, 184, 0.18);
-    --cyan: #38BDF8;
-    --emerald: #10B981;
-    --amber: #F59E0B;
-    --text: #F1F5F9;
-    --muted: #94A3B8;
+    --ground: #f5f4f2;
+    --surface: #ffffff;
+    --raised: #f1f2f4;
+    --active: #e9e8e6;
+    --border: #e5e5e3;
+    --rule: #efefed;
+    --control: #cdced1;
+    --text: #131416;
+    --muted: #595b5e;
+    --primary: #131416;
+    --accent: #c81e1e;
+    --chart-1: #c81e1e;
+    --chart-2: #595b5e;
+    --positive: #1e7b4f;
+    --negative: #c4242a;
+    --warning: #92400e;
+    --pill-positive-bg: #dcfae5;
+    --pill-positive-ink: #04250e;
+    --pill-negative-bg: #ffedea;
+    --pill-negative-ink: #831c1e;
+    --pill-warning-bg: #fffbeb;
+    --pill-warning-ink: #92400e;
+    --radius-sheet: 16px;
+    --radius-card: 8px;
+    --radius-control: 6px;
+    --sidebar-w: 296px;
+    --gap: 12px;
+    --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, monospace; /* taste-skill-ignore */
   }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
+
   html, body {
-    width: 100%; height: 100%;
+    width: 100%;
+    height: 100%;
     overflow: hidden;
-    background: var(--bg);
+    background: var(--ground);
     color: var(--text);
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    font-size: 12.5px;
-    user-select: none;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 48px top bar directly on the tinted frame — no bottom rule */
+  .topbar {
+    height: 48px;
+    padding: 0 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--ground);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .ziro-mark {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    display: block;
+  }
+
+  h1.app-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    height: 24px;
+    padding: 0 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .status-pill.positive { background: var(--pill-positive-bg); color: var(--pill-positive-ink); }
+  .status-pill.warning  { background: var(--pill-warning-bg);  color: var(--pill-warning-ink); }
+  .status-pill.negative { background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
+
+  /* Camera underline tabs (framed-sheet move: 2px underline on active tab) */
+  .cam-tabs {
+    display: flex;
+    align-items: stretch;
+    height: 48px;
+    gap: 4px;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 0 10px;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 140ms, border-color 140ms;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--text);
+    font-weight: 600;
+    border-bottom-color: var(--accent);
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--control);
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 140ms, border-color 140ms, color 140ms;
+  }
+  .btn:hover { background: var(--active); border-color: var(--muted); }
+  .btn.active {
+    background: var(--active);
+    border-color: var(--text);
+    font-weight: 600;
+  }
+  .btn.primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #ffffff;
+  }
+  .btn.primary:hover { background: #2b2d31; border-color: #2b2d31; }
+  .btn:focus-visible, .tab-btn:focus-visible, .bom-row:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+  }
+
+  .mobile-only { display: none; }
+
+  /* Two-sheet workspace: 8px outer margin, 12px single gutter, 1px hairline, 16px corners */
+  /* Grid arithmetic at 1440px: 8 + 296 + 12 + 1116 + 8 = 1440px */
+  .workspace {
+    height: calc(100vh - 48px);
+    padding: 0 8px 8px 8px;
+    display: grid;
+    grid-template-columns: var(--sidebar-w) 1fr;
+    gap: var(--gap);
+  }
+
+  /* Left Inspector Sheet */
+  .inspector {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sheet);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    min-height: 0;
+  }
+
+  .panel-sec {
+    padding: 13px 15px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .panel-sec:last-child { border-bottom: none; }
+
+  .sec-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .sec-head h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .sec-meta {
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .text-action {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    padding: 2px 4px;
+  }
+  .text-action:hover { color: var(--text); }
+
+  /* Subsystem list (clean flat rows, neutral active pill, mono code only) */
+  .bom-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    max-height: 152px;
+    overflow-y: auto;
+    margin-bottom: 8px;
+  }
+  .bom-row {
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-control);
+    padding: 5px 8px;
+    cursor: pointer;
+    transition: background-color 120ms;
+  }
+  .bom-row:hover { background: var(--raised); }
+  .bom-row.selected { background: var(--active); }
+  .bom-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .bom-code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    flex-shrink: 0;
+    min-width: 52px;
+  }
+  .bom-row.selected .bom-code { color: var(--accent); }
+  .bom-name {
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text);
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bom-row.selected .bom-name { font-weight: 600; }
+  .part-arrow {
+    font-size: 12px;
+    color: var(--muted);
+    opacity: 0;
+  }
+  .bom-row:hover .part-arrow, .bom-row.selected .part-arrow { opacity: 1; }
+
+  .bom-detail-box {
+    background: var(--raised);
+    border-radius: var(--radius-card);
+    padding: 8px 10px;
+    font-size: 12px;
+    line-height: 1.44;
+    color: var(--muted);
+  }
+  .bom-detail-box strong { color: var(--text); font-weight: 600; }
+
+  /* Divided 2x2 Telemetry Strip (no boxed tiles, 1px internal hairlines, tabular figures) */
+  .metric-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+    margin-bottom: 9px;
+  }
+  .metric-cell {
+    padding: 6px 10px;
+    background: var(--surface);
+  }
+  .metric-cell:nth-child(1), .metric-cell:nth-child(2) {
+    border-bottom: 1px solid var(--rule);
+  }
+  .metric-cell:nth-child(odd) {
+    border-right: 1px solid var(--rule);
+  }
+  .metric-lbl {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 1px;
+  }
+  .metric-val {
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+  }
+
+  /* Light minimalist oscilloscope */
+  .scope-legend {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+  .leg-item { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+  .leg-dot.pitch { background: var(--chart-1); }
+  .leg-dot.torque { background: var(--chart-2); }
+
+  #scopeCanvas {
+    width: 100%;
+    height: 60px;
+    display: block;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+  }
+
+  /* Mechanical Sliders */
+  .slider-row { margin-bottom: 9px; }
+  .slider-row:last-of-type { margin-bottom: 10px; }
+  .slider-lbl {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .slider-lbl .num {
+    color: var(--text);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 4px;
+    accent-color: var(--primary);
+    cursor: pointer;
+  }
+
+  .pose-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .pose-grid .btn { padding: 0 6px; font-size: 12px; }
+
+  /* Right 3D Studio Viewport Sheet */
+  .viewport-sheet {
+    position: relative;
+    background: var(--raised);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sheet);
+    overflow: hidden;
+    min-width: 0;
+    min-height: 0;
   }
 
   #glCanvas {
-    position: fixed;
-    inset: 0;
     width: 100%;
     height: 100%;
     display: block;
@@ -38,393 +390,226 @@
   }
   #glCanvas:active { cursor: grabbing; }
 
-  /* Top Bar */
-  .topbar {
-    position: fixed;
-    top: 10px; left: 12px; right: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 8px 14px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    backdrop-filter: blur(12px);
-    z-index: 20;
-    pointer-events: auto;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; }
-  .badge-red {
-    background: var(--red);
-    color: #fff;
-    font-weight: 900;
-    font-size: 11px;
-    padding: 3px 8px;
-    border-radius: 6px;
-    letter-spacing: 0.6px;
-  }
-  .brand strong { font-size: 13px; }
-  .brand span { color: var(--muted); font-size: 11px; display: block; }
-
-  .cam-bar { display: flex; gap: 5px; flex-wrap: wrap; }
-  .t-btn {
-    background: rgba(30, 41, 59, 0.85);
-    color: #E2E8F0;
-    border: 1px solid rgba(148, 163, 184, 0.22);
-    padding: 5px 10px;
-    border-radius: 7px;
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.14s;
-  }
-  .t-btn:hover { border-color: var(--cyan); color: #fff; }
-  .t-btn.active { background: rgba(14, 116, 144, 0.55); border-color: var(--cyan); color: #fff; }
-  .t-btn.red-active { background: var(--red); border-color: #FCA5A5; color: #fff; }
-
-  .status-pill {
-    display: inline-flex; align-items: center; gap: 6px;
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: rgba(15, 23, 42, 0.9);
-    border: 1px solid var(--border);
-    font-size: 11px;
-    font-weight: 700;
-  }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
-  .dot.amber { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
-  .dot.red { background: var(--red-bright); box-shadow: 0 0 10px var(--red-bright); }
-
-  /* Left HUD: 1 kHz Physics & Oscilloscope */
-  .left-hud {
-    position: fixed;
-    top: 66px; left: 12px;
-    width: 300px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    z-index: 15;
-    max-height: calc(100vh - 150px);
-    overflow-y: auto;
-  }
-  .hud-card {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 10px 12px;
-    backdrop-filter: blur(12px);
-  }
-  .hud-h {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 10.5px; font-weight: 800; text-transform: uppercase;
-    letter-spacing: 0.6px; color: var(--cyan); margin-bottom: 7px;
-  }
-  .kpis {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 7px;
-  }
-  .kpi {
-    background: rgba(7, 11, 18, 0.72);
-    border: 1px solid rgba(148, 163, 184, 0.14);
-    border-radius: 8px; padding: 5px 8px;
-  }
-  .kpi .lbl { font-size: 9.5px; color: var(--muted); font-weight: 700; }
-  .kpi .val { font-family: Consolas, monospace; font-size: 13.5px; font-weight: 800; color: #fff; }
-  .kpi .sub { font-size: 9.5px; color: #64748B; }
-
-  #scopeCanvas {
-    width: 100%; height: 112px;
-    display: block;
-    background: #05080E;
-    border-radius: 8px;
-    border: 1px solid rgba(56, 189, 248, 0.2);
-  }
-  .scope-legend {
-    display: flex; justify-content: space-between; font-size: 9.5px;
-    margin-top: 4px; font-family: Consolas, monospace;
-  }
-
-  .slider-row { margin-top: 6px; }
-  .slider-lbl {
-    display: flex; justify-content: space-between;
-    font-size: 10.5px; font-weight: 700; margin-bottom: 2px; color: #CBD5E1;
-  }
-  input[type=range] {
-    width: 100%; accent-color: var(--red); cursor: pointer;
-  }
-
-  .pose-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 6px; }
-
-  /* Right HUD: Clickable Excel-Synced BOM Inspector */
-  .right-hud {
-    position: fixed;
-    top: 66px; right: 12px;
-    width: 318px;
-    max-height: calc(100vh - 150px);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    z-index: 15;
-  }
-  .lot-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 6px; }
-  .bom-list {
-    max-height: 278px;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding-right: 2px;
-  }
-  .bom-row {
-    background: rgba(7, 11, 18, 0.65);
-    border: 1px solid rgba(148, 163, 184, 0.14);
-    border-radius: 8px;
-    padding: 5px 8px;
-    cursor: pointer;
-    transition: all 0.12s;
-  }
-  .bom-row:hover { border-color: var(--cyan); background: rgba(14, 116, 144, 0.18); }
-  .bom-row.selected {
-    border-color: #FACC15;
-    background: rgba(250, 204, 21, 0.14);
-    box-shadow: 0 0 12px rgba(250, 204, 21, 0.22);
-  }
-  .bom-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .bom-code {
-    font-size: 9px; font-weight: 900; padding: 1px 5px;
-    border-radius: 4px; background: #1E293B; color: var(--cyan);
-  }
-  .bom-name { font-size: 10.5px; font-weight: 700; color: #F1F5F9; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .bom-price { font-family: Consolas, monospace; font-size: 11px; font-weight: 800; color: #34D399; white-space: nowrap; }
-  .bom-total-box {
-    margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--border);
-    display: flex; justify-content: space-between; align-items: baseline;
-  }
-  .bom-detail-box {
-    font-size: 11px; line-height: 1.42; color: #CBD5E1;
-    background: rgba(7, 11, 18, 0.72);
-    border-left: 3px solid #FACC15;
-    padding: 7px 9px; border-radius: 7px;
-  }
-
-  /* Bottom Scenario Dock */
-  .dock {
-    position: fixed;
-    bottom: 10px; left: 50%;
-    transform: translateX(-50%);
-    display: flex; gap: 6px; flex-wrap: nowrap;
-    padding: 7px 10px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    backdrop-filter: blur(12px);
-    z-index: 25;
-    max-width: calc(100vw - 24px);
-    overflow-x: auto;
-  }
-  .d-btn {
-    background: rgba(23, 33, 51, 0.92);
-    border: 1px solid rgba(148, 163, 184, 0.24);
-    color: #F1F5F9;
-    padding: 7px 11px;
-    border-radius: 9px;
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-    display: inline-flex; align-items: center; gap: 6px;
-    transition: all 0.14s;
-  }
-  .d-btn:hover { border-color: var(--cyan); background: #1E3350; transform: translateY(-1px); }
-  .d-btn.active { background: var(--red); border-color: #FCA5A5; color: #fff; }
-  .kbd {
-    font-family: Consolas, monospace; font-size: 10px;
-    background: rgba(0, 0, 0, 0.45);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    padding: 1px 5px; border-radius: 4px;
-  }
-
-  /* Toast Banner */
+  /* Pinned opaque corner overlays (16px inset, 1px hairline, no blur, no shadow) */
   .toast {
-    position: fixed;
-    top: 66px; left: 50%;
-    transform: translateX(-50%);
-    background: rgba(10, 15, 26, 0.94);
-    border: 1px solid var(--cyan);
-    color: #F8FAFC;
-    padding: 7px 15px;
-    border-radius: 999px;
-    font-size: 12px;
-    font-weight: 700;
-    z-index: 30;
-    pointer-events: none;
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    max-width: min(460px, calc(100% - 32px));
+    padding: 9px 13px;
+    border-radius: var(--radius-card);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
     opacity: 0;
-    transition: opacity 0.22s;
-    max-width: 520px;
-    text-align: center;
-  }
-  .toast.show { opacity: 1; }
-  .toast.warn { border-color: var(--amber); color: #FDE68A; }
-  .toast.danger { border-color: var(--red-bright); color: #FECACA; }
-
-  .hidden-panels .left-hud,
-  .hidden-panels .right-hud { display: none; }
-
-  .hint-chip {
-    position: fixed;
-    bottom: 62px; left: 50%;
-    transform: translateX(-50%);
-    font-size: 10.5px; color: rgba(148, 163, 184, 0.85);
-    background: rgba(7, 11, 18, 0.55);
-    padding: 2px 10px; border-radius: 99px;
     pointer-events: none;
+    transform: translateY(-6px);
+    transition: opacity 160ms, transform 160ms;
+    z-index: 12;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .toast.warn { border-color: #fde68a; background: var(--pill-warning-bg); color: var(--pill-warning-ink); }
+  .toast.danger { border-color: #f5c2c0; background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
+
+  .scenario-bar {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
     z-index: 10;
   }
+  .scenario-bar .btn {
+    height: 32px;
+    padding: 0 11px;
+    font-size: 13px;
+  }
+  .scenario-bar .btn.danger-active.active {
+    background: var(--pill-negative-bg);
+    border-color: var(--negative);
+    color: var(--pill-negative-ink);
+  }
 
+  .hint-chip {
+    position: absolute;
+    right: 16px;
+    bottom: 22px;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--raised);
+    padding: 4px 8px;
+    border-radius: var(--radius-control);
+    pointer-events: none;
+    z-index: 8;
+  }
+
+  /* Responsive tablet & phone (sidebar folds completely on <= 960px) */
   @media (max-width: 1120px) {
-    .left-hud, .right-hud { width: 256px; }
+    .hint-chip { display: none; }
+    .cam-tabs { gap: 0; }
+    .tab-btn { padding: 0 8px; font-size: 13px; }
+  }
+
+  @media (max-width: 960px) {
+    .mobile-only { display: inline-flex; align-items: center; }
+    .cam-tabs { display: none; }
+    #btnSensors { display: none; }
+    .workspace {
+      grid-template-columns: 1fr;
+      position: relative;
+    }
+    .inspector {
+      display: none;
+      position: fixed;
+      top: 52px;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      z-index: 30;
+    }
+    .inspector.open { display: flex; }
+    .scenario-bar {
+      right: 16px;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+    }
+  }
+
+  @media (max-width: 520px) {
+    .topbar { padding: 0 8px; gap: 8px; }
+    .status-pill { display: none; }
+    #btnXray, #btnExp { display: none; }
+    h1.app-title { font-size: 15px; }
   }
 </style>
 </head>
 <body>
 
-<canvas id="glCanvas"></canvas>
-
-<!-- TOP BAR -->
 <header class="topbar">
   <div class="brand">
-    <span class="badge-red">ZIRO 3D</span>
-    <div>
-      <strong>Bản Vẽ 3D Tương Tác &amp; Mô Phỏng Cân Bằng</strong>
-      <span id="bundleMeta">224 FreeCAD Solids • Loading...</span>
-    </div>
+    <svg class="ziro-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+      <rect width="28" height="28" rx="7" fill="#c81e1e"/>
+      <rect x="5" y="6" width="18" height="15" rx="4" fill="#131416"/>
+      <path d="M9.2 13.4c.7-1.4 2.5-1.4 3.2 0M15.6 13.4c.7-1.4 2.5-1.4 3.2 0" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M11.6 16.4c1.2 1.3 3.6 1.3 4.8 0" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
+    </svg>
+    <h1 class="app-title">ZIRO 3D</h1>
+    <span class="status-pill positive" id="pillState"><span id="lblState">Cân bằng 1.000 Hz</span></span>
   </div>
 
-  <div class="cam-bar">
-    <button class="t-btn active" onclick="setCamPreset('hero', this)">3/4 Studio</button>
-    <button class="t-btn" onclick="setCamPreset('xray', this)">X-Ray Nội Thất</button>
-    <button class="t-btn" onclick="setCamPreset('side', this)">Khớp Chân IK</button>
-    <button class="t-btn" onclick="setCamPreset('rear', this)">Kill-Switch Sau</button>
-    <button class="t-btn" id="btnXray" onclick="toggleXray()">[X] X-Ray Vỏ</button>
-    <button class="t-btn active" id="btnSensors" onclick="toggleSensors()">[S] Tia Cảm Biến</button>
-    <button class="t-btn" id="btnPanels" onclick="togglePanels()">[H] Ẩn/Hiện HUD</button>
-  </div>
+  <nav class="cam-tabs" aria-label="Góc nhìn mô hình 3D">
+    <button class="tab-btn active" onclick="setCamPreset('hero', this)">Góc 3/4</button>
+    <button class="tab-btn" onclick="setCamPreset('xray', this)">Nội thất X-Ray</button>
+    <button class="tab-btn" onclick="setCamPreset('side', this)">Khớp chân IK</button>
+    <button class="tab-btn" onclick="setCamPreset('rear', this)">Mặt sau</button>
+  </nav>
 
-  <div style="display:flex;gap:8px;align-items:center;">
-    <span class="status-pill"><span class="dot" id="dotState"></span><span id="lblState">STM32 1,000 Hz • BALANCE</span></span>
+  <div class="top-actions">
+    <button class="btn mobile-only" id="btnPanels" onclick="togglePanels()">Chi tiết</button>
+    <button class="btn" id="btnXray" onclick="toggleXray()">X-Ray vỏ</button>
+    <button class="btn" id="btnSensors" onclick="toggleSensors()">Tia cảm biến</button>
+    <button class="btn" id="btnExp" onclick="toggleExplode()">Tách lớp</button>
+    <button class="btn primary" onclick="resetView()">Đặt lại</button>
   </div>
 </header>
 
-<div class="toast" id="toast"></div>
-
-<!-- LEFT HUD: 1 kHz PHYSICS TELEMETRY & CONTROLS -->
-<aside class="left-hud">
-  <div class="hud-card">
-    <div class="hud-h">
-      <span>STM32 @ 1,000 Hz Balance Telemetry</span>
-      <span id="fpsChip" style="color:#10B981;">60 FPS</span>
-    </div>
-    <div class="kpis">
-      <div class="kpi">
-        <div class="lbl">PITCH THÂN (IMU)</div>
-        <div class="val" id="kPitch">+0.0°</div>
-        <div class="sub">ICM-42688-P SPI</div>
+<main class="workspace">
+  <aside class="inspector" id="inspectorDrawer" aria-label="Thông số và cụm chi tiết 3D">
+    <section class="panel-sec">
+      <div class="sec-head">
+        <h2>Cụm chi tiết 3D</h2>
+        <span class="sec-meta" id="bundleMeta">224 khối · 589 mm</span>
       </div>
-      <div class="kpi">
-        <div class="lbl">MÔ-MEN BÁNH QDD</div>
-        <div class="val" id="kTorque">0.0 N·m</div>
-        <div class="sub">Đỉnh: 2× 9.0 N·m</div>
+      <div class="bom-list" id="bomList"></div>
+      <div class="sec-head" style="margin-bottom:6px;">
+        <span class="sec-meta">Mô tả cụm đang chọn</span>
+        <button class="text-action" onclick="selectBom(-1)">Bỏ chọn</button>
       </div>
-      <div class="kpi">
-        <div class="lbl">RAIL 1 (6× QDD)</div>
-        <div class="val" id="kV24">24.1 V</div>
-        <div class="sub">6S2P 21700 (30A)</div>
+      <div class="bom-detail-box" id="bomDetail">
+        Nhấp trực tiếp vào bất kỳ bộ phận nào trên mô hình 3D để làm nổi bật và xem vai trò kỹ thuật.
       </div>
-      <div class="kpi">
-        <div class="lbl">RAIL 2 (RPi 5)</div>
-        <div class="val" id="kV5" style="color:#34D399;">5.12 V</div>
-        <div class="sub">Buck cách ly ổn định</div>
+    </section>
+
+    <section class="panel-sec">
+      <div class="sec-head">
+        <h2>Cân bằng thời gian thực</h2>
+        <span class="sec-meta" id="fpsChip">60 FPS</span>
       </div>
-      <div class="kpi">
-        <div class="lbl">CHIỀU CAO / GỐI</div>
-        <div class="val" id="kHeight">589 mm</div>
-        <div class="sub" id="kKnee">Gối: 0.0° • Coil: 45%</div>
+      <div class="metric-grid">
+        <div class="metric-cell">
+          <div class="metric-lbl">Góc nghiêng</div>
+          <div class="metric-val" id="kPitch">+0.0°</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-lbl">Mô-men bánh</div>
+          <div class="metric-val" id="kTorque">0.00 N·m</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-lbl">Chiều cao</div>
+          <div class="metric-val" id="kHeight">589 mm</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-lbl">Watchdog</div>
+          <div class="metric-val" id="kWdt" style="color:var(--positive);">5 ms</div>
+        </div>
       </div>
-      <div class="kpi">
-        <div class="lbl">WATCHDOG HOST</div>
-        <div class="val" id="kWdt" style="color:#34D399;">5 ms</div>
-        <div class="sub">Cắt an toàn: 100 ms</div>
+      <div class="scope-legend">
+        <span class="leg-item"><span class="leg-dot pitch"></span>Góc nghiêng (°)</span>
+        <span class="leg-item"><span class="leg-dot torque"></span>Mô-men (N·m)</span>
       </div>
+      <canvas id="scopeCanvas" width="250" height="76"></canvas>
+    </section>
+
+    <section class="panel-sec">
+      <div class="sec-head">
+        <h2>Điều khiển cơ khí</h2>
+        <span class="sec-meta" id="lblExpPct">0%</span>
+      </div>
+      <div class="slider-row">
+        <div class="slider-lbl"><span>Tách lớp lắp ráp</span><span class="num" id="sExpVal">0%</span></div>
+        <input type="range" id="slExplode" min="0" max="100" value="0" oninput="setExplodeTarget(this.value / 100)">
+      </div>
+      <div class="slider-row">
+        <div class="slider-lbl"><span>Độ cao thân IK</span><span class="num" id="sHVal">0 mm</span></div>
+        <input type="range" id="slHeight" min="-105" max="55" value="0" oninput="setManualHeight(Number(this.value))">
+      </div>
+      <div class="slider-row">
+        <div class="slider-lbl"><span>Góc nghiêng thân</span><span class="num" id="sPVal">0°</span></div>
+        <input type="range" id="slPitch" min="-12" max="12" value="0" oninput="setManualPitch(Number(this.value))">
+      </div>
+      <div class="pose-grid">
+        <button class="btn" onclick="applyPose('living')">Phòng khách</button>
+        <button class="btn" onclick="applyPose('study')">Bàn học</button>
+        <button class="btn" onclick="applyPose('cafe')">Café</button>
+      </div>
+    </section>
+  </aside>
+
+  <section class="viewport-sheet" aria-label="Khung nhìn 3D tương tác ZIRO">
+    <canvas id="glCanvas"></canvas>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="scenario-bar" role="toolbar" aria-label="Kịch bản kiểm thử vật lý">
+      <button class="btn" onclick="triggerPush(1)">Xô đẩy +38 N</button>
+      <button class="btn" onclick="triggerPush(-1)">Xô ngược -38 N</button>
+      <button class="btn" id="btnBump" onclick="triggerBump()">Leo gờ 15 mm</button>
+      <button class="btn" id="btnWdt" onclick="toggleWatchdog()">Treo Host &gt; 100 ms</button>
+      <button class="btn" onclick="cyclePose()">Đổi tư thế</button>
+      <button class="btn danger-active" id="btnKill" onclick="toggleKillSwitch()">Ngắt Cam/Mic</button>
     </div>
 
-    <canvas id="scopeCanvas" width="276" height="112"></canvas>
-    <div class="scope-legend">
-      <span style="color:#38BDF8;">● Pitch (°)</span>
-      <span style="color:#F59E0B;">● Torque (N·m)</span>
-      <span style="color:#10B981;">● Rail 5.1V</span>
-    </div>
-  </div>
+    <div class="hint-chip">Kéo xoay 360° · Cuộn phóng to · Nhấp chọn chi tiết</div>
+  </section>
+</main>
 
-  <div class="hud-card">
-    <div class="hud-h"><span>Cơ Khí Chủ Động &amp; Tách Lớp CAD</span><span id="lblExpPct">0%</span></div>
-    <div class="slider-row">
-      <div class="slider-lbl"><span>Tách lớp lắp ráp (Explode 224 solids)</span><span id="sExpVal">0%</span></div>
-      <input type="range" id="slExplode" min="0" max="100" value="0" oninput="setExplodeTarget(this.value / 100)">
-    </div>
-    <div class="slider-row">
-      <div class="slider-lbl"><span>Độ cao thân (2-Link IK Chân QDD)</span><span id="sHVal">0 mm</span></div>
-      <input type="range" id="slHeight" min="-105" max="55" value="0" oninput="setManualHeight(Number(this.value))">
-    </div>
-    <div class="slider-row">
-      <div class="slider-lbl"><span>Góc nghiêng giao tiếp (Pitch Pose)</span><span id="sPVal">0°</span></div>
-      <input type="range" id="slPitch" min="-12" max="12" value="0" oninput="setManualPitch(Number(this.value))">
-    </div>
-    <div class="pose-pills">
-      <button class="t-btn" onclick="applyPose('living')">B2C +5°</button>
-      <button class="t-btn" onclick="applyPose('study')">Học -5°</button>
-      <button class="t-btn" onclick="applyPose('cafe')">Café Tilt</button>
-    </div>
-  </div>
-</aside>
-
-<!-- RIGHT HUD: 3D ASSEMBLY SUBSYSTEM INSPECTOR -->
-<aside class="right-hud">
-  <div class="hud-card">
-    <div class="hud-h">
-      <span>Cấu Trúc Cụm Chi Tiết 3D</span>
-      <span style="color:#38BDF8;">224 Khối Đặc</span>
-    </div>
-    <div class="bom-list" id="bomList"></div>
-    <div class="bom-total-box">
-      <span style="font-size:10.5px;color:#94A3B8;font-weight:700;" id="bomTotLbl">KÍCH THƯỚC LẮP RÁP (CAD):</span>
-      <strong style="font-family:Consolas,monospace;font-size:13.5px;color:#34D399;" id="bomTotVal">589 × 368 × 282 mm</strong>
-    </div>
-  </div>
-
-  <div class="hud-card">
-    <div class="hud-h"><span>Thông Tin Cụm Đang Chọn</span><button class="t-btn" style="padding:2px 7px;font-size:10px;" onclick="selectBom(-1)">Bỏ chọn</button></div>
-    <div class="bom-detail-box" id="bomDetail">
-      Nhấp trực tiếp vào bất kỳ bộ phận nào trên robot 3D (hoặc bật <b>X-Ray [X]</b> / <b>Tách lớp [5]</b> để quan sát Pin, RPi 5, Hailo-8L, STM32 bên trong) để làm nổi bật và xem vai trò kỹ thuật.
-    </div>
-  </div>
-</aside>
-
-<div class="hint-chip">Kéo chuột trái: Xoay 360° • Chuột phải: Di chuyển • Cuộn: Phóng to/thu nhỏ • Nhấp lên robot: Xem cụm chi tiết 3D</div>
-
-<!-- BOTTOM SCENARIO DOCK -->
-<nav class="dock">
-  <button class="d-btn" onclick="triggerPush(1)"><span class="kbd">1</span> Xô Đẩy Mạnh (+38 N)</button>
-  <button class="d-btn" onclick="triggerPush(-1)"><span class="kbd">Q</span> Xô Ngược (-38 N)</button>
-  <button class="d-btn" id="btnBump" onclick="triggerBump()"><span class="kbd">2</span> Leo Gờ Thảm 15 mm</button>
-  <button class="d-btn" id="btnWdt" onclick="toggleWatchdog()"><span class="kbd">3</span> Treo Linux &gt;100ms (Hạ chân)</button>
-  <button class="d-btn" onclick="cyclePose()"><span class="kbd">4</span> Đổi Tư Thế Tương Tác</button>
-  <button class="d-btn" id="btnExp" onclick="toggleExplode()"><span class="kbd">5</span> Tách Lớp Mô-Đun (224 Khối)</button>
-  <button class="d-btn" id="btnKill" onclick="toggleKillSwitch()"><span class="kbd">Space</span> Ngắt Cứng Cam/Mic</button>
-</nav>
-
-<!-- OFFLINE ZERO-CORS 224-SOLID CAD BUNDLE -->
 <script src="./ziro_3d_twin_meshes.js"></script>
-
 <script>
 (function () {
   "use strict";
@@ -438,8 +623,8 @@
   const KIN = BUNDLE.kinematics;
   const MATS = BUNDLE.materials;
   const BOM = BUNDLE.bom;
-  document.getElementById("bundleMeta").textContent =
-    `${BUNDLE.totalSolids} FreeCAD Solids • ${BUNDLE.totalTriangles.toLocaleString()} tris • 100% Offline WebGL2`;
+  const metaEl = document.getElementById("bundleMeta");
+  if (metaEl) metaEl.textContent = `${BUNDLE.totalSolids} khối · 589 mm`;
 
   // =========================================================================
   // 1. COLUMN-MAJOR 4x4 MATRIX & VECTOR MATH (Z-UP, EXACT MM)
@@ -699,37 +884,38 @@
     float ndl3 = max(dot(N, L3), 0.0);
     float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.2);
 
-    // Procedural studio hemisphere environment bounce
+    // Rich Cycles-like studio lighting: deep blacks, vibrant glossy crimson, crisp brushed CNC aluminum
     float upFactor = N.z * 0.5 + 0.5;
-    vec3 envDiff = mix(vec3(0.11, 0.14, 0.20), vec3(0.50, 0.56, 0.66), upFactor);
+    vec3 envDiff = mix(vec3(0.20, 0.21, 0.23), vec3(0.76, 0.78, 0.80), upFactor);
     vec3 R = reflect(-V, N);
     float rUp = R.z * 0.5 + 0.5;
-    vec3 envSpec = mix(vec3(0.08, 0.10, 0.15), vec3(0.75, 0.82, 0.94), pow(rUp, 1.6)) * (0.35 + 0.65 * fresnel);
-    // Bright studio overhead strip reflection
-    float strip = smoothstep(0.62, 0.96, dot(R, normalize(vec3(0.3, -0.2, 0.93)))) * mix(0.95, 0.1, uRough);
-    envSpec += vec3(0.85, 0.90, 1.0) * strip * (0.4 + 0.6 * uMetal);
+    vec3 envSpec = mix(vec3(0.28, 0.29, 0.32), vec3(0.95, 0.96, 0.98), pow(rUp, 1.5)) * (0.28 + 0.72 * fresnel);
+    // Overhead softbox strip reflection for brushed CNC aluminum & glossy red shell
+    float strip = smoothstep(0.68, 0.97, dot(R, normalize(vec3(0.28, -0.22, 0.93)))) * mix(0.95, 0.06, uRough);
+    envSpec += vec3(1.0, 0.99, 0.97) * strip * (0.38 + 0.62 * uMetal);
 
-    vec3 diff = uColor * (1.0 - uMetal * 0.72) * (envDiff * 0.58 + ndl1 * vec3(1.02, 0.98, 0.93) * 0.95 + ndl2 * vec3(0.68, 0.80, 0.98) * 0.42 + ndl3 * vec3(0.7, 0.8, 1.0) * 0.25);
-    vec3 spec = mix(vec3(1.0), F0, uMetal) * (s1 * vec3(1.0, 0.98, 0.94) + s2 * vec3(0.7, 0.84, 1.0) + envSpec * mix(0.25, 0.85, uMetal));
+    // Preserve deep rich albedo (linearize sRGB input color before lighting!)
+    vec3 albedo = pow(max(uColor, vec3(0.0)), vec3(1.75));
+    vec3 diff = albedo * (1.0 - uMetal * 0.78) * (envDiff * 0.42 + ndl1 * vec3(1.04, 1.01, 0.97) * 1.18 + ndl2 * vec3(0.86, 0.91, 0.98) * 0.44 + ndl3 * vec3(0.92, 0.93, 0.95) * 0.20);
+    vec3 specF0 = mix(vec3(0.045), pow(max(uColor, vec3(0.0)), vec3(1.4)), uMetal);
+    vec3 spec = mix(vec3(1.0), specF0, uMetal) * (s1 * vec3(1.0, 0.99, 0.96) * 0.95 + s2 * vec3(0.90, 0.93, 0.98) * 0.42 + envSpec * mix(0.16, 0.82, uMetal));
     vec3 col = diff + spec + uEmissive;
 
     // Slight fresnel boost for translucent glass / X-ray shell
     float alpha = uAlpha;
     if (alpha < 0.99) {
-      alpha = clamp(alpha + fresnel * 0.34, 0.08, 0.88);
+      alpha = clamp(alpha + fresnel * 0.28, 0.12, 0.86);
     }
 
-    // Selected BOM gold-cyan glow outline
+    // Selected subsystem crisp teal studio highlight
     if (uHighlight > 0.5) {
-      col = mix(col, vec3(1.0, 0.84, 0.18), 0.32 + 0.28 * fresnel);
-      col += vec3(0.45, 0.36, 0.05) * (0.6 + 0.4 * uHighlight);
+      col = mix(col, vec3(0.08, 0.36, 0.44), 0.36 + 0.24 * fresnel);
+      col += vec3(0.05, 0.20, 0.26) * (0.5 + 0.35 * uHighlight);
     }
 
-    // Subtle tone-mapping + gamma
-    col = col / (col + vec3(0.85));
-    col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
-    // Re-brighten cleanly
-    col *= 1.18;
+    // ACES-like filmic tone-mapping + sRGB gamma (deep blacks + rich saturated red!)
+    col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+    col = pow(clamp(col, vec3(0.0), vec3(1.0)), vec3(1.0 / 2.2));
     fragColor = vec4(col, alpha);
   }`;
 
@@ -782,25 +968,27 @@
     float l2 = 1.0 - min(min(g2.x, g2.y), 1.0);
 
     float dist = length(vPos.xy);
-    float fade = 1.0 - smoothstep(900.0, 2900.0, dist);
-    vec3 base = mix(vec3(0.05, 0.075, 0.12), vec3(0.095, 0.125, 0.185), exp(-dist * dist / 900000.0));
-    vec3 col = base + vec3(0.06, 0.10, 0.16) * l1 * 0.45 + vec3(0.14, 0.24, 0.36) * l2 * 0.72;
+    float fade = 1.0 - smoothstep(750.0, 2150.0, dist);
+    vec3 horizon = vec3(0.945, 0.949, 0.957); // #F1F2F4 studio cyclorama
+    vec3 center  = vec3(0.972, 0.974, 0.978);
+    vec3 base = mix(horizon, center, exp(-dist * dist / 1000000.0));
+    vec3 col = base - vec3(0.036, 0.038, 0.042) * l1 * 0.40 - vec3(0.072, 0.074, 0.080) * l2 * 0.62;
 
-    // Soft grounded contact shadow under both wheels
-    float dL = length((vPos.xy - vec2(uWheelPos.x,  166.0)) * vec2(1.0, 1.35));
-    float dR = length((vPos.xy - vec2(uWheelPos.x, -166.0)) * vec2(1.0, 1.35));
-    float sh = 1.0 - 0.62 * max(exp(-dL*dL/16500.0), exp(-dR*dR/16500.0));
+    // Grounded soft studio contact AO directly under both rubber tires & chassis
+    float dL = length((vPos.xy - vec2(uWheelPos.x,  166.0)) * vec2(1.0, 1.42));
+    float dR = length((vPos.xy - vec2(uWheelPos.x, -166.0)) * vec2(1.0, 1.42));
+    float ao = 1.0 - 0.40 * max(exp(-dL*dL/14000.0), exp(-dR*dR/14000.0));
     float dB = length((vPos.xy - vec2(uWheelPos.x - 10.0, 0.0)) * vec2(0.85, 0.78));
-    sh *= (1.0 - 0.36 * exp(-dB*dB/62000.0));
-    col *= sh;
+    ao *= (1.0 - 0.16 * exp(-dB*dB/62000.0));
+    col *= ao;
 
-    // Highlight floor zone at +110..+320mm ahead when bump mode runs
+    // Highlight threshold zone when 15mm bump simulation runs
     if (uBumpOn > 0.5) {
       float dx = abs(vPos.x - uBumpX);
-      if (dx < 26.0 && abs(wy) < 380.0) col += vec3(0.25, 0.16, 0.03);
+      if (dx < 26.0 && abs(wy) < 380.0) col = mix(col, vec3(0.66, 0.44, 0.08), 0.25);
     }
 
-    col = mix(vec3(0.028, 0.043, 0.070), col, fade);
+    col = mix(horizon, col, fade);
     fragColor = vec4(col, 1.0);
   }`;
 
@@ -891,8 +1079,8 @@
   const fvb = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, fvb);
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
-    -3200,-3200,0,  3200,-3200,0,  3200,3200,0,
-    -3200,-3200,0,  3200, 3200,0, -3200,3200,0
+    -6000,-6000,0,  6000,-6000,0,  6000,6000,0,
+    -6000,-6000,0,  6000, 6000,0, -6000,6000,0
   ]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);
   gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
@@ -1021,7 +1209,7 @@
 
     // Modes
     xray: false,
-    showSensors: true,
+    showSensors: false,
     watchdog: false,
     watchdogTimer: 0,
     killSwitch: false,
@@ -1058,6 +1246,33 @@
   const histTorque = new Float32Array(HIST);
   const histV5 = new Float32Array(HIST).fill(5.12);
   let histPtr = 0;
+
+  function setStatusBadge(kind, text) {
+    const pill = document.getElementById("pillState");
+    const lbl = document.getElementById("lblState");
+    if (pill) pill.className = "status-pill " + kind;
+    if (lbl) lbl.textContent = text;
+  }
+  window.resetView = function() {
+    if (sim.watchdog) toggleWatchdog();
+    if (sim.killSwitch) toggleKillSwitch();
+    sim.xray = false;
+    document.getElementById("btnXray").classList.remove("active");
+    sim.showSensors = false;
+    document.getElementById("btnSensors").classList.remove("active");
+    document.getElementById("slExplode").value = 0;
+    setExplodeTarget(0);
+    setManualHeight(0);
+    setManualPitch(0);
+    sim.rollTarget = 0;
+    sim.expr = "happy";
+    document.getElementById("slHeight").value = 0;
+    document.getElementById("slPitch").value = 0;
+    selectBom(-1, false);
+    const firstTab = document.querySelector(".cam-tabs .tab-btn");
+    setCamPreset("hero", firstTab);
+    showToast("Đã đặt lại góc nhìn và trạng thái cân bằng mặc định.");
+  };
 
   let toastTimer = null;
   function showToast(msg, cls = "") {
@@ -1105,7 +1320,7 @@
           sim.bumpActive = false;
           sim.bumpZmm = 0;
           document.getElementById("btnBump").classList.remove("active");
-          showToast("✅ Đã vượt gờ thảm 15 mm êm ái — Khớp gối QDD + Coilover hấp thụ xung lực!");
+          showToast("Đã vượt gờ 15 mm ổn định — cụm khớp gối QDD và lò xo Coilover hấp thụ xung lực.");
         }
         // Smooth bump height profile under wheel at X=0
         const d = Math.abs(sim.bumpXmm);
@@ -1268,7 +1483,7 @@
         <div class="bom-top">
           <span class="bom-code">${item.code}</span>
           <span class="bom-name" title="${item.name}">${item.name}</span>
-          <span class="bom-price" style="color:#38BDF8;font-size:10px;">Xem 3D</span>
+          <span class="part-arrow" aria-hidden="true">→</span>
         </div>`;
       row.onclick = () => selectBom(item.id);
       list.appendChild(row);
@@ -1285,13 +1500,13 @@
     const b = BOM[id];
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-        <strong style="color:#FACC15;">[${b.code}] ${b.name}</strong>
+        <strong style="color:var(--text);">[${b.code}] ${b.name}</strong>
       </div>
       <div>${b.note}</div>`;
     if (autoReveal && [0,1,2,6,7].includes(id) && !sim.xray && sim.explodeT < 0.25) {
       sim.xray = true;
       document.getElementById("btnXray").classList.add("active");
-      showToast(`Đã tự bật chế độ X-Ray để hiển thị cụm [${b.code}] bên trong thân máy`);
+      showToast(`Đã bật chế độ X-Ray để quan sát cụm [${b.code}] bên trong thân máy.`);
     }
   };
   renderBomList();
@@ -1357,7 +1572,7 @@
     }
     if (bestBom >= 0) {
       selectBom(bestBom, false);
-      showToast(`Đã chọn: ${bestName} → [${BOM[bestBom].code}] ${(BOM[bestBom][sim.bomLot]/1e6).toFixed(2)}M đ`);
+      showToast(`Đang xem cụm [${BOM[bestBom].code}] ${BOM[bestBom].name}`);
     }
   }
 
@@ -1401,9 +1616,7 @@
   // =========================================================================
   window.setCamPreset = function(name, btn) {
     if (btn) {
-      document.querySelectorAll(".cam-bar .t-btn").forEach(b => {
-        if (!["btnXray","btnSensors","btnPanels"].includes(b.id)) b.classList.remove("active");
-      });
+      document.querySelectorAll(".cam-tabs .tab-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
     }
     sim.camLerp = true;
@@ -1427,15 +1640,17 @@
     document.getElementById("btnSensors").classList.toggle("active", sim.showSensors);
   };
   window.togglePanels = function() {
-    document.body.classList.toggle("hidden-panels");
-    document.getElementById("btnPanels").classList.toggle("active", !document.body.classList.contains("hidden-panels"));
+    const dr = document.getElementById("inspectorDrawer");
+    if (dr) dr.classList.toggle("open");
+    const bp = document.getElementById("btnPanels");
+    if (bp && dr) bp.classList.toggle("active", dr.classList.contains("open"));
   };
   window.setExplodeTarget = function(val) {
     sim.explodeTarget = Math.max(0, Math.min(1, val));
     const pct = Math.round(sim.explodeTarget * 100) + "%";
     document.getElementById("sExpVal").textContent = pct;
-    document.getElementById("lblExpPct").textContent = pct;
-    document.getElementById("btnExp").classList.toggle("active", sim.explodeTarget > 0.05);
+    const lep = document.getElementById("lblExpPct"); if (lep) lep.textContent = pct;
+    const be = document.getElementById("btnExp"); if (be) be.classList.toggle("active", sim.explodeTarget > 0.05);
     if (sim.explodeTarget > 0.35) {
       sim.camLerp = true; sim.camGoalDist = 1520; sim.camGoalTarget = [25, 0, 385];
     }
@@ -1444,7 +1659,7 @@
     const next = sim.explodeTarget > 0.5 ? 0 : 1;
     document.getElementById("slExplode").value = Math.round(next * 100);
     setExplodeTarget(next);
-    showToast(next ? "💥 Tách lớp toàn bộ 224 khối đặc CAD v4 — Click vào từng cụm để xem giá BOM!" : "Lắp ráp hoàn chỉnh CAD v4 (589×368×282 mm).");
+    showToast(next ? "Đã tách lớp toàn bộ 224 khối đặc — nhấp lên từng cụm để xem thông tin kỹ thuật." : "Đã đưa về trạng thái lắp ráp hoàn chỉnh (589 × 368 × 282 mm).");
   };
   window.setManualHeight = function(mm) {
     sim.dzTarget = mm;
@@ -1458,13 +1673,13 @@
     if (sim.watchdog) toggleWatchdog();
     if (p === "living") {
       setManualHeight(-50); setManualPitch(5); sim.rollTarget = 4; sim.expr = "happy";
-      showToast("Tư thế B2C Phòng khách: Hạ -50 mm, ngước +5° nhìn người ngồi trên sofa!");
+      showToast("Tư thế phòng khách: hạ thấp 50 mm, nghiêng +5° hướng về người ngồi.");
     } else if (p === "study") {
       setManualHeight(25); setManualPitch(-5); sim.rollTarget = 0; sim.expr = "study";
-      showToast("Tư thế Trợ lý học tập: Nâng cao +25 mm, cúi tập trung -5° nhắc Pomodoro!");
+      showToast("Tư thế bàn học: nâng cao +25 mm, nghiêng -5° hỗ trợ tương tác tập trung.");
     } else {
       setManualHeight(0); setManualPitch(-4); sim.rollTarget = -5; sim.expr = "cafe";
-      showToast("Tư thế B2B Café Mascot: Nghiêng chào thân thiện (Thuê 4.0M/tháng • Hoàn vốn ~4.2th)!");
+      showToast("Tư thế đón khách B2B: nghiêng chào thân thiện với góc quan sát mở rộng.");
     }
     document.getElementById("slHeight").value = sim.dzTarget;
     document.getElementById("slPitch").value = sim.manualPitchTarget;
@@ -1479,34 +1694,32 @@
     // Apply ~38 N sudden impulse to torso pitch velocity + wheel shift!
     sim.omega += dir * 2.55;
     sim.v += dir * 0.24;
-    showToast(`💥 Tác động lực xô ${dir > 0 ? "+38 N" : "-38 N"}! QDD 24V phản xạ cân bằng trong 1 ms (Rail Pi 5 giữ nguyên 5.12V!)`, "warn");
+    showToast(`Tác động lực xô ${dir > 0 ? "+38 N" : "-38 N"}: vòng điều khiển 1 kHz tự động bù mô-men giữ thăng bằng.`, "warn");
   };
   window.triggerBump = function() {
     if (sim.watchdog) toggleWatchdog();
     sim.bumpActive = true;
     sim.bumpXmm = 520;
     document.getElementById("btnBump").classList.add("active");
-    showToast("🪵 Đang leo gờ thảm 15 mm: Quan sát bánh xe nảy +15 mm nhưng thân vẫn êm nhờ 2 khớp gối QDD + Coilover!");
+    showToast("Đang mô phỏng vượt gờ 15 mm: khớp gối chủ động và lò xo Coilover giảm chấn cho thân máy.");
   };
   window.toggleWatchdog = function() {
     sim.watchdog = !sim.watchdog;
     sim.watchdogTimer = 0;
     document.getElementById("btnWdt").classList.toggle("active", sim.watchdog);
     if (sim.watchdog) {
-      document.getElementById("dotState").className = "dot amber";
-      document.getElementById("lblState").textContent = "WATCHDOG 102 ms → SAFE SIT-DOWN";
-      document.getElementById("kWdt").textContent = "102 ms!";
-      document.getElementById("kWdt").style.color = "#F59E0B";
-      showToast("⚠️ Giả lập treo Linux RPi 5 > 100 ms: STM32 tự hãm tốc & gập chân QDD hạ thân từ 589 mm → 484 mm an toàn!", "warn");
+      setStatusBadge("warning", "Watchdog > 100 ms · Hạ thân an toàn");
+      document.getElementById("kWdt").textContent = "102 ms";
+      document.getElementById("kWdt").style.color = "var(--warning)";
+      showToast("Giả lập mất kết nối Host > 100 ms: mạch STM32 tự hãm tốc và gập chân hạ thấp trọng tâm an toàn.", "warn");
     } else {
       sim.dzTarget = 0; sim.manualPitchTarget = 0;
       document.getElementById("slHeight").value = 0; document.getElementById("slPitch").value = 0;
       document.getElementById("sHVal").textContent = "0 mm"; document.getElementById("sPVal").textContent = "0°";
-      document.getElementById("dotState").className = sim.killSwitch ? "dot red" : "dot";
-      document.getElementById("lblState").textContent = sim.killSwitch ? "PRIVACY KILL-SWITCH: 0.0V CAM/MIC" : "STM32 1,000 Hz • BALANCE";
+      setStatusBadge(sim.killSwitch ? "negative" : "positive", sim.killSwitch ? "Đã ngắt nguồn Cam/Mic" : "Cân bằng 1.000 Hz");
       document.getElementById("kWdt").textContent = "5 ms";
-      document.getElementById("kWdt").style.color = "#34D399";
-      showToast("✅ Host RPi 5 khôi phục gói UART CRC-16 → Robot đứng dậy cân bằng 1 kHz!");
+      document.getElementById("kWdt").style.color = "var(--positive)";
+      showToast("Đã khôi phục liên kết Host: robot trở lại trạng thái tự cân bằng 1.000 Hz.");
     }
   };
   window.toggleKillSwitch = function() {
@@ -1514,13 +1727,11 @@
     document.getElementById("btnKill").classList.toggle("active", sim.killSwitch);
     if (sim.killSwitch) {
       setCamPreset("rear");
-      document.getElementById("dotState").className = "dot red";
-      document.getElementById("lblState").textContent = "PRIVACY KILL-SWITCH: 0.0V CAM/MIC";
-      showToast("🔒 Đã gạt công tắc đỏ mặt sau: Ngắt cứng 5V cấp cho Wide-Cam & Micro (Tuân thủ Luật DLCN 91/2025)!", "danger");
+      setStatusBadge("negative", "Đã ngắt nguồn Cam/Mic");
+      showToast("Đã kích hoạt công tắc vật lý mặt sau: ngắt nguồn 5V cấp cho Camera và Micro.", "danger");
     } else {
-      document.getElementById("dotState").className = sim.watchdog ? "dot amber" : "dot";
-      document.getElementById("lblState").textContent = sim.watchdog ? "WATCHDOG 102 ms → SAFE SIT-DOWN" : "STM32 1,000 Hz • BALANCE";
-      showToast("✅ Đã bật lại công tắc nguồn Camera & Micro (Nhận diện khuôn mặt 100% cục bộ trên NPU).");
+      setStatusBadge(sim.watchdog ? "warning" : "positive", sim.watchdog ? "Watchdog > 100 ms · Hạ thân an toàn" : "Cân bằng 1.000 Hz");
+      showToast("Đã cấp lại nguồn cho Camera và Micro (nhận diện khuôn mặt xử lý cục bộ trên thiết bị).");
     }
   };
 
@@ -1543,18 +1754,22 @@
   const scope = document.getElementById("scopeCanvas");
   const sCtx = scope.getContext("2d");
   function drawScope() {
-    sCtx.fillStyle = "#05080E";
+    sCtx.fillStyle = "#FFFFFF";
     sCtx.fillRect(0, 0, scope.width, scope.height);
-    // Midline
-    sCtx.strokeStyle = "rgba(148,163,184,0.16)";
-    sCtx.beginPath();
-    sCtx.moveTo(0, scope.height/2);
-    sCtx.lineTo(scope.width, scope.height/2);
-    sCtx.stroke();
+    // 3 quiet horizontal gridlines (#E5E5E5)
+    sCtx.strokeStyle = "#E8EAEC";
+    sCtx.lineWidth = 1;
+    [0.2, 0.5, 0.8].forEach((r) => {
+      const y = Math.round(scope.height * r) + 0.5;
+      sCtx.beginPath();
+      sCtx.moveTo(0, y);
+      sCtx.lineTo(scope.width, y);
+      sCtx.stroke();
+    });
 
-    function plot(arr, minV, maxV, color) {
+    function plot(arr, minV, maxV, color, lw) {
       sCtx.strokeStyle = color;
-      sCtx.lineWidth = 1.8;
+      sCtx.lineWidth = lw;
       sCtx.beginPath();
       for (let i = 0; i < HIST; i++) {
         const idx = (histPtr + i) % HIST;
@@ -1565,23 +1780,26 @@
       }
       sCtx.stroke();
     }
-    plot(histPitch,  -22, 22, "#38BDF8");
-    plot(histTorque, -10, 10, "#F59E0B");
-    plot(histV5,     4.2, 5.6, "#10B981");
+    plot(histTorque, -10, 10, "#595B5E", 1.4);
+    plot(histPitch,  -22, 22, "#C81E1E", 2.0);
   }
 
   // =========================================================================
   // 10. MAIN RENDER LOOP (60 FPS + SUB-STEPPED 1,000 Hz PHYSICS)
   // =========================================================================
   function resize() {
+    const rect = canvas.getBoundingClientRect();
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.floor(window.innerWidth * dpr);
-    const h = Math.floor(window.innerHeight * dpr);
+    const w = Math.max(1, Math.floor(rect.width * dpr));
+    const h = Math.max(1, Math.floor(rect.height * dpr));
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w; canvas.height = h;
     }
   }
   window.addEventListener("resize", resize);
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(resize).observe(canvas.parentElement);
+  }
   resize();
 
   let lastTime = performance.now();
@@ -1665,19 +1883,20 @@
     // Update live LED face canvas texture
     drawLedFace(now);
 
-    // Build camera matrices
+    // Build camera matrices (pull back slightly on narrow portrait phone screens so full robot stays framed!)
     const aspect = canvas.width / canvas.height;
+    const effDist = aspect < 0.85 ? sim.camDist * Math.min(1.65, 0.92 / Math.max(0.42, aspect)) : sim.camDist;
     const eye = [
-      sim.camTarget[0] + sim.camDist * Math.cos(sim.camEl) * Math.cos(sim.camAz),
-      sim.camTarget[1] + sim.camDist * Math.cos(sim.camEl) * Math.sin(sim.camAz),
-      sim.camTarget[2] + sim.camDist * Math.sin(sim.camEl),
+      sim.camTarget[0] + effDist * Math.cos(sim.camEl) * Math.cos(sim.camAz),
+      sim.camTarget[1] + effDist * Math.cos(sim.camEl) * Math.sin(sim.camAz),
+      sim.camTarget[2] + effDist * Math.sin(sim.camEl),
     ];
     const vp = mat4Mul(mat4Perspective(42 * Math.PI / 180, aspect, 15, 9000), mat4LookAt(eye, sim.camTarget, [0, 0, 1]));
     lastVP = vp;
 
     // Render pass
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(0.028, 0.043, 0.070, 1.0);
+    gl.clearColor(0.945, 0.949, 0.957, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
 
@@ -1794,22 +2013,22 @@
       }
       gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
       gl.bufferData(gl.ARRAY_BUFFER, disc, gl.DYNAMIC_DRAW);
-      gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), sim.watchdog ? 0.96 : 0.08, sim.watchdog ? 0.65 : 0.88, sim.watchdog ? 0.1 : 0.60, 0.10);
+      gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), sim.watchdog ? 0.66 : 0.11, sim.watchdog ? 0.44 : 0.42, sim.watchdog ? 0.05 : 0.50, 0.11);
       gl.drawArrays(gl.TRIANGLES, 0, seg * 3);
 
       // Wide-Cam -20° FOV Cone (cuts DEAD immediately on Kill-Switch!)
       if (!sim.killSwitch) {
         gl.bufferData(gl.ARRAY_BUFFER, camConeTris, gl.DYNAMIC_DRAW);
-        gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 0.22, 0.74, 0.98, 0.14);
+        gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 0.11, 0.42, 0.50, 0.13);
         gl.drawArrays(gl.TRIANGLES, 0, 12);
         gl.bufferData(gl.ARRAY_BUFFER, camEdgeLines, gl.DYNAMIC_DRAW);
-        gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 0.30, 0.84, 1.0, 0.55);
+        gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 0.11, 0.42, 0.50, 0.48);
         gl.drawArrays(gl.LINES, 0, 16);
       }
 
       // 2x VL53L1X Cliff ToF Beams
       gl.bufferData(gl.ARRAY_BUFFER, tofLines, gl.DYNAMIC_DRAW);
-      gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 1.0, 0.28, 0.28, 0.78);
+      gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 0.78, 0.12, 0.12, 0.72);
       gl.drawArrays(gl.LINES, 0, 4);
     }
 
@@ -1819,16 +2038,16 @@
     // Update UI Readouts
     document.getElementById("kPitch").textContent = (pitchTotalDeg >= 0 ? "+" : "") + pitchTotalDeg.toFixed(1) + "°";
     document.getElementById("kTorque").textContent = (sim.torqueNm >= 0 ? "+" : "") + sim.torqueNm.toFixed(2) + " N·m";
-    document.getElementById("kV24").textContent = sim.v24.toFixed(1) + " V";
-    document.getElementById("kV5").textContent = sim.v5.toFixed(2) + " V";
+    const v24El = document.getElementById("kV24"); if (v24El) v24El.textContent = sim.v24.toFixed(1) + " V";
+    const v5El = document.getElementById("kV5"); if (v5El) v5El.textContent = sim.v5.toFixed(2) + " V";
     document.getElementById("kHeight").textContent = Math.round(589 + sim.dz) + " mm";
-    document.getElementById("kKnee").textContent = `Gối: ${sim.kneeDegDisplay.toFixed(1)}° • Coil: 45%`;
+    const knEl = document.getElementById("kKnee"); if (knEl) knEl.textContent = `Gối ${sim.kneeDegDisplay.toFixed(1)}°`;
     drawScope();
 
     frameCount++;
     fpsTimer += rawDt;
     if (fpsTimer >= 0.5) {
-      document.getElementById("fpsChip").textContent = Math.round(frameCount / fpsTimer) + " FPS";
+      const fpsEl = document.getElementById("fpsChip"); if (fpsEl) fpsEl.textContent = Math.round(frameCount / fpsTimer) + " FPS";
       frameCount = 0; fpsTimer = 0;
     }
 

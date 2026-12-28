@@ -6,9 +6,9 @@
 
 *Hồ sơ bản vẽ thiết kế 3D CAD, cấu trúc lắp ráp mô-đun và trình xem 3D tương tác — Đội thi Ziro Tech (Học viện Công nghệ Bưu chính Viễn thông – PTIT) • P-Innovation 2027*
 
-[![CAD Assembly](https://img.shields.io/badge/3D_CAD-224_Solids_Valid-0F766E?style=flat-square)](#2-danh-mục-bản-vẽ-3d-và-cấu-trúc-kho)
-[![Interactive Viewer](https://img.shields.io/badge/Interactive_3D-WebGL2_Offline-C81E1E?style=flat-square)](#1-trải-nghiệm-bản-vẽ-3d-tương-tác)
-[![Format](https://img.shields.io/badge/Formats-STEP_%7C_FCStd_%7C_STL-143A4A?style=flat-square)](#2-danh-mục-bản-vẽ-3d-và-cấu-trúc-kho)
+[![Live 3D Studio](https://img.shields.io/badge/Mở_Bản_Vẽ_3D_Tương_Tác-Live_WebGL2-C81E1E?style=for-the-badge)](https://tessal-hub.github.io/ziro-robot-3d/)
+[![CAD Assembly](https://img.shields.io/badge/3D_CAD-224_Solids_Valid-0F766E?style=for-the-badge)](#3-danh-mục-bản-vẽ-3d-và-cấu-trúc-kho)
+[![Format](https://img.shields.io/badge/Formats-STEP_%7C_FCStd_%7C_STL-143A4A?style=for-the-badge)](#3-danh-mục-bản-vẽ-3d-và-cấu-trúc-kho)
 
 <br>
 
@@ -22,7 +22,7 @@
 
 Kho lưu trữ tích hợp sẵn **trình xem 3D WebGL2 tương tác (`index.html`)** dựng trực tiếp từ **224 khối đặc FreeCAD**, hoạt động hoàn toàn độc lập không cần cài đặt phần mềm CAD hay phụ thuộc máy chủ ngoài:
 
-- **Xem trực tiếp trên trình duyệt (sau khi bật GitHub Pages):** Mở địa chỉ GitHub Pages của kho để tương tác tức thì trên máy tính hoặc điện thoại.
+- **Xem trực tiếp trên trình duyệt:** Mở ngay **[https://tessal-hub.github.io/ziro-robot-3d/](https://tessal-hub.github.io/ziro-robot-3d/)** trên máy tính hoặc điện thoại.
 - **Xem trực tiếp trên máy cá nhân:** Tải kho về máy và nhấp đúp mở tệp [`index.html`](./index.html) bằng Chrome / Edge / Firefox.
 - **Các tính năng tương tác hỗ trợ Ban Giám khảo kiểm tra thiết kế:**
   - **Xoay 360°, phóng to/thu nhỏ, chọn góc nhìn nhanh:** *3/4 Studio*, *X-Ray Nội Thất*, *Khớp Chân IK*, *Kill-Switch Sau*.
