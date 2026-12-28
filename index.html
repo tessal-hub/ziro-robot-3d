@@ -1,41 +1,143 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" data-seed="crimson" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ZIRO — Bản Vẽ 3D Tương Tác &amp; Mô Phỏng Cân Bằng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  /* Framed sheet (light) — warm aluminum frame, white sheet, ZIRO crimson data hue */
+  /* Material Design 3 (Material You) Dynamic Tonal System — Seed: ZIRO Crimson (#C81E1E) */
+  :root,
+  :root[data-seed="crimson"] {
+    --md-surface: #fff8f7;
+    --md-surface-lowest: #ffffff;
+    --md-surface-low: #fdf1ef;
+    --md-surface-container: #f7e8e5;
+    --md-surface-high: #f1deda;
+    --md-viewport: #f5f1f0;
+    --md-on-surface: #201a19;
+    --md-on-surface-var: #534341;
+    --md-outline: #857370;
+    --md-outline-var: #e4d3cf;
+    --md-primary: #b3261e;
+    --md-on-primary: #ffffff;
+    --md-primary-container: #ffdad6;
+    --md-on-primary-container: #410002;
+    --md-secondary-container: #f5ddd9;
+    --md-on-secondary-container: #2c1512;
+    --md-pos-bg: #d7f5e3;
+    --md-pos-ink: #0a3b22;
+    --md-warn-bg: #fff1d6;
+    --md-warn-ink: #5a3800;
+    --md-err-bg: #ffdad6;
+    --md-err-ink: #690005;
+  }
+
+  :root[data-seed="sage"] {
+    --md-surface: #f7fbf8;
+    --md-surface-lowest: #ffffff;
+    --md-surface-low: #eef5f0;
+    --md-surface-container: #e4efe8;
+    --md-surface-high: #dae8df;
+    --md-viewport: #f1f5f2;
+    --md-on-surface: #181d1a;
+    --md-on-surface-var: #414944;
+    --md-outline: #717973;
+    --md-outline-var: #cedbd2;
+    --md-primary: #216b4c;
+    --md-on-primary: #ffffff;
+    --md-primary-container: #b5f0d1;
+    --md-on-primary-container: #002114;
+    --md-secondary-container: #d3e8dc;
+    --md-on-secondary-container: #112018;
+  }
+
+  :root[data-seed="titan"] {
+    --md-surface: #f8f9fc;
+    --md-surface-lowest: #ffffff;
+    --md-surface-low: #f0f2f7;
+    --md-surface-container: #e7ebf2;
+    --md-surface-high: #dde2ec;
+    --md-viewport: #f1f2f5;
+    --md-on-surface: #191c20;
+    --md-on-surface-var: #44474e;
+    --md-outline: #74777f;
+    --md-outline-var: #d1d6e0;
+    --md-primary: #3b5274;
+    --md-on-primary: #ffffff;
+    --md-primary-container: #d5e3ff;
+    --md-on-primary-container: #001c3a;
+    --md-secondary-container: #dbe2f0;
+    --md-on-secondary-container: #151c28;
+  }
+
+  /* Material You Dark Mode (neutral charcoal surfaces tinted gently by seed) */
+  :root[data-theme="dark"] {
+    --md-surface: #161313;
+    --md-surface-lowest: #1e1a1a;
+    --md-surface-low: #221e1e;
+    --md-surface-container: #2b2626;
+    --md-surface-high: #352f2f;
+    --md-viewport: #1b1818;
+    --md-on-surface: #ede0de;
+    --md-on-surface-var: #c4b5b2;
+    --md-outline: #90817e;
+    --md-outline-var: #433a39;
+    --md-primary: #ffb4ab;
+    --md-on-primary: #560d0a;
+    --md-primary-container: #7d1914;
+    --md-on-primary-container: #ffdad6;
+    --md-secondary-container: #4a3532;
+    --md-on-secondary-container: #ffdad6;
+    --md-pos-bg: #173826;
+    --md-pos-ink: #8fe3b2;
+    --md-warn-bg: #3e2b0d;
+    --md-warn-ink: #f8cf84;
+    --md-err-bg: #5a1310;
+    --md-err-ink: #ffb4ab;
+  }
+  :root[data-theme="dark"][data-seed="sage"] {
+    --md-surface: #121614;
+    --md-surface-lowest: #191e1b;
+    --md-surface-low: #1d2320;
+    --md-surface-container: #252c28;
+    --md-surface-high: #2e3632;
+    --md-viewport: #181b19;
+    --md-on-surface: #dfe5e0;
+    --md-on-surface-var: #b3beb7;
+    --md-outline-var: #38433c;
+    --md-primary: #8ed6b3;
+    --md-on-primary: #003824;
+    --md-primary-container: #0c5238;
+    --md-on-primary-container: #b5f0d1;
+    --md-secondary-container: #2f4238;
+    --md-on-secondary-container: #d3e8dc;
+  }
+  :root[data-theme="dark"][data-seed="titan"] {
+    --md-surface: #131518;
+    --md-surface-lowest: #1a1d22;
+    --md-surface-low: #1e2228;
+    --md-surface-container: #272c34;
+    --md-surface-high: #313741;
+    --md-viewport: #18191c;
+    --md-on-surface: #e2e5ec;
+    --md-on-surface-var: #b7bcc8;
+    --md-outline-var: #3c424d;
+    --md-primary: #b5c9e8;
+    --md-on-primary: #142a46;
+    --md-primary-container: #2a4060;
+    --md-on-primary-container: #d5e3ff;
+    --md-secondary-container: #333c4b;
+    --md-on-secondary-container: #dbe2f0;
+  }
+
   :root {
-    --ground: #f5f4f2;
-    --surface: #ffffff;
-    --raised: #f1f2f4;
-    --active: #e9e8e6;
-    --border: #e5e5e3;
-    --rule: #efefed;
-    --control: #cdced1;
-    --text: #131416;
-    --muted: #595b5e;
-    --primary: #131416;
-    --accent: #c81e1e;
-    --chart-1: #c81e1e;
-    --chart-2: #595b5e;
-    --positive: #1e7b4f;
-    --negative: #c4242a;
-    --warning: #92400e;
-    --pill-positive-bg: #dcfae5;
-    --pill-positive-ink: #04250e;
-    --pill-negative-bg: #ffedea;
-    --pill-negative-ink: #831c1e;
-    --pill-warning-bg: #fffbeb;
-    --pill-warning-ink: #92400e;
-    --radius-sheet: 16px;
-    --radius-card: 8px;
-    --radius-control: 6px;
-    --sidebar-w: 296px;
+    --radius-xl: 24px;
+    --radius-lg: 16px;
+    --radius-pill: 9999px;
+    --sidebar-w: 312px;
     --gap: 12px;
     --font-sans: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
     --font-mono: "IBM Plex Mono", ui-monospace, monospace; /* taste-skill-ignore */
@@ -47,23 +149,25 @@
     width: 100%;
     height: 100%;
     overflow: hidden;
-    background: var(--ground);
-    color: var(--text);
+    background: var(--md-surface);
+    color: var(--md-on-surface);
     font-family: var(--font-sans);
     font-size: 14px;
     line-height: 1.45;
     -webkit-font-smoothing: antialiased;
+    transition: background-color 220ms, color 220ms;
   }
 
-  /* 48px top bar directly on the tinted frame — no bottom rule */
+  /* M3 Top App Bar (56px, flat tonal ground, generous breathing room) */
   .topbar {
-    height: 48px;
-    padding: 0 12px;
+    height: 56px;
+    padding: 0 14px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    background: var(--ground);
+    gap: 12px;
+    background: var(--md-surface);
+    transition: background-color 220ms;
   }
 
   .brand {
@@ -74,60 +178,68 @@
   }
 
   .ziro-mark {
-    width: 24px;
-    height: 24px;
+    width: 28px;
+    height: 28px;
     flex-shrink: 0;
     display: block;
   }
 
   h1.app-title {
-    font-size: 16px;
-    font-weight: 600;
-    color: var(--text);
-    letter-spacing: -0.01em;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--md-on-surface);
+    letter-spacing: -0.02em;
     white-space: nowrap;
   }
 
   .status-pill {
     display: inline-flex;
     align-items: center;
-    height: 24px;
-    padding: 0 9px;
-    border-radius: 999px;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: var(--radius-pill);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     white-space: nowrap;
   }
-  .status-pill.positive { background: var(--pill-positive-bg); color: var(--pill-positive-ink); }
-  .status-pill.warning  { background: var(--pill-warning-bg);  color: var(--pill-warning-ink); }
-  .status-pill.negative { background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
+  .status-pill.positive { background: var(--md-pos-bg); color: var(--md-pos-ink); }
+  .status-pill.warning  { background: var(--md-warn-bg); color: var(--md-warn-ink); }
+  .status-pill.negative { background: var(--md-err-bg); color: var(--md-err-ink); }
 
-  /* Camera underline tabs (framed-sheet move: 2px underline on active tab) */
+  /* M3 Segmented Button Group for Camera Views */
   .cam-tabs {
-    display: flex;
-    align-items: stretch;
-    height: 48px;
-    gap: 4px;
+    display: inline-flex;
+    align-items: center;
+    height: 36px;
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--md-surface-container);
+    gap: 2px;
   }
   .tab-btn {
-    background: transparent;
+    height: 30px;
+    padding: 0 14px;
     border: none;
-    border-bottom: 2px solid transparent;
-    padding: 0 10px;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--md-on-surface-var);
     font-family: var(--font-sans);
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
-    transition: color 140ms, border-color 140ms;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 180ms, color 180ms;
   }
-  .tab-btn:hover { color: var(--text); }
+  .tab-btn:hover { color: var(--md-on-surface); background: var(--md-surface-high); }
   .tab-btn.active {
-    color: var(--text);
-    font-weight: 600;
-    border-bottom-color: var(--accent);
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
   }
+  .tab-btn .chk { display: none; width: 14px; height: 14px; }
+  .tab-btn.active .chk { display: inline-block; }
 
   .top-actions {
     display: flex;
@@ -135,284 +247,325 @@
     gap: 8px;
   }
 
+  /* M3 Pill Buttons (Tonal, Outlined, Filled Primary) */
   .btn {
-    height: 32px;
-    padding: 0 12px;
-    border-radius: var(--radius-control);
-    border: 1px solid var(--control);
-    background: var(--surface);
-    color: var(--text);
+    height: 36px;
+    padding: 0 14px;
+    border-radius: var(--radius-pill);
+    border: 1px solid transparent;
+    background: var(--md-surface-container);
+    color: var(--md-on-surface);
     font-family: var(--font-sans);
     font-size: 13px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
-    transition: background-color 140ms, border-color 140ms, color 140ms;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background-color 160ms, color 160ms, border-color 160ms;
   }
-  .btn:hover { background: var(--active); border-color: var(--muted); }
+  .btn:hover { background: var(--md-surface-high); }
+  .btn.outlined {
+    background: transparent;
+    border-color: var(--md-outline-var);
+  }
+  .btn.outlined:hover { background: var(--md-surface-low); }
   .btn.active {
-    background: var(--active);
-    border-color: var(--text);
-    font-weight: 600;
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+    border-color: transparent;
   }
   .btn.primary {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: #ffffff;
+    background: var(--md-primary);
+    color: var(--md-on-primary);
   }
-  .btn.primary:hover { background: #2b2d31; border-color: #2b2d31; }
-  .btn:focus-visible, .tab-btn:focus-visible, .bom-row:focus-visible {
-    outline: 2px solid var(--text);
+  .btn.primary:hover { opacity: 0.92; }
+  .btn:focus-visible, .tab-btn:focus-visible, .bom-row:focus-visible, .swatch-btn:focus-visible, .face-chip:focus-visible {
+    outline: 2px solid var(--md-primary);
     outline-offset: 2px;
   }
 
   .mobile-only { display: none; }
 
-  /* Two-sheet workspace: 8px outer margin, 12px single gutter, 1px hairline, 16px corners */
-  /* Grid arithmetic at 1440px: 8 + 296 + 12 + 1116 + 8 = 1440px */
+  /* Two-Panel M3 Tonal Workspace: 12px margins, 12px gap, 24px expressive radii */
+  /* Grid arithmetic at 1440px: 12 + 312 + 12 + 1092 + 12 = 1440px */
   .workspace {
-    height: calc(100vh - 48px);
-    padding: 0 8px 8px 8px;
+    height: calc(100vh - 56px);
+    padding: 0 12px 12px 12px;
     display: grid;
     grid-template-columns: var(--sidebar-w) 1fr;
     gap: var(--gap);
   }
 
-  /* Left Inspector Sheet */
+  /* Left M3 Surface Container Low Rail */
   .inspector {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sheet);
+    background: var(--md-surface-low);
+    border-radius: var(--radius-xl);
+    padding: 10px;
     display: flex;
     flex-direction: column;
+    gap: 8px;
     overflow-y: auto;
     min-height: 0;
+    transition: background-color 220ms;
   }
 
-  .panel-sec {
-    padding: 13px 15px;
-    border-bottom: 1px solid var(--rule);
+  /* M3 Tonal Cards inside rail (surface-lowest white on surface-low, 16px corners, zero harsh borders) */
+  .m3-card {
+    background: var(--md-surface-lowest);
+    border-radius: var(--radius-lg);
+    padding: 10px 12px;
+    transition: background-color 220ms;
   }
-  .panel-sec:last-child { border-bottom: none; }
 
   .sec-head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   .sec-head h2 {
     font-size: 14px;
-    font-weight: 600;
-    color: var(--text);
+    font-weight: 700;
+    color: var(--md-on-surface);
     white-space: nowrap;
   }
   .sec-meta {
     font-size: 12px;
-    color: var(--muted);
+    font-weight: 500;
+    color: var(--md-on-surface-var);
     font-variant-numeric: tabular-nums;
   }
   .text-action {
     background: none;
     border: none;
-    color: var(--muted);
+    color: var(--md-primary);
     font-family: var(--font-sans);
     font-size: 12px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
-    padding: 2px 4px;
+    padding: 2px 6px;
+    border-radius: var(--radius-pill);
   }
-  .text-action:hover { color: var(--text); }
+  .text-action:hover { background: var(--md-primary-container); color: var(--md-on-primary-container); }
 
-  /* Subsystem list (clean flat rows, neutral active pill, mono code only) */
+  /* Material You Dynamic Colorway Swatches + Face Expression Chips */
+  .theme-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+  .swatches {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .swatch-btn {
+    height: 28px;
+    padding: 0 10px 0 6px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid transparent;
+    background: var(--md-surface-low);
+    color: var(--md-on-surface-var);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 160ms, border-color 160ms;
+  }
+  .swatch-btn.active {
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+    border-color: var(--md-primary);
+  }
+  .sw-dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
+
+  /* 5 Face Expression Tonal Chips */
+  .face-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .face-chip {
+    height: 26px;
+    padding: 0 9px;
+    border-radius: var(--radius-pill);
+    border: none;
+    background: var(--md-surface-low);
+    color: var(--md-on-surface-var);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 150ms, color 150ms;
+  }
+  .face-chip:hover { background: var(--md-surface-container); color: var(--md-on-surface); }
+  .face-chip.active {
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+  }
+
+  /* Subsystem List */
   .bom-list {
     display: flex;
     flex-direction: column;
     gap: 1px;
-    max-height: 152px;
+    max-height: 92px;
     overflow-y: auto;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   .bom-row {
     width: 100%;
     text-align: left;
     background: transparent;
     border: none;
-    border-radius: var(--radius-control);
-    padding: 5px 8px;
+    border-radius: var(--radius-pill);
+    padding: 4px 10px;
     cursor: pointer;
-    transition: background-color 120ms;
+    transition: background-color 140ms;
   }
-  .bom-row:hover { background: var(--raised); }
-  .bom-row.selected { background: var(--active); }
-  .bom-top {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
+  .bom-row:hover { background: var(--md-surface-low); }
+  .bom-row.selected { background: var(--md-secondary-container); }
+  .bom-top { display: flex; align-items: center; gap: 8px; }
   .bom-code {
     font-family: var(--font-mono);
     font-size: 11px;
     font-weight: 500;
-    color: var(--muted);
+    color: var(--md-on-surface-var);
     flex-shrink: 0;
-    min-width: 52px;
+    min-width: 50px;
   }
-  .bom-row.selected .bom-code { color: var(--accent); }
+  .bom-row.selected .bom-code { color: var(--md-primary); }
   .bom-name {
-    font-size: 13px;
-    font-weight: 400;
-    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--md-on-surface);
     flex: 1;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .bom-row.selected .bom-name { font-weight: 600; }
-  .part-arrow {
-    font-size: 12px;
-    color: var(--muted);
-    opacity: 0;
-  }
+  .bom-row.selected .bom-name { font-weight: 700; color: var(--md-on-secondary-container); }
+  .part-arrow { font-size: 12px; color: var(--md-primary); opacity: 0; }
   .bom-row:hover .part-arrow, .bom-row.selected .part-arrow { opacity: 1; }
 
   .bom-detail-box {
-    background: var(--raised);
-    border-radius: var(--radius-card);
-    padding: 8px 10px;
+    background: var(--md-surface-low);
+    border-radius: 12px;
+    padding: 6px 10px;
     font-size: 12px;
-    line-height: 1.44;
-    color: var(--muted);
+    line-height: 1.38;
+    color: var(--md-on-surface-var);
   }
-  .bom-detail-box strong { color: var(--text); font-weight: 600; }
+  .bom-detail-box strong { color: var(--md-on-surface); font-weight: 700; }
 
-  /* Divided 2x2 Telemetry Strip (no boxed tiles, 1px internal hairlines, tabular figures) */
+  /* Divided 2x2 M3 Tonal Telemetry Strip */
   .metric-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
+    background: var(--md-surface-low);
+    border-radius: 12px;
     overflow: hidden;
-    margin-bottom: 9px;
+    margin-bottom: 6px;
   }
-  .metric-cell {
-    padding: 6px 10px;
-    background: var(--surface);
-  }
-  .metric-cell:nth-child(1), .metric-cell:nth-child(2) {
-    border-bottom: 1px solid var(--rule);
-  }
-  .metric-cell:nth-child(odd) {
-    border-right: 1px solid var(--rule);
-  }
-  .metric-lbl {
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 1px;
-  }
+  .metric-cell { padding: 5px 10px; }
+  .metric-cell:nth-child(1), .metric-cell:nth-child(2) { border-bottom: 1px solid var(--md-surface-lowest); }
+  .metric-cell:nth-child(odd) { border-right: 1px solid var(--md-surface-lowest); }
+  .metric-lbl { font-size: 11.5px; font-weight: 500; color: var(--md-on-surface-var); }
   .metric-val {
-    font-size: 17px;
-    font-weight: 400;
-    color: var(--text);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--md-on-surface);
     font-variant-numeric: tabular-nums;
     line-height: 1.25;
   }
 
-  /* Light minimalist oscilloscope */
   .scope-legend {
     display: flex;
     align-items: center;
     gap: 12px;
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 5px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--md-on-surface-var);
+    margin-bottom: 4px;
   }
   .leg-item { display: inline-flex; align-items: center; gap: 5px; }
-  .leg-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
-  .leg-dot.pitch { background: var(--chart-1); }
-  .leg-dot.torque { background: var(--chart-2); }
+  .leg-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+  .leg-dot.pitch { background: var(--md-primary); }
+  .leg-dot.torque { background: var(--md-on-surface-var); }
 
   #scopeCanvas {
     width: 100%;
-    height: 60px;
+    height: 44px;
     display: block;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-control);
-    background: var(--surface);
+    border-radius: 10px;
+    background: var(--md-surface-lowest);
   }
 
-  /* Mechanical Sliders */
-  .slider-row { margin-bottom: 9px; }
-  .slider-row:last-of-type { margin-bottom: 10px; }
+  /* M3 Tactile Sliders */
+  .slider-row { margin-bottom: 6px; }
+  .slider-row:last-of-type { margin-bottom: 0; }
   .slider-lbl {
     display: flex;
     justify-content: space-between;
     font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 4px;
-  }
-  .slider-lbl .num {
-    color: var(--text);
     font-weight: 500;
-    font-variant-numeric: tabular-nums;
+    color: var(--md-on-surface-var);
+    margin-bottom: 3px;
   }
+  .slider-lbl .num { color: var(--md-on-surface); font-weight: 700; font-variant-numeric: tabular-nums; }
   input[type="range"] {
     width: 100%;
-    height: 4px;
-    accent-color: var(--primary);
+    height: 6px;
+    accent-color: var(--md-primary);
     cursor: pointer;
   }
 
-  .pose-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 6px;
-  }
-  .pose-grid .btn { padding: 0 6px; font-size: 12px; }
-
-  /* Right 3D Studio Viewport Sheet */
+  /* Right 3D Studio Viewport Sheet (24px expressive M3 radius) */
   .viewport-sheet {
     position: relative;
-    background: var(--raised);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sheet);
+    background: var(--md-viewport);
+    border-radius: var(--radius-xl);
     overflow: hidden;
     min-width: 0;
     min-height: 0;
+    transition: background-color 220ms;
   }
 
-  #glCanvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-    cursor: grab;
-  }
+  #glCanvas { width: 100%; height: 100%; display: block; cursor: grab; }
   #glCanvas:active { cursor: grabbing; }
 
-  /* Pinned opaque corner overlays (16px inset, 1px hairline, no blur, no shadow) */
+  /* M3 Snackbar / Toast */
   .toast {
     position: absolute;
     top: 16px;
     left: 16px;
     max-width: min(460px, calc(100% - 32px));
-    padding: 9px 13px;
-    border-radius: var(--radius-card);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    color: var(--text);
+    padding: 10px 16px;
+    border-radius: var(--radius-lg);
+    background: var(--md-on-surface);
+    color: var(--md-surface-lowest);
     font-size: 13px;
     font-weight: 500;
     opacity: 0;
     pointer-events: none;
-    transform: translateY(-6px);
-    transition: opacity 160ms, transform 160ms;
-    z-index: 12;
+    transform: translateY(-8px);
+    transition: opacity 180ms, transform 180ms;
+    z-index: 14;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
-  .toast.warn { border-color: #fde68a; background: var(--pill-warning-bg); color: var(--pill-warning-ink); }
-  .toast.danger { border-color: #f5c2c0; background: var(--pill-negative-bg); color: var(--pill-negative-ink); }
+  .toast.warn { background: var(--md-warn-bg); color: var(--md-warn-ink); }
+  .toast.danger { background: var(--md-err-bg); color: var(--md-err-ink); }
 
+  /* Bottom M3 Floating Pill Toolbar inside Canvas */
   .scenario-bar {
     position: absolute;
     left: 16px;
@@ -421,57 +574,96 @@
     flex-wrap: wrap;
     gap: 6px;
     padding: 6px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
+    background: var(--md-surface-lowest);
+    border-radius: var(--radius-pill);
     z-index: 10;
+    transition: opacity 220ms, transform 220ms, background-color 220ms;
   }
   .scenario-bar .btn {
-    height: 32px;
-    padding: 0 11px;
-    font-size: 13px;
+    height: 34px;
+    padding: 0 13px;
+    font-size: 12.5px;
+    background: var(--md-surface-low);
+  }
+  .scenario-bar .btn:hover { background: var(--md-surface-container); }
+  .scenario-bar .btn.active {
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
   }
   .scenario-bar .btn.danger-active.active {
-    background: var(--pill-negative-bg);
-    border-color: var(--negative);
-    color: var(--pill-negative-ink);
+    background: var(--md-err-bg);
+    color: var(--md-err-ink);
   }
 
   .hint-chip {
     position: absolute;
+    top: 16px;
     right: 16px;
-    bottom: 22px;
     font-size: 12px;
-    color: var(--muted);
-    background: var(--raised);
-    padding: 4px 8px;
-    border-radius: var(--radius-control);
+    font-weight: 500;
+    color: var(--md-on-surface-var);
+    background: var(--md-surface-lowest);
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
     pointer-events: none;
     z-index: 8;
+    transition: opacity 220ms;
   }
 
-  /* Responsive tablet & phone (sidebar folds completely on <= 960px) */
-  @media (max-width: 1120px) {
+  /* Showroom 360 Turntable Mode (Feature #4) */
+  .showroom-exit {
+    display: none;
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 40;
+  }
+  .showroom-caption {
+    display: none;
+    position: fixed;
+    left: 24px;
+    bottom: 22px;
+    z-index: 40;
+    background: var(--md-surface-lowest);
+    padding: 10px 18px;
+    border-radius: var(--radius-pill);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--md-on-surface);
+    pointer-events: none;
+  }
+  .showroom-caption span { color: var(--md-on-surface-var); font-weight: 500; margin-left: 8px; }
+
+  body.showroom-mode .topbar { display: none; }
+  body.showroom-mode .inspector { display: none; }
+  body.showroom-mode .workspace {
+    height: 100vh;
+    padding: 12px;
+    grid-template-columns: 1fr;
+  }
+  body.showroom-mode .scenario-bar,
+  body.showroom-mode .hint-chip { opacity: 0; pointer-events: none; }
+  body.showroom-mode .showroom-exit { display: inline-flex; }
+  body.showroom-mode .showroom-caption { display: inline-flex; align-items: center; }
+
+  /* Responsive Tablet & Phone */
+  @media (max-width: 1240px) {
     .hint-chip { display: none; }
-    .cam-tabs { gap: 0; }
-    .tab-btn { padding: 0 8px; font-size: 13px; }
+    .tab-btn { padding: 0 10px; font-size: 12.5px; }
   }
 
-  @media (max-width: 960px) {
-    .mobile-only { display: inline-flex; align-items: center; }
+  @media (max-width: 980px) {
+    .mobile-only { display: inline-flex; }
     .cam-tabs { display: none; }
-    #btnSensors { display: none; }
-    .workspace {
-      grid-template-columns: 1fr;
-      position: relative;
-    }
+    #btnSensors, #btnTheme { display: none; }
+    .workspace { grid-template-columns: 1fr; position: relative; }
     .inspector {
       display: none;
       position: fixed;
-      top: 52px;
-      left: 8px;
-      right: 8px;
-      bottom: 8px;
+      top: 60px;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
       z-index: 30;
     }
     .inspector.open { display: flex; }
@@ -479,14 +671,16 @@
       right: 16px;
       overflow-x: auto;
       flex-wrap: nowrap;
+      border-radius: var(--radius-lg);
     }
   }
 
-  @media (max-width: 520px) {
-    .topbar { padding: 0 8px; gap: 8px; }
+  @media (max-width: 540px) {
+    .topbar { padding: 0 10px; gap: 6px; }
     .status-pill { display: none; }
     #btnXray, #btnExp { display: none; }
     h1.app-title { font-size: 15px; }
+    .btn { padding: 0 11px; font-size: 12px; height: 34px; }
   }
 </style>
 </head>
@@ -495,8 +689,8 @@
 <header class="topbar">
   <div class="brand">
     <svg class="ziro-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-      <rect width="28" height="28" rx="7" fill="#c81e1e"/>
-      <rect x="5" y="6" width="18" height="15" rx="4" fill="#131416"/>
+      <rect width="28" height="28" rx="9" fill="var(--md-primary)"/>
+      <rect x="5" y="6" width="18" height="15" rx="4.5" fill="#181515"/>
       <path d="M9.2 13.4c.7-1.4 2.5-1.4 3.2 0M15.6 13.4c.7-1.4 2.5-1.4 3.2 0" stroke="#ffffff" stroke-width="1.7" stroke-linecap="round"/>
       <path d="M11.6 16.4c1.2 1.3 3.6 1.3 4.8 0" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>
     </svg>
@@ -505,39 +699,81 @@
   </div>
 
   <nav class="cam-tabs" aria-label="Góc nhìn mô hình 3D">
-    <button class="tab-btn active" onclick="setCamPreset('hero', this)">Góc 3/4</button>
-    <button class="tab-btn" onclick="setCamPreset('xray', this)">Nội thất X-Ray</button>
-    <button class="tab-btn" onclick="setCamPreset('side', this)">Khớp chân IK</button>
-    <button class="tab-btn" onclick="setCamPreset('rear', this)">Mặt sau</button>
+    <button class="tab-btn active" onclick="setCamPreset('hero', this)">
+      <svg class="chk" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Góc 3/4
+    </button>
+    <button class="tab-btn" onclick="setCamPreset('xray', this)">
+      <svg class="chk" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      X-Ray nội thất
+    </button>
+    <button class="tab-btn" onclick="setCamPreset('side', this)">
+      <svg class="chk" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Khớp chân IK
+    </button>
+    <button class="tab-btn" onclick="setCamPreset('rear', this)">
+      <svg class="chk" viewBox="0 0 16 16" fill="none"><path d="M3.5 8.5L6.5 11.5L12.5 4.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Mặt sau
+    </button>
   </nav>
 
   <div class="top-actions">
     <button class="btn mobile-only" id="btnPanels" onclick="togglePanels()">Chi tiết</button>
-    <button class="btn" id="btnXray" onclick="toggleXray()">X-Ray vỏ</button>
-    <button class="btn" id="btnSensors" onclick="toggleSensors()">Tia cảm biến</button>
+    <button class="btn" id="btnXray" onclick="toggleXray()">X-Ray</button>
+    <button class="btn" id="btnSensors" onclick="toggleSensors()">Cảm biến</button>
     <button class="btn" id="btnExp" onclick="toggleExplode()">Tách lớp</button>
+    <button class="btn" id="btnTurntable" onclick="toggleTurntable()">Trình chiếu 360°</button>
+    <button class="btn outlined" id="btnTheme" onclick="toggleTheme()">Nền tối</button>
     <button class="btn primary" onclick="resetView()">Đặt lại</button>
   </div>
 </header>
 
+<button class="btn primary showroom-exit" onclick="toggleTurntable(true)">Thoát trình chiếu 360°</button>
+<div class="showroom-caption">ZIRO — Robot đồng hành AI<span>Chế độ trưng bày 360° · Kéo để xoay tự do</span></div>
+
 <main class="workspace">
-  <aside class="inspector" id="inspectorDrawer" aria-label="Thông số và cụm chi tiết 3D">
-    <section class="panel-sec">
+  <aside class="inspector" id="inspectorDrawer" aria-label="Bảng điều khiển và thông số 3D">
+
+    <!-- Card 1: Material You Shell Colorway + 5 Face Expressions (Feature #3) -->
+    <section class="m3-card">
+      <div class="sec-head">
+        <h2>Ngoại quan &amp; Biểu cảm</h2>
+        <button class="text-action" onclick="triggerHeadTouch()">Vuốt đỉnh đầu</button>
+      </div>
+      <div class="theme-row">
+        <div class="swatches" role="group" aria-label="Chọn màu vỏ Material You">
+          <button class="swatch-btn active" data-seed="crimson" onclick="setColorway('crimson')"><span class="sw-dot" style="background:#c81e1e;"></span>Đỏ</button>
+          <button class="swatch-btn" data-seed="sage" onclick="setColorway('sage')"><span class="sw-dot" style="background:#216b4c;"></span>Sage</button>
+          <button class="swatch-btn" data-seed="titan" onclick="setColorway('titan')"><span class="sw-dot" style="background:#3b5274;"></span>Titan</button>
+        </div>
+      </div>
+      <div class="face-row" role="group" aria-label="Chọn biểu cảm khuôn mặt">
+        <button class="face-chip active" data-expr="happy" onclick="setExpression('happy')">Vui vẻ</button>
+        <button class="face-chip" data-expr="study" onclick="setExpression('study')">Tập trung</button>
+        <button class="face-chip" data-expr="cafe" onclick="setExpression('cafe')">Nháy mắt</button>
+        <button class="face-chip" data-expr="heart" onclick="setExpression('heart')">Trái tim</button>
+        <button class="face-chip" data-expr="sleep" onclick="setExpression('sleep')">Ngủ nghỉ</button>
+      </div>
+    </section>
+
+    <!-- Card 2: 3D Assembly Subsystems -->
+    <section class="m3-card">
       <div class="sec-head">
         <h2>Cụm chi tiết 3D</h2>
         <span class="sec-meta" id="bundleMeta">224 khối · 589 mm</span>
       </div>
       <div class="bom-list" id="bomList"></div>
-      <div class="sec-head" style="margin-bottom:6px;">
+      <div class="sec-head" style="margin-bottom:5px;">
         <span class="sec-meta">Mô tả cụm đang chọn</span>
         <button class="text-action" onclick="selectBom(-1)">Bỏ chọn</button>
       </div>
       <div class="bom-detail-box" id="bomDetail">
-        Nhấp trực tiếp vào bất kỳ bộ phận nào trên mô hình 3D để làm nổi bật và xem vai trò kỹ thuật.
+        Nhấp vào đỉnh đầu ZIRO để thử cảm biến chạm, hoặc chọn bất kỳ cụm nào trên mô hình 3D.
       </div>
     </section>
 
-    <section class="panel-sec">
+    <!-- Card 3: Real-time 1 kHz Balance Telemetry -->
+    <section class="m3-card">
       <div class="sec-head">
         <h2>Cân bằng thời gian thực</h2>
         <span class="sec-meta" id="fpsChip">60 FPS</span>
@@ -549,7 +785,7 @@
         </div>
         <div class="metric-cell">
           <div class="metric-lbl">Mô-men bánh</div>
-          <div class="metric-val" id="kTorque">0.00 N·m</div>
+          <div class="metric-val" id="kTorque">+0.00 N·m</div>
         </div>
         <div class="metric-cell">
           <div class="metric-lbl">Chiều cao</div>
@@ -557,17 +793,18 @@
         </div>
         <div class="metric-cell">
           <div class="metric-lbl">Watchdog</div>
-          <div class="metric-val" id="kWdt" style="color:var(--positive);">5 ms</div>
+          <div class="metric-val" id="kWdt" style="color:var(--md-pos-ink);">5 ms</div>
         </div>
       </div>
       <div class="scope-legend">
         <span class="leg-item"><span class="leg-dot pitch"></span>Góc nghiêng (°)</span>
         <span class="leg-item"><span class="leg-dot torque"></span>Mô-men (N·m)</span>
       </div>
-      <canvas id="scopeCanvas" width="250" height="76"></canvas>
+      <canvas id="scopeCanvas" width="260" height="52"></canvas>
     </section>
 
-    <section class="panel-sec">
+    <!-- Card 4: Mechanical Sliders -->
+    <section class="m3-card">
       <div class="sec-head">
         <h2>Điều khiển cơ khí</h2>
         <span class="sec-meta" id="lblExpPct">0%</span>
@@ -584,11 +821,6 @@
         <div class="slider-lbl"><span>Góc nghiêng thân</span><span class="num" id="sPVal">0°</span></div>
         <input type="range" id="slPitch" min="-12" max="12" value="0" oninput="setManualPitch(Number(this.value))">
       </div>
-      <div class="pose-grid">
-        <button class="btn" onclick="applyPose('living')">Phòng khách</button>
-        <button class="btn" onclick="applyPose('study')">Bàn học</button>
-        <button class="btn" onclick="applyPose('cafe')">Café</button>
-      </div>
     </section>
   </aside>
 
@@ -601,11 +833,11 @@
       <button class="btn" onclick="triggerPush(-1)">Xô ngược -38 N</button>
       <button class="btn" id="btnBump" onclick="triggerBump()">Leo gờ 15 mm</button>
       <button class="btn" id="btnWdt" onclick="toggleWatchdog()">Treo Host &gt; 100 ms</button>
-      <button class="btn" onclick="cyclePose()">Đổi tư thế</button>
+      <button class="btn" onclick="triggerHeadTouch()">Vuốt đầu</button>
       <button class="btn danger-active" id="btnKill" onclick="toggleKillSwitch()">Ngắt Cam/Mic</button>
     </div>
 
-    <div class="hint-chip">Kéo xoay 360° · Cuộn phóng to · Nhấp chọn chi tiết</div>
+    <div class="hint-chip">Kéo xoay 360° · Cuộn phóng to · Chạm đỉnh đầu hoặc chọn chi tiết</div>
   </section>
 </main>
 
@@ -957,6 +1189,9 @@
   uniform vec2 uWheelPos;
   uniform float uBumpOn;
   uniform float uBumpX;
+  uniform vec3 uHorizon;
+  uniform vec3 uAccent;
+  uniform float uDark;
   out vec4 fragColor;
   void main() {
     float wx = vPos.x + uScrollX;
@@ -969,33 +1204,36 @@
 
     float dist = length(vPos.xy);
     float fade = 1.0 - smoothstep(950.0, 2500.0, dist);
-    vec3 horizon = vec3(0.945, 0.949, 0.957); // #F1F2F4 studio cyclorama
-    vec3 center  = vec3(0.972, 0.974, 0.978);
+    vec3 horizon = uHorizon;
+    vec3 center  = mix(horizon + vec3(0.025), horizon + vec3(0.045), uDark);
     vec3 base = mix(horizon, center, exp(-dist * dist / 1400000.0));
 
-    // Architectural test-track corridor along X travel axis (250mm alternating tiles so forward/reverse motion reads instantly!)
+    // Architectural test-track corridor along X travel axis (250mm alternating tiles)
     float inTrack = 1.0 - smoothstep(320.0, 390.0, abs(wy));
-    float tile250 = step(0.5, fract(wx / 500.0)); // 250mm light / 250mm cool-grey alternating bands
-    base = mix(base, base - vec3(0.052, 0.054, 0.060) * tile250, inTrack * 0.95);
+    float tile250 = step(0.5, fract(wx / 500.0));
+    vec3 tileDelta = mix(vec3(-0.046, -0.046, -0.048), vec3(0.042, 0.042, 0.046), uDark);
+    base = mix(base, base + tileDelta * tile250, inTrack * 0.95);
 
-    // Subtle twin wheel-lane tracks under left & right tires (Y = +-166mm) + 100mm distance ticks
+    // Twin wheel-lane tracks under left & right tires (Y = +-166mm) + 100mm distance ticks
     float onWheelLane = 1.0 - smoothstep(14.0, 24.0, abs(abs(wy) - 166.0));
     float tick100 = 1.0 - smoothstep(3.0, 6.0, abs(fract(wx / 100.0 + 0.5) - 0.5) * 100.0);
-    base = mix(base, vec3(0.74, 0.76, 0.80), onWheelLane * tick100 * 0.65);
+    vec3 tickCol = mix(vec3(0.73, 0.74, 0.77), vec3(0.34, 0.35, 0.38), uDark);
+    base = mix(base, tickCol, onWheelLane * tick100 * 0.65);
 
     // Crisp studio millimeter grid (100mm minor + 500mm major)
-    vec3 col = base - vec3(0.048, 0.050, 0.056) * l1 * 0.45 - vec3(0.115, 0.120, 0.132) * l2 * 0.72;
+    vec3 gridSign = mix(vec3(-1.0), vec3(1.0), uDark);
+    vec3 col = base + gridSign * (vec3(0.044) * l1 * 0.45 + vec3(0.105) * l2 * 0.70);
 
-    // Crimson zero-origin reference bar (wx = 0): slides backward on +X push, forward on -X push, then returns under wheels!
+    // Dynamic seed-colored zero-origin reference bar (wx = 0)
     float zeroBar = (1.0 - smoothstep(5.0, 10.0, abs(wx))) * inTrack;
-    col = mix(col, vec3(0.78, 0.12, 0.12), zeroBar * 0.58);
+    col = mix(col, uAccent, zeroBar * 0.65);
 
     // Grounded soft studio contact AO directly under both rubber tires & chassis
     float dL = length((vPos.xy - vec2(uWheelPos.x,  166.0)) * vec2(1.0, 1.42));
     float dR = length((vPos.xy - vec2(uWheelPos.x, -166.0)) * vec2(1.0, 1.42));
-    float ao = 1.0 - 0.42 * max(exp(-dL*dL/14000.0), exp(-dR*dR/14000.0));
+    float ao = 1.0 - mix(0.42, 0.62, uDark) * max(exp(-dL*dL/14000.0), exp(-dR*dR/14000.0));
     float dB = length((vPos.xy - vec2(uWheelPos.x - 10.0, 0.0)) * vec2(0.85, 0.78));
-    ao *= (1.0 - 0.16 * exp(-dB*dB/62000.0));
+    ao *= (1.0 - mix(0.16, 0.28, uDark) * exp(-dB*dB/62000.0));
     col *= ao;
 
     // Clear architectural threshold highlight when 15mm bump simulation runs
@@ -1256,6 +1494,42 @@
     blink: 0,
     pushVis: 0,
     pushDir: 1,
+    colorway: "crimson",
+    darkMode: false,
+    turntable: false,
+    touchTimer: 0,
+    prevExpr: "happy",
+  };
+
+  // Material You 3 Seed Colorways (simultaneously drives 3D shell material + UI tonal palette!)
+  const COLORWAYS = {
+    crimson: {
+      name: "Đỏ ZIRO",
+      shellRgb: [0.85, 0.14, 0.14],
+      accentRgb: [0.78, 0.12, 0.12],
+      lightHorizon: [0.961, 0.945, 0.941], // #F5F1F0 warm M3 rose-neutral cyclorama
+      darkHorizon:  [0.106, 0.094, 0.094], // #1B1818 M3 dark surface
+      chart1Light: "#b3261e",
+      chart1Dark:  "#f2b8b5",
+    },
+    sage: {
+      name: "Xanh Sage",
+      shellRgb: [0.19, 0.44, 0.33],
+      accentRgb: [0.16, 0.42, 0.31],
+      lightHorizon: [0.945, 0.961, 0.951], // #F1F5F2 M3 sage cyclorama
+      darkHorizon:  [0.094, 0.106, 0.098],
+      chart1Light: "#216b4c",
+      chart1Dark:  "#8ed6b3",
+    },
+    titan: {
+      name: "Xám Titan",
+      shellRgb: [0.27, 0.31, 0.38],
+      accentRgb: [0.24, 0.31, 0.43],
+      lightHorizon: [0.945, 0.949, 0.961], // #F1F2F5 M3 slate-neutral cyclorama
+      darkHorizon:  [0.094, 0.098, 0.110],
+      chart1Light: "#3b5274",
+      chart1Dark:  "#b5c9e8",
+    },
   };
 
   // Telemetry ring buffer for real-time oscilloscope
@@ -1271,6 +1545,102 @@
     if (pill) pill.className = "status-pill " + kind;
     if (lbl) lbl.textContent = text;
   }
+  window.setColorway = function(key) {
+    if (!COLORWAYS[key]) return;
+    sim.colorway = key;
+    document.documentElement.setAttribute("data-seed", key);
+    document.querySelectorAll(".swatch-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.seed === key);
+    });
+    showToast(`Đã đổi vỏ và bảng màu Material You: ${COLORWAYS[key].name}.`);
+  };
+
+  window.toggleTheme = function() {
+    sim.darkMode = !sim.darkMode;
+    document.documentElement.setAttribute("data-theme", sim.darkMode ? "dark" : "light");
+    const btn = document.getElementById("btnTheme");
+    if (btn) {
+      btn.classList.toggle("active", sim.darkMode);
+      btn.textContent = sim.darkMode ? "Nền sáng" : "Nền tối";
+    }
+  };
+
+  window.setExpression = function(expr, silent = false) {
+    if (sim.watchdog) toggleWatchdog();
+    if (sim.killSwitch) toggleKillSwitch();
+    sim.expr = expr;
+    sim.touchTimer = 0;
+    document.querySelectorAll(".face-chip").forEach((b) => {
+      b.classList.toggle("active", b.dataset.expr === expr);
+    });
+    if (expr === "sleep") {
+      setManualHeight(-60); setManualPitch(-7); sim.rollTarget = 0;
+    } else if (expr === "heart") {
+      setManualHeight(10); setManualPitch(4); sim.rollTarget = 5;
+    } else if (expr === "study") {
+      setManualHeight(22); setManualPitch(-5); sim.rollTarget = 0;
+    } else if (expr === "cafe") {
+      setManualHeight(0); setManualPitch(-3); sim.rollTarget = -5;
+    } else {
+      setManualHeight(0); setManualPitch(0); sim.rollTarget = 0;
+    }
+    const slH = document.getElementById("slHeight");
+    const slP = document.getElementById("slPitch");
+    if (slH) slH.value = sim.dzTarget;
+    if (slP) slP.value = sim.manualPitchTarget;
+    if (!silent) {
+      const names = { happy: "Vui vẻ", study: "Tập trung học", cafe: "Nháy mắt Café", heart: "Trái tim thân thiện", sleep: "Nghỉ ngơi tiết kiệm pin" };
+      showToast(`Biểu cảm màn hình 10.5": ${names[expr] || expr}.`);
+    }
+  };
+
+  window.triggerHeadTouch = function() {
+    if (sim.watchdog || sim.killSwitch) return;
+    sim.prevExpr = sim.expr;
+    sim.expr = "heart";
+    sim.touchTimer = 2.6;
+    sim.rollTarget = 7;
+    setManualHeight(-22);
+    setManualPitch(6);
+    const slH = document.getElementById("slHeight");
+    const slP = document.getElementById("slPitch");
+    if (slH) slH.value = sim.dzTarget;
+    if (slP) slP.value = sim.manualPitchTarget;
+    document.querySelectorAll(".face-chip").forEach((b) => {
+      b.classList.toggle("active", b.dataset.expr === "heart");
+    });
+    setTimeout(() => {
+      if (sim.touchTimer > 0.2) {
+        sim.rollTarget = -5;
+        setManualHeight(12);
+        if (slH) slH.value = sim.dzTarget;
+      }
+    }, 520);
+    setTimeout(() => {
+      if (sim.touchTimer > 0) {
+        sim.rollTarget = 0;
+        setManualHeight(0);
+        setManualPitch(0);
+        if (slH) slH.value = 0;
+        if (slP) slP.value = 0;
+      }
+    }, 1500);
+    showToast("Cảm biến chạm điện dung (đỉnh đầu): ZIRO nghiêng đầu hưởng ứng và hiển thị biểu cảm trái tim.");
+  };
+
+  window.toggleTurntable = function(forceOff = false) {
+    sim.turntable = forceOff ? false : !sim.turntable;
+    document.body.classList.toggle("showroom-mode", sim.turntable);
+    const btn = document.getElementById("btnTurntable");
+    if (btn) btn.classList.toggle("active", sim.turntable);
+    if (sim.turntable) {
+      sim.camLerp = false;
+      const dr = document.getElementById("inspectorDrawer");
+      if (dr) dr.classList.remove("open");
+      showToast("Chế độ trưng bày Showroom 360°: nhấn Esc hoặc nút góc trên phải để thoát.");
+    }
+  };
+
   window.resetView = function() {
     if (sim.watchdog) toggleWatchdog();
     if (sim.killSwitch) toggleKillSwitch();
@@ -1295,6 +1665,9 @@
     setManualPitch(0);
     sim.rollTarget = 0;
     sim.expr = "happy";
+    sim.touchTimer = 0;
+    if (sim.turntable) toggleTurntable(true);
+    document.querySelectorAll(".face-chip").forEach((b) => b.classList.toggle("active", b.dataset.expr === "happy"));
     document.getElementById("slHeight").value = 0;
     document.getElementById("slPitch").value = 0;
     selectBom(-1, false);
@@ -1451,7 +1824,28 @@
         for (let c=8;c<=13;c++) { grid[r][c].i=0.65; grid[r][c].t="blush"; }
         for (let c=50;c<=55;c++) { grid[r][c].i=0.65; grid[r][c].t="blush"; }
       }
-      if (sim.expr === "cafe") {
+      if (sim.expr === "heart") {
+        // Twin warm pulsing hearts + joyful smile!
+        const pulse = 1.0 + 0.08 * Math.sin(now * 0.008);
+        function drawHeart(cx, cy, sc) {
+          for (let a = 0; a < Math.PI * 2; a += 0.14) {
+            const hx = 16 * Math.pow(Math.sin(a), 3) * 0.42 * sc;
+            const hy = -(13 * Math.cos(a) - 5 * Math.cos(2*a) - 2 * Math.cos(3*a) - Math.cos(4*a)) * 0.42 * sc;
+            pDot(cx + hx, cy + hy, 1.35, "blush", 1.15);
+          }
+          pDot(cx, cy + 0.8, 3.2 * sc, "blush", 1.05);
+        }
+        drawHeart(19 + gx * 0.5, 25, pulse);
+        drawHeart(45 + gx * 0.5, 25, pulse);
+        pArc(32 + gx * 0.3, 37, 8.2, 5.8, 0.10*Math.PI, 0.90*Math.PI, 1.6, "eye");
+      } else if (sim.expr === "sleep") {
+        // Cozy sleeping downward arcs + gently drifting Z dots
+        pArc(19, 28, 7.2, 3.4, 0.12*Math.PI, 0.88*Math.PI, 1.4, "cyan");
+        pArc(45, 28, 7.2, 3.4, 0.12*Math.PI, 0.88*Math.PI, 1.4, "cyan");
+        pArc(32, 39, 4.0, 2.2, 0.15*Math.PI, 0.85*Math.PI, 1.1, "eye");
+        const drift = Math.sin(now * 0.0025) * 1.5;
+        [[51,10],[52,10],[53,10],[54,10],[53,11],[52,12],[51,13],[52,13],[53,13],[54,13]].forEach(([c,r]) => pDot(c, r + drift, 0.85, "gold", 0.9));
+      } else if (sim.expr === "cafe") {
         pPill(19+gx, 24, 4.4, 7.8, sim.blink);
         pArc(45+gx, 26, 8.2, 7.0, Math.PI*1.08, Math.PI*1.92, 1.7, "eye");
         for (let r=8;r<=11;r++) for (let c=53;c<=57;c++) { grid[r][c].i=0.95; grid[r][c].t="mint"; }
@@ -1469,7 +1863,7 @@
         pArc(45+gx, 26, 8.2, 7.4, Math.PI*1.08, Math.PI*1.92, 1.7, "eye");
         [[56,6],[55,7],[57,7],[56,8],[52,10],[53,10]].forEach(([c,r]) => { grid[r][c].i=0.95; grid[r][c].t="gold"; });
       }
-      if (Math.abs(sim.theta) <= 0.08) {
+      if (Math.abs(sim.theta) <= 0.08 && sim.expr !== "heart" && sim.expr !== "sleep") {
         pArc(32+gx*0.4, 36, 8.0, 5.6, 0.12*Math.PI, 0.88*Math.PI, 1.6, "eye");
       }
     }
@@ -1529,7 +1923,7 @@
     const b = BOM[id];
     box.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
-        <strong style="color:var(--text);">[${b.code}] ${b.name}</strong>
+        <strong style="color:var(--md-on-surface);">[${b.code}] ${b.name}</strong>
       </div>
       <div>${b.note}</div>`;
     if (autoReveal && [0,1,2,6,7].includes(id) && !sim.xray && sim.explodeT < 0.25) {
@@ -1580,9 +1974,9 @@
     const pFar  = unproject(nx, ny,  1, invVP);
     const rdW = v3Norm(v3Sub(pFar, pNear));
 
-    let bestT = 1e9, bestBom = -1, bestName = "";
+    let bestT = 1e9, bestBom = -1, bestName = "", bestMat = "", bestHitZ = 0;
     for (const m of meshes) {
-      if (sim.xray && m.outer) continue; // Click straight through X-ray outer shell!
+      if (sim.xray && m.outer) continue;
       if (m.mat === "screen_cover_glass") continue;
       const invM = mat4InvertAffine(m.modelMat);
       const ro = transformPt(invM, pNear);
@@ -1596,8 +1990,16 @@
       for (let i = 0; i < ix.length; i += 3) {
         const i0=ix[i]*3, i1=ix[i+1]*3, i2=ix[i+2]*3;
         const t = rayTriangle(ro, rd, [p[i0],p[i0+1],p[i0+2]], [p[i1],p[i1+1],p[i1+2]], [p[i2],p[i2+1],p[i2+2]]);
-        if (t > 0 && t < bestT) { bestT = t; bestBom = m.bom; bestName = m.name; }
+        if (t > 0 && t < bestT) {
+          bestT = t; bestBom = m.bom; bestName = m.name; bestMat = m.mat;
+          bestHitZ = ro[2] + rd[2] * t;
+        }
       }
+    }
+    // Capacitive top-of-head touch zone (Z > 498 mm on upper red shell when assembled)
+    if (bestT < 1e8 && bestMat === "shell_red" && bestHitZ > 498 && sim.explodeT < 0.15 && !sim.xray) {
+      triggerHeadTouch();
+      return;
     }
     if (bestBom >= 0) {
       selectBom(bestBom, false);
@@ -1741,7 +2143,7 @@
     if (sim.watchdog) {
       setStatusBadge("warning", "Watchdog > 100 ms · Hạ thân an toàn");
       document.getElementById("kWdt").textContent = "102 ms";
-      document.getElementById("kWdt").style.color = "var(--warning)";
+      document.getElementById("kWdt").style.color = "var(--md-warn-ink)";
       showToast("Giả lập mất kết nối Host > 100 ms: mạch STM32 tự hãm tốc và gập chân hạ thấp trọng tâm an toàn.", "warn");
     } else {
       sim.dzTarget = 0; sim.manualPitchTarget = 0;
@@ -1749,7 +2151,7 @@
       document.getElementById("sHVal").textContent = "0 mm"; document.getElementById("sPVal").textContent = "0°";
       setStatusBadge(sim.killSwitch ? "negative" : "positive", sim.killSwitch ? "Đã ngắt nguồn Cam/Mic" : "Cân bằng 1.000 Hz");
       document.getElementById("kWdt").textContent = "5 ms";
-      document.getElementById("kWdt").style.color = "var(--positive)";
+      document.getElementById("kWdt").style.color = "var(--md-pos-ink)";
       showToast("Đã khôi phục liên kết Host: robot trở lại trạng thái tự cân bằng 1.000 Hz.");
     }
   };
@@ -1776,6 +2178,8 @@
     else if (e.key.toLowerCase() === "x") toggleXray();
     else if (e.key.toLowerCase() === "s") toggleSensors();
     else if (e.key.toLowerCase() === "h") togglePanels();
+    else if (e.key.toLowerCase() === "t") toggleTurntable();
+    else if (e.key === "Escape" && sim.turntable) toggleTurntable(true);
     else if (e.code === "Space") { e.preventDefault(); toggleKillSwitch(); }
   });
 
@@ -1785,10 +2189,10 @@
   const scope = document.getElementById("scopeCanvas");
   const sCtx = scope.getContext("2d");
   function drawScope() {
-    sCtx.fillStyle = "#FFFFFF";
+    const cwCfg = COLORWAYS[sim.colorway] || COLORWAYS.crimson;
+    sCtx.fillStyle = sim.darkMode ? "#1E1B1B" : "#FFFFFF";
     sCtx.fillRect(0, 0, scope.width, scope.height);
-    // 3 quiet horizontal gridlines (#E5E5E5)
-    sCtx.strokeStyle = "#E8EAEC";
+    sCtx.strokeStyle = sim.darkMode ? "#353030" : "#EAE2E0";
     sCtx.lineWidth = 1;
     [0.2, 0.5, 0.8].forEach((r) => {
       const y = Math.round(scope.height * r) + 0.5;
@@ -1811,8 +2215,8 @@
       }
       sCtx.stroke();
     }
-    plot(histTorque, -10, 10, "#595B5E", 1.4);
-    plot(histPitch,  -22, 22, "#C81E1E", 2.0);
+    plot(histTorque, -10, 10, sim.darkMode ? "#A39B9A" : "#6E6564", 1.4);
+    plot(histPitch,  -22, 22, sim.darkMode ? cwCfg.chart1Dark : cwCfg.chart1Light, 2.2);
   }
 
   // =========================================================================
@@ -1856,6 +2260,14 @@
     histTorque[histPtr] = sim.torqueNm;
     histV5[histPtr] = sim.v5;
     histPtr = (histPtr + 1) % HIST;
+
+    // Touch timer recovery & Showroom 360° Turntable rotation
+    if (sim.touchTimer > 0) {
+      sim.touchTimer = Math.max(0, sim.touchTimer - rawDt);
+    }
+    if (sim.turntable && !dragMode) {
+      sim.camAz += rawDt * 0.34;
+    }
 
     // Smooth camera preset interpolation
     if (sim.camLerp) {
@@ -1927,17 +2339,22 @@
 
     // Render pass
     gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.clearColor(0.945, 0.949, 0.957, 1.0);
+    const cw = COLORWAYS[sim.colorway] || COLORWAYS.crimson;
+    const hz = sim.darkMode ? cw.darkHorizon : cw.lightHorizon;
+    gl.clearColor(hz[0], hz[1], hz[2], 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.DEPTH_TEST);
 
-    // 1. Studio Floor Grid
+    // 1. Studio Floor Grid (Material You dynamic tonal cyclorama)
     gl.useProgram(floorProg);
     gl.uniformMatrix4fv(gl.getUniformLocation(floorProg, "uVP"), false, vp);
     gl.uniform1f(gl.getUniformLocation(floorProg, "uScrollX"), sim.scrollXmm);
     gl.uniform2f(gl.getUniformLocation(floorProg, "uWheelPos"), 0, 0);
     gl.uniform1f(gl.getUniformLocation(floorProg, "uBumpOn"), sim.bumpActive ? 1 : 0);
     gl.uniform1f(gl.getUniformLocation(floorProg, "uBumpX"), sim.bumpXmm);
+    gl.uniform3fv(gl.getUniformLocation(floorProg, "uHorizon"), hz);
+    gl.uniform3fv(gl.getUniformLocation(floorProg, "uAccent"), cw.accentRgb);
+    gl.uniform1f(gl.getUniformLocation(floorProg, "uDark"), sim.darkMode ? 1.0 : 0.0);
     gl.bindVertexArray(floorVao);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
@@ -1980,7 +2397,7 @@
 
     function drawCadItem(m, effAlpha) {
       const mp = m.matProp;
-      let col = mp.rgb;
+      let col = (m.mat === "shell_red") ? cw.shellRgb : mp.rgb;
       let em = [0, 0, 0];
       if (m.mat === "lidar_led_ring") {
         if (sim.killSwitch) { col = [0.95, 0.15, 0.15]; em = [1.4, 0.12, 0.12]; }
@@ -2092,7 +2509,7 @@
       ]);
       gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
       gl.bufferData(gl.ARRAY_BUFFER, arrowTris, gl.DYNAMIC_DRAW);
-      gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 0.78, 0.12, 0.12, 0.88 * sim.pushVis);
+      gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), cw.accentRgb[0], cw.accentRgb[1], cw.accentRgb[2], 0.90 * sim.pushVis);
       gl.drawArrays(gl.TRIANGLES, 0, 18);
     }
 
