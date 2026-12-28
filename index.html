@@ -968,24 +968,40 @@
     float l2 = 1.0 - min(min(g2.x, g2.y), 1.0);
 
     float dist = length(vPos.xy);
-    float fade = 1.0 - smoothstep(750.0, 2150.0, dist);
+    float fade = 1.0 - smoothstep(950.0, 2500.0, dist);
     vec3 horizon = vec3(0.945, 0.949, 0.957); // #F1F2F4 studio cyclorama
     vec3 center  = vec3(0.972, 0.974, 0.978);
-    vec3 base = mix(horizon, center, exp(-dist * dist / 1000000.0));
-    vec3 col = base - vec3(0.036, 0.038, 0.042) * l1 * 0.40 - vec3(0.072, 0.074, 0.080) * l2 * 0.62;
+    vec3 base = mix(horizon, center, exp(-dist * dist / 1400000.0));
+
+    // Architectural test-track corridor along X travel axis (250mm alternating tiles so forward/reverse motion reads instantly!)
+    float inTrack = 1.0 - smoothstep(320.0, 390.0, abs(wy));
+    float tile250 = step(0.5, fract(wx / 500.0)); // 250mm light / 250mm cool-grey alternating bands
+    base = mix(base, base - vec3(0.052, 0.054, 0.060) * tile250, inTrack * 0.95);
+
+    // Subtle twin wheel-lane tracks under left & right tires (Y = +-166mm) + 100mm distance ticks
+    float onWheelLane = 1.0 - smoothstep(14.0, 24.0, abs(abs(wy) - 166.0));
+    float tick100 = 1.0 - smoothstep(3.0, 6.0, abs(fract(wx / 100.0 + 0.5) - 0.5) * 100.0);
+    base = mix(base, vec3(0.74, 0.76, 0.80), onWheelLane * tick100 * 0.65);
+
+    // Crisp studio millimeter grid (100mm minor + 500mm major)
+    vec3 col = base - vec3(0.048, 0.050, 0.056) * l1 * 0.45 - vec3(0.115, 0.120, 0.132) * l2 * 0.72;
+
+    // Crimson zero-origin reference bar (wx = 0): slides backward on +X push, forward on -X push, then returns under wheels!
+    float zeroBar = (1.0 - smoothstep(5.0, 10.0, abs(wx))) * inTrack;
+    col = mix(col, vec3(0.78, 0.12, 0.12), zeroBar * 0.58);
 
     // Grounded soft studio contact AO directly under both rubber tires & chassis
     float dL = length((vPos.xy - vec2(uWheelPos.x,  166.0)) * vec2(1.0, 1.42));
     float dR = length((vPos.xy - vec2(uWheelPos.x, -166.0)) * vec2(1.0, 1.42));
-    float ao = 1.0 - 0.40 * max(exp(-dL*dL/14000.0), exp(-dR*dR/14000.0));
+    float ao = 1.0 - 0.42 * max(exp(-dL*dL/14000.0), exp(-dR*dR/14000.0));
     float dB = length((vPos.xy - vec2(uWheelPos.x - 10.0, 0.0)) * vec2(0.85, 0.78));
     ao *= (1.0 - 0.16 * exp(-dB*dB/62000.0));
     col *= ao;
 
-    // Highlight threshold zone when 15mm bump simulation runs
+    // Clear architectural threshold highlight when 15mm bump simulation runs
     if (uBumpOn > 0.5) {
       float dx = abs(vPos.x - uBumpX);
-      if (dx < 26.0 && abs(wy) < 380.0) col = mix(col, vec3(0.66, 0.44, 0.08), 0.25);
+      if (dx < 26.0 && abs(wy) < 380.0) col = mix(col, vec3(0.66, 0.42, 0.06), 0.35);
     }
 
     col = mix(horizon, col, fade);
@@ -1238,6 +1254,8 @@
     bomLot: "b100",
     kneeDegDisplay: 0,
     blink: 0,
+    pushVis: 0,
+    pushDir: 1,
   };
 
   // Telemetry ring buffer for real-time oscilloscope
@@ -1261,6 +1279,8 @@
     sim.v = 0;
     sim.x = 0;
     sim.xTarget = 0;
+    sim.scrollXmm = 0;
+    sim.pushVis = 0;
     sim.torqueNm = 0;
     sim.bumpActive = false;
     sim.bumpZmm = 0;
@@ -1342,7 +1362,7 @@
       const suspTarget = sim.bumpZmm * 0.25;
       sim.suspLagMm += (suspTarget - sim.suspLagMm) * Math.min(1, 7.5 * dt);
 
-      const K_th = 285, K_w = 66, K_x = 8, K_v = 32;
+      const K_th = 285, K_w = 66, K_x = 12, K_v = 32;
       const Fcmd = K_th * sim.theta + K_w * sim.omega + K_x * (sim.x - sim.xTarget) + K_v * (sim.v - vRef);
       const tauEach = Math.max(-9.0, Math.min(9.0, (Fcmd * rW) * 0.5));
       const Ftot = (tauEach * 2) / rW;
@@ -1378,6 +1398,7 @@
     sim.manualPitchDeg += (sim.manualPitchTarget - sim.manualPitchDeg) * Math.min(1, 5.0 * dt);
     sim.rollDeg += (sim.rollTarget - sim.rollDeg) * Math.min(1, 5.0 * dt);
     sim.explodeT += (sim.explodeTarget - sim.explodeT) * Math.min(1, 6.2 * dt);
+    if (sim.pushVis > 0) sim.pushVis = Math.max(0, sim.pushVis - dt * 1.15);
 
     // 10 Hz LD19 LiDAR spin
     sim.lidarAng += 2 * Math.PI * 1.8 * dt; // visually crisp spin (real 10 Hz aliases at 60 FPS)
@@ -1700,9 +1721,11 @@
   window.triggerPush = function(dir) {
     if (sim.watchdog) toggleWatchdog();
     // Apply ~38 N sudden impulse to torso pitch velocity + wheel shift!
-    sim.omega += dir * 2.55;
-    sim.v += dir * 0.24;
-    showToast(`Tác động lực xô ${dir > 0 ? "+38 N" : "-38 N"}: vòng điều khiển 1 kHz tự động bù mô-men giữ thăng bằng.`, "warn");
+    sim.omega += dir * 3.1;
+    sim.v += dir * 0.55;
+    sim.pushDir = dir;
+    sim.pushVis = 1.0;
+    showToast(`Tác động lực xô ${dir > 0 ? "+38 N (đẩy tới trước)" : "-38 N (đẩy lùi về sau)"}: bánh xe chủ động lăn theo hướng ngã rồi kéo về vạch gốc 0 mm.`, "warn");
   };
   window.triggerBump = function() {
     if (sim.watchdog) toggleWatchdog();
@@ -2038,6 +2061,39 @@
       gl.bufferData(gl.ARRAY_BUFFER, tofLines, gl.DYNAMIC_DRAW);
       gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 0.78, 0.12, 0.12, 0.72);
       gl.drawArrays(gl.LINES, 0, 4);
+    }
+
+    // 5b. 3D Force Impulse Arrow (clearly shows +38N forward push vs -38N reverse push!)
+    if (sim.pushVis > 0.01) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(flatProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "uVP"), false, vp);
+      gl.uniformMatrix4fv(gl.getUniformLocation(flatProg, "uModel"), false, T_torso);
+      gl.bindVertexArray(dynVao);
+      const d = sim.pushDir; // +1: push from rear (-X) toward +X; -1: push from front (+X) toward -X
+      const tipX = d > 0 ? -135 : 145;
+      const tailX = tipX - d * 190;
+      const headBaseX = tipX - d * 56;
+      const zA = 420;
+      const hwS = 14, hwH = 38;
+      // 3D arrow ribbon (horizontal + vertical fins so visible from every orbit angle)
+      const arrowTris = new Float32Array([
+        // Horizontal shaft
+        tailX, -hwS, zA,  headBaseX, -hwS, zA,  headBaseX, hwS, zA,
+        tailX, -hwS, zA,  headBaseX,  hwS, zA,  tailX,     hwS, zA,
+        // Horizontal arrowhead
+        headBaseX, -hwH, zA,  tipX, 0, zA,  headBaseX, hwH, zA,
+        // Vertical shaft
+        tailX, 0, zA - hwS,  headBaseX, 0, zA - hwS,  headBaseX, 0, zA + hwS,
+        tailX, 0, zA - hwS,  headBaseX, 0, zA + hwS,  tailX,     0, zA + hwS,
+        // Vertical arrowhead
+        headBaseX, 0, zA - hwH,  tipX, 0, zA,  headBaseX, 0, zA + hwH,
+      ]);
+      gl.bindBuffer(gl.ARRAY_BUFFER, dynBuf);
+      gl.bufferData(gl.ARRAY_BUFFER, arrowTris, gl.DYNAMIC_DRAW);
+      gl.uniform4f(gl.getUniformLocation(flatProg, "uColor"), 0.78, 0.12, 0.12, 0.88 * sim.pushVis);
+      gl.drawArrays(gl.TRIANGLES, 0, 18);
     }
 
     gl.depthMask(true);
