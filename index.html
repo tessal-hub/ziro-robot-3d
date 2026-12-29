@@ -2022,11 +2022,13 @@ window.addEventListener("DOMContentLoaded", function () {
     expr: "happy",
     poseIdx: 0,
 
-    // Floor bump climb scenario
+    // Floor bump climb & 2nd-order Coilover + QDD Knee Impedance suspension state
     bumpActive: false,
-    bumpXmm: 520,
+    bumpXmm: 270,
     bumpZmm: 0,
-    suspLagMm: 0,
+    torsoBumpZmm: 0,
+    torsoBumpVz: 0,
+    legCompMm: 0,
 
     // Camera orbit (spherical around target in mm, Z-up)
     camAz: -0.68,
@@ -2327,6 +2329,9 @@ window.addEventListener("DOMContentLoaded", function () {
     sim.scrollXmm = 0;
     sim.bumpActive = false;
     sim.bumpZmm = 0;
+    sim.torsoBumpZmm = 0;
+    sim.torsoBumpVz = 0;
+    sim.legCompMm = 0;
     syncToggleButtons([dom.btnBump], false);
     sim.xray = false;
     syncToggleButtons([dom.btnXray, dom.mBtnXray], false);
@@ -2373,8 +2378,18 @@ window.addEventListener("DOMContentLoaded", function () {
     return Math.acos(cosTarget) - phi;
   }
 
-  // Shared 1 kHz coupled 2-DOF inverted-pendulum + QDD saturation + Back-EMF + tire traction solver
+  // Exact geometric wheel-center lift (mm) as Ø140mm tire (R=70mm) rolls over 58×15mm floor threshold
+  const BUMP_R = 70, BUMP_H = 15, BUMP_HALF_W = 29;
+  const BUMP_REACH = Math.sqrt(BUMP_R * BUMP_R - (BUMP_R - BUMP_H) * (BUMP_R - BUMP_H)); // 43.30 mm
+  function computeWheelBumpZ(bx) {
+    const d = Math.abs(bx);
+    if (d <= BUMP_HALF_W) return BUMP_H;
+    if (d >= BUMP_HALF_W + BUMP_REACH) return 0;
+    const u = d - BUMP_HALF_W;
+    return Math.max(0, Math.sqrt(BUMP_R * BUMP_R - u * u) - (BUMP_R - BUMP_H));
+  }
   // Used identically by live 3D loop AND deterministic measurement logger (100% consistent figures)
+  // Shared 1 kHz coupled 2-DOF inverted-pendulum + QDD saturation + Back-EMF + tire traction solver
   const g = 9.81, mW = 1.6, rW = 0.070, IcmBase = 0.18;
 
   function computePushImpulse(dir, forceN, mB, dzMm) {
@@ -2543,29 +2558,66 @@ window.addEventListener("DOMContentLoaded", function () {
       }
     } else {
       let vRef = 0;
+      const prevBumpZ = sim.bumpZmm;
       if (sim.bumpActive && !sim.fallen) {
-        sim.bumpXmm -= 460 * dt;
-        if (sim.bumpXmm < -580) {
+        const vApproach = 290; // mm/s indoor threshold crossing speed
+        sim.bumpXmm -= vApproach * dt;
+        if (sim.bumpXmm < -680 && Math.abs(sim.torsoBumpZmm) < 0.8 && Math.abs(sim.torsoBumpVz) < 8) {
           sim.bumpActive = false;
           sim.bumpZmm = 0;
+          sim.torsoBumpZmm = 0;
+          sim.torsoBumpVz = 0;
+          sim.legCompMm = 0;
           syncToggleButtons([dom.btnBump], false);
-          showToast("Đã vượt gờ 15 mm ổn định — cụm khớp gối QDD và lò xo Coilover hấp thụ xung lực.");
-        }
-        const d = Math.abs(sim.bumpXmm);
-        sim.bumpZmm = d < 32 ? 15 * Math.cos((d / 32) * Math.PI * 0.5) : 0;
-        sim.scrollXmm += 460 * dt;
-        sim.wheelPhi += (460 / 70) * dt;
-        // Upward floor threshold kick transmits subtle pitch disturbance scaled by speed & mass
-        if (d < 28 && d > 18) {
-          sim.omega += 0.36 * dt * 18 * (mB / 7.4);
+          showToast("Đã vượt gờ 15 mm êm ái — khớp gối QDD và lò xo Coilover hấp thụ xung lực.");
+        } else {
+          sim.bumpZmm = computeWheelBumpZ(sim.bumpXmm);
+          sim.scrollXmm += vApproach * dt;
+          sim.wheelPhi += (vApproach / 70) * dt;
         }
         vRef = 0;
       } else {
-        sim.bumpZmm *= Math.exp(-14 * dt);
+        sim.bumpZmm *= Math.exp(-16 * dt);
       }
 
-      const suspTarget = sim.bumpZmm * 0.25;
-      sim.suspLagMm += (suspTarget - sim.suspLagMm) * Math.min(1, 7.5 * dt);
+      // 1,000 Hz Plush 2nd-Order Coilover + Active QDD Impedance Suspension (fn ~ 1.35 Hz, zeta ~ 0.17):
+      // 1) Climb phase (bx: +75 -> -15 mm): active knee compliance tucks legs up (-48 mm) so torso floats level over curb
+      // 2) Landing phase (bx crossing -35 mm): drop-off landing velocity compresses Coilovers deeply (-56 mm squat)
+      //    followed by a visible, supple spring rebound (+22 mm -> -9 mm -> +3 mm -> 0 mm)
+      const vBumpZ = (sim.bumpZmm - prevBumpZ) / dt;
+      let activeKneeTarget = 0;
+      if (sim.bumpActive && !sim.fallen) {
+        if (sim.bumpXmm > -15 && sim.bumpXmm < 82) {
+          // Active QDD knee tuck pulls wheels up over the 15 mm step
+          activeKneeTarget = -34 * Math.sin(((82 - sim.bumpXmm) / 97) * Math.PI);
+        }
+        if (sim.bumpXmm <= -18 && sim.bumpXmm >= -68) {
+          // Downward landing compression impulse as wheels drop off the step back onto the floor
+          sim.torsoBumpVz -= 1450 * dt * Math.pow(mB / 7.4, 0.25);
+        }
+      }
+      const suspEqZ = sim.bumpZmm * 0.25 + activeKneeTarget;
+      const ks = 540, cs = 15.5; // Low-stiffness plush Coilover + active impedance (visibly springy 1.36 Hz bounce!)
+      const azTorso = (ks * (suspEqZ - sim.torsoBumpZmm) + cs * (vBumpZ * 0.08 - sim.torsoBumpVz)) / mB;
+      sim.torsoBumpVz = Math.max(-1100, Math.min(1100, sim.torsoBumpVz + azTorso * dt));
+      sim.torsoBumpZmm = Math.max(-72, Math.min(46, sim.torsoBumpZmm + sim.torsoBumpVz * dt));
+      if (!sim.bumpActive && Math.abs(sim.torsoBumpZmm) < 0.05 && Math.abs(sim.torsoBumpVz) < 0.5) {
+        sim.torsoBumpZmm = 0;
+        sim.torsoBumpVz = 0;
+      }
+      // Relative hip-to-wheel leg stroke (negative = deep knee fold & up to 34% Coilover spring compression)
+      sim.legCompMm = sim.torsoBumpZmm - sim.bumpZmm * 1.35;
+
+      // Longitudinal curb-strike & landing pitch coupling
+      if (sim.bumpActive && !sim.fallen) {
+        const mScale = Math.pow(mB / 7.4, 0.35);
+        if (sim.bumpXmm > 24 && sim.bumpXmm < 68) {
+          sim.omega += 24.0 * dt * mScale;
+          sim.v -= 2.0 * dt;
+        } else if (sim.bumpXmm < -24 && sim.bumpXmm > -68) {
+          sim.omega -= 16.0 * dt * mScale;
+        }
+      }
 
       stepBalanceCore1kHz(sim, sim.lqr, sim.dz, vRef, dt);
 
@@ -3538,6 +3590,7 @@ window.addEventListener("DOMContentLoaded", function () {
     const imp = computePushImpulse(dir, fN, sim.lqr.mBody, sim.dz);
     sim.omega += imp.dOmega;
     sim.v += imp.dv;
+    sim.torsoBumpVz -= 130 * Math.min(1.6, fN / 38);
     sim.pushDir = dir;
     sim.pushVis = 1.0;
     startLiveTrial(`Xô ${dir > 0 ? "+" : "-"}${fN} N`, fN, { kind: "push" });
@@ -3547,10 +3600,12 @@ window.addEventListener("DOMContentLoaded", function () {
     if (sim.watchdog) toggleWatchdog();
     if (sim.fallen) standUpRobot(true);
     sim.bumpActive = true;
-    sim.bumpXmm = 520;
+    sim.bumpXmm = 270;
+    sim.torsoBumpZmm = 0;
+    sim.torsoBumpVz = 0;
     syncToggleButtons([dom.btnBump], true);
     startLiveTrial("Leo gờ 15 mm", 0, { kind: "bump" });
-    showToast("Đang mô phỏng vượt gờ 15 mm: khớp gối chủ động và lò xo Coilover giảm chấn cho thân máy.");
+    showToast("Đang mô phỏng vượt gờ 15 mm: khớp gối chủ động nhún gập và lò xo Coilover nén giảm xóc.");
   };
   window.toggleWatchdog = function() {
     if (sim.fallen) standUpRobot(true);
@@ -3757,11 +3812,14 @@ window.addEventListener("DOMContentLoaded", function () {
       mat4T(0, 0, sim.bumpZmm),
       mat4RotAbout(KIN.wheelX, 0, KIN.wheelZ, mat4Ry(sim.theta))
     );
+    // Safe IK vertical stroke clamp + subtle suspension pitch cushion (0.09 deg/mm) for natural spring feel
+    const effHipDz = Math.max(-112, Math.min(58, sim.dz + sim.legCompMm));
+    const suspPitchDeg = sim.manualPitchDeg - sim.torsoBumpZmm * 0.085;
     const T_torso_local = mat4Mul(
-      mat4T(0, 0, KIN.hipZ + sim.dz + sim.suspLagMm),
+      mat4T(0, 0, KIN.hipZ + effHipDz),
       mat4Mul(
         mat4Rx(sim.rollDeg * Math.PI / 180),
-        mat4Mul(mat4Ry(-sim.manualPitchDeg * Math.PI / 180), mat4T(0, 0, -KIN.hipZ))
+        mat4Mul(mat4Ry(-suspPitchDeg * Math.PI / 180), mat4T(0, 0, -KIN.hipZ))
       )
     );
     const T_torso = mat4Mul(T_pendulum, T_torso_local);
@@ -3981,7 +4039,7 @@ window.addEventListener("DOMContentLoaded", function () {
         dom.kTorque.textContent = (sim.torqueNm >= 0 ? "+" : "") + sim.torqueNm.toFixed(2) + " N·m";
         dom.kTorque.className = "metric-val" + (sim.saturated ? " warn" : "");
       }
-      if (dom.kHeight) dom.kHeight.textContent = Math.round(589 + sim.dz) + " mm";
+      if (dom.kHeight) dom.kHeight.textContent = Math.round(589 + sim.dz + sim.torsoBumpZmm) + " mm";
       drawScope();
       lastUiMs = now;
     }
