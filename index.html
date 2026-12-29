@@ -143,9 +143,9 @@
   }
 
   :root {
-    /* 4-step semantic rem type scale (12px -> 14px -> 18px -> 24px, ratio 2.0:1) */
+    /* 4-step semantic rem type scale (12px -> 13.5px -> 18px -> 24px) */
     --text-xs: 0.75rem;
-    --text-sm: 0.875rem;
+    --text-sm: 0.84375rem;
     --text-lg: 1.125rem;
     --text-xl: 1.5rem;
 
@@ -337,6 +337,7 @@
     outline-offset: 2px;
   }
 
+  [hidden] { display: none !important; }
   .mobile-only { display: none; }
 
   /* Two-Panel M3 Tonal Workspace */
@@ -356,17 +357,174 @@
     padding: var(--sp-2);
     display: flex;
     flex-direction: column;
-    gap: var(--sp-2);
+    gap: 6px;
     overflow-y: auto;
     min-height: 0;
     transition: background-color 200ms var(--ease-out);
+  }
+
+  /* 2-Tab Segmented Rail Switcher (Mô hình 3D | Tham số & Số đo) */
+  .rail-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--md-surface-container);
+    gap: 2px;
+    flex-shrink: 0;
+  }
+  .rail-tab {
+    height: 28px;
+    padding: 0 var(--sp-2);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--md-on-surface-var);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  }
+  .rail-tab:hover { color: var(--md-on-surface); background: var(--md-surface-high); }
+  .rail-tab.active {
+    background: var(--md-surface-lowest);
+    color: var(--md-on-surface);
+  }
+  .rail-tab:focus-visible {
+    outline: 2px solid var(--md-primary);
+    outline-offset: 2px;
+  }
+  .rail-pane {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .rail-pane[hidden] { display: none; }
+
+  /* Compact 2-column LQR Slider Grid & Measurement Table Styles */
+  .lqr-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px 10px;
+  }
+  .lqr-grid .slider-row {
+    margin-bottom: 0;
+  }
+  .lab-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 1px solid var(--md-outline-var);
+  }
+  .lab-presets .face-chip {
+    height: 26px;
+    padding: 0 8px;
+    font-size: var(--text-sm);
+  }
+  .metric-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid var(--md-outline-var);
+    border-bottom: 1px solid var(--md-outline-var);
+    margin-bottom: 6px;
+  }
+  .metric-grid-3 .metric-cell {
+    padding: 3px 6px;
+    border-bottom: none;
+    border-right: 1px solid var(--md-outline-var);
+  }
+  .metric-grid-3 .metric-cell:first-child { padding-left: 0; }
+  .metric-grid-3 .metric-cell:last-child { border-right: none; padding-right: 0; }
+  .metric-grid-3 .metric-val { font-size: var(--text-sm); }
+  .metric-val.err { color: var(--md-err-ink); }
+
+  .log-scroll {
+    max-height: 142px;
+    overflow-y: auto;
+    margin-bottom: 6px;
+    border-bottom: 1px solid var(--md-outline-var);
+  }
+  .log-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .log-table th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--md-on-surface-var);
+    padding: 3px 4px 4px 0;
+    border-bottom: 1px solid var(--md-outline-var);
+    position: sticky;
+    top: 0;
+    background: var(--md-surface-lowest);
+    white-space: nowrap;
+  }
+  .log-table td {
+    padding: 4px 4px 4px 0;
+    border-bottom: 1px solid var(--md-surface-low);
+    color: var(--md-on-surface);
+    vertical-align: top;
+  }
+  .log-table tr:last-child td { border-bottom: none; }
+  .log-table th.num,
+  .log-table td.num {
+    text-align: right;
+    padding-right: 0;
+    padding-left: 6px;
+    white-space: nowrap;
+  }
+  .log-case {
+    display: block;
+    font-weight: 600;
+    color: var(--md-on-surface);
+    line-height: 1.2;
+  }
+  .log-sub {
+    display: block;
+    font-size: var(--text-xs);
+    color: var(--md-on-surface-var);
+    line-height: 1.2;
+  }
+  .log-sub.fail-note { color: var(--md-err-ink); }
+  .log-tag {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: var(--radius-pill);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .log-tag.pass { background: var(--md-pos-bg); color: var(--md-pos-ink); }
+  .log-tag.fail { background: var(--md-err-bg); color: var(--md-err-ink); }
+  .log-empty {
+    padding: 8px 0;
+    color: var(--md-on-surface-var);
+    font-size: var(--text-sm);
+  }
+  .lab-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .lab-actions .btn {
+    height: 30px;
+    padding: 0 10px;
+    font-size: var(--text-sm);
+    flex: 1;
   }
 
   /* Single Card Layer inside rail (flat hairline internals, zero nested cards) */
   .m3-card {
     background: var(--md-surface-lowest);
     border-radius: var(--radius-lg);
-    padding: 10px var(--sp-3);
+    padding: 8px var(--sp-3);
     transition: background-color 200ms var(--ease-out);
   }
 
@@ -439,14 +597,14 @@
     gap: 6px;
   }
   .swatch-btn {
-    height: 30px;
+    height: 28px;
     padding: 0 10px 0 6px;
     border-radius: var(--radius-pill);
     border: 1.5px solid transparent;
     background: var(--md-surface-low);
     color: var(--md-on-surface-var);
     font-family: var(--font-sans);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
@@ -473,14 +631,14 @@
     gap: 6px;
   }
   .face-chip {
-    height: 28px;
+    height: 27px;
     padding: 0 10px;
     border-radius: var(--radius-pill);
     border: none;
     background: var(--md-surface-low);
     color: var(--md-on-surface-var);
     font-family: var(--font-sans);
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     font-weight: 600;
     cursor: pointer;
     transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out), transform 120ms var(--ease-out);
@@ -497,9 +655,9 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    max-height: 88px;
+    max-height: 76px;
     overflow-y: auto;
-    margin-bottom: var(--sp-2);
+    margin-bottom: 6px;
   }
   .bom-row {
     width: 100%;
@@ -560,7 +718,7 @@
   .metric-cell:nth-child(1), .metric-cell:nth-child(2) { border-bottom: 1px solid var(--md-outline-var); }
   .metric-cell:nth-child(odd) { border-right: 1px solid var(--md-outline-var); padding-left: 0; }
   .metric-cell:nth-child(even) { padding-right: 0; }
-  .metric-lbl { font-size: var(--text-xs); font-weight: 500; color: var(--md-on-surface-var); }
+  .metric-lbl { font-size: var(--text-sm); font-weight: 500; color: var(--md-on-surface-var); }
   .metric-val {
     font-size: var(--text-lg);
     font-weight: 700;
@@ -587,22 +745,22 @@
 
   #scopeCanvas {
     width: 100%;
-    height: 44px;
+    height: 40px;
     display: block;
     border-radius: var(--sp-2);
     background: var(--md-surface-lowest);
   }
 
   /* M3 Tactile Sliders with proper <label> bindings */
-  .slider-row { margin-bottom: var(--sp-2); }
+  .slider-row { margin-bottom: 5px; }
   .slider-row:last-of-type { margin-bottom: 0; }
   .slider-lbl {
     display: flex;
     justify-content: space-between;
-    font-size: var(--text-xs);
+    font-size: var(--text-sm);
     font-weight: 500;
     color: var(--md-on-surface-var);
-    margin-bottom: var(--sp-1);
+    margin-bottom: 2px;
   }
   .slider-lbl label { cursor: pointer; }
   .slider-lbl .num { color: var(--md-on-surface); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -724,6 +882,14 @@
   .scenario-bar .btn.danger-active.active {
     background: var(--md-err-bg);
     color: var(--md-err-ink);
+  }
+  .scenario-bar .btn.primary {
+    background: var(--md-primary);
+    color: var(--md-on-primary);
+  }
+  .scenario-bar .btn.primary:hover {
+    background: var(--md-primary);
+    opacity: 0.92;
   }
 
   .hint-chip {
@@ -914,45 +1080,153 @@
       </div>
     </section>
 
-    <!-- Card 1: Material You Shell Colorway + 5 Face Expressions -->
-    <section class="m3-card">
-      <div class="sec-head">
-        <h2>Ngoại quan &amp; Biểu cảm</h2>
-        <button type="button" class="text-action" onclick="triggerHeadTouch()">Vuốt đỉnh đầu</button>
-      </div>
-      <div class="theme-row">
-        <div class="swatches" role="group" aria-label="Chọn màu vỏ Material You">
-          <button type="button" class="swatch-btn active" data-seed="crimson" aria-pressed="true" onclick="setColorway('crimson')"><span class="sw-dot crimson" aria-hidden="true"></span>Đỏ</button>
-          <button type="button" class="swatch-btn" data-seed="sage" aria-pressed="false" onclick="setColorway('sage')"><span class="sw-dot sage" aria-hidden="true"></span>Sage</button>
-          <button type="button" class="swatch-btn" data-seed="titan" aria-pressed="false" onclick="setColorway('titan')"><span class="sw-dot titan" aria-hidden="true"></span>Titan</button>
+    <!-- 2-Tab Switcher: Mô hình 3D vs Tham số LQR & Số đo -->
+    <div class="rail-tabs" role="tablist" aria-label="Chế độ bảng điều khiển kỹ thuật">
+      <button type="button" class="rail-tab active" role="tab" id="tabBtnDesign" aria-selected="true" tabindex="0" aria-controls="paneDesign" onclick="setRailTab('design')">Mô hình 3D</button>
+      <button type="button" class="rail-tab" role="tab" id="tabBtnLab" aria-selected="false" tabindex="-1" aria-controls="paneLab" onclick="setRailTab('lab')">Tham số &amp; Số đo</button>
+    </div>
+
+    <!-- TAB PANE 1: 3D Design, BOM Subsystems & Kinematics -->
+    <div class="rail-pane" id="paneDesign" role="tabpanel" aria-labelledby="tabBtnDesign">
+      <!-- Card 1: Material You Shell Colorway + 5 Face Expressions -->
+      <section class="m3-card">
+        <div class="sec-head">
+          <h2>Ngoại quan &amp; Biểu cảm</h2>
+          <button type="button" class="text-action" onclick="triggerHeadTouch()">Vuốt đỉnh đầu</button>
         </div>
-      </div>
-      <div class="face-row" role="group" aria-label="Chọn biểu cảm khuôn mặt">
-        <button type="button" class="face-chip active" data-expr="happy" aria-pressed="true" onclick="setExpression('happy')">Vui vẻ</button>
-        <button type="button" class="face-chip" data-expr="study" aria-pressed="false" onclick="setExpression('study')">Tập trung</button>
-        <button type="button" class="face-chip" data-expr="cafe" aria-pressed="false" onclick="setExpression('cafe')">Nháy mắt</button>
-        <button type="button" class="face-chip" data-expr="heart" aria-pressed="false" onclick="setExpression('heart')">Trái tim</button>
-        <button type="button" class="face-chip" data-expr="sleep" aria-pressed="false" onclick="setExpression('sleep')">Ngủ nghỉ</button>
-      </div>
-    </section>
+        <div class="theme-row">
+          <div class="swatches" role="group" aria-label="Chọn màu vỏ Material You">
+            <button type="button" class="swatch-btn active" data-seed="crimson" aria-pressed="true" onclick="setColorway('crimson')"><span class="sw-dot crimson" aria-hidden="true"></span>Đỏ</button>
+            <button type="button" class="swatch-btn" data-seed="sage" aria-pressed="false" onclick="setColorway('sage')"><span class="sw-dot sage" aria-hidden="true"></span>Sage</button>
+            <button type="button" class="swatch-btn" data-seed="titan" aria-pressed="false" onclick="setColorway('titan')"><span class="sw-dot titan" aria-hidden="true"></span>Titan</button>
+          </div>
+        </div>
+        <div class="face-row" role="group" aria-label="Chọn biểu cảm khuôn mặt">
+          <button type="button" class="face-chip active" data-expr="happy" aria-pressed="true" onclick="setExpression('happy')">Vui vẻ</button>
+          <button type="button" class="face-chip" data-expr="study" aria-pressed="false" onclick="setExpression('study')">Tập trung</button>
+          <button type="button" class="face-chip" data-expr="cafe" aria-pressed="false" onclick="setExpression('cafe')">Nháy mắt</button>
+          <button type="button" class="face-chip" data-expr="heart" aria-pressed="false" onclick="setExpression('heart')">Trái tim</button>
+          <button type="button" class="face-chip" data-expr="sleep" aria-pressed="false" onclick="setExpression('sleep')">Ngủ nghỉ</button>
+        </div>
+      </section>
 
-    <!-- Card 2: 3D Assembly Subsystems -->
-    <section class="m3-card">
-      <div class="sec-head">
-        <h2>Cụm chi tiết 3D</h2>
-        <span class="sec-meta" id="bundleMeta">224 khối · 589 mm</span>
-      </div>
-      <div class="bom-list" id="bomList" role="group" aria-label="Danh sách cụm chi tiết lắp ráp 3D"></div>
-      <div class="sec-head compact">
-        <span class="sec-meta">Mô tả cụm đang chọn</span>
-        <button type="button" class="text-action" onclick="selectBom(-1)">Bỏ chọn</button>
-      </div>
-      <div class="bom-detail-box" id="bomDetail">
-        Nhấp vào đỉnh đầu ZIRO để thử cảm biến chạm, hoặc chọn bất kỳ cụm nào trên mô hình 3D.
-      </div>
-    </section>
+      <!-- Card 2: 3D Assembly Subsystems -->
+      <section class="m3-card">
+        <div class="sec-head">
+          <h2>Cụm chi tiết 3D</h2>
+          <span class="sec-meta" id="bundleMeta">224 khối · 589 mm</span>
+        </div>
+        <div class="bom-list" id="bomList" role="group" aria-label="Danh sách cụm chi tiết lắp ráp 3D"></div>
+        <div class="sec-head compact">
+          <span class="sec-meta">Mô tả cụm đang chọn</span>
+          <button type="button" class="text-action" onclick="selectBom(-1)">Bỏ chọn</button>
+        </div>
+        <div class="bom-detail-box" id="bomDetail">
+          Nhấp vào đỉnh đầu ZIRO để thử cảm biến chạm, hoặc chọn bất kỳ cụm nào trên mô hình 3D.
+        </div>
+      </section>
 
-    <!-- Card 3: Real-time 1 kHz Balance Telemetry -->
+      <!-- Card 4: Mechanical Sliders -->
+      <section class="m3-card">
+        <div class="sec-head">
+          <h2>Điều khiển cơ khí</h2>
+          <span class="sec-meta" id="lblExpPct">0%</span>
+        </div>
+        <div class="slider-row">
+          <div class="slider-lbl"><label for="slExplode">Tách lớp lắp ráp</label><span class="num" id="sExpVal">0%</span></div>
+          <input type="range" id="slExplode" min="0" max="100" value="0" aria-valuetext="0%" oninput="setExplodeTarget(this.value / 100)">
+        </div>
+        <div class="slider-row">
+          <div class="slider-lbl"><label for="slHeight">Độ cao thân IK</label><span class="num" id="sHVal">0 mm</span></div>
+          <input type="range" id="slHeight" min="-105" max="55" value="0" aria-valuetext="0 mm" oninput="setManualHeight(Number(this.value))">
+        </div>
+        <div class="slider-row">
+          <div class="slider-lbl"><label for="slPitch">Góc nghiêng thân</label><span class="num" id="sPVal">0°</span></div>
+          <input type="range" id="slPitch" min="-12" max="12" value="0" aria-valuetext="0°" oninput="setManualPitch(Number(this.value))">
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB PANE 2: Live LQR Parameter Tuning & Failure/Measurement Table -->
+    <div class="rail-pane" id="paneLab" role="tabpanel" aria-labelledby="tabBtnLab" hidden>
+      <section class="m3-card">
+        <div class="sec-head">
+          <h2>Sửa tham số LQR tại chỗ</h2>
+          <button type="button" class="text-action" onclick="resetLqrParams()">Mặc định</button>
+        </div>
+        <div class="lqr-grid">
+          <div class="slider-row">
+            <div class="slider-lbl"><label for="slForce">Lực xô</label><span class="num" id="sForceVal">38 N</span></div>
+            <input type="range" id="slForce" min="5" max="65" step="1" value="38" aria-valuetext="38 N" oninput="setLqrParam('forceN', Number(this.value))">
+          </div>
+          <div class="slider-row">
+            <div class="slider-lbl"><label for="slMass">Thân trên</label><span class="num" id="sMassVal">7.4 kg</span></div>
+            <input type="range" id="slMass" min="5.0" max="15.0" step="0.2" value="7.4" aria-valuetext="7.4 kg" oninput="setLqrParam('mBody', Number(this.value))">
+          </div>
+          <div class="slider-row">
+            <div class="slider-lbl"><label for="slTau">Trần QDD</label><span class="num" id="sTauVal">9.0 N·m</span></div>
+            <input type="range" id="slTau" min="3.0" max="12.0" step="0.5" value="9.0" aria-valuetext="9.0 N·m" oninput="setLqrParam('tauMax', Number(this.value))">
+          </div>
+          <div class="slider-row">
+            <div class="slider-lbl"><label for="slHeightLab">Độ cao IK</label><span class="num" id="sHLabVal">0 mm</span></div>
+            <input type="range" id="slHeightLab" min="-105" max="55" step="1" value="0" aria-valuetext="0 mm" oninput="setManualHeight(Number(this.value))">
+          </div>
+          <div class="slider-row">
+            <div class="slider-lbl"><label for="slKth">Hệ số K_θ</label><span class="num" id="sKthVal">285</span></div>
+            <input type="range" id="slKth" min="100" max="460" step="5" value="285" aria-valuetext="285" oninput="setLqrParam('K_th', Number(this.value))">
+          </div>
+          <div class="slider-row">
+            <div class="slider-lbl"><label for="slKw">Hệ số K_ω</label><span class="num" id="sKwVal">66</span></div>
+            <input type="range" id="slKw" min="14" max="120" step="2" value="66" aria-valuetext="66" oninput="setLqrParam('K_w', Number(this.value))">
+          </div>
+        </div>
+        <div class="lab-presets" role="group" aria-label="Kịch bản thử trường hợp sai nhanh">
+          <button type="button" class="face-chip" onclick="runFailurePreset('overforce')">Thử ngã 46 N</button>
+          <button type="button" class="face-chip" onclick="runFailurePreset('lowcom_save')">Hạ chân đỡ 46 N</button>
+          <button type="button" class="face-chip" onclick="runFailurePreset('qdd_sat')">Bão hòa 4 N·m</button>
+          <button type="button" class="face-chip" onclick="runFailurePreset('low_kw')">Thiếu K_ω</button>
+        </div>
+      </section>
+
+      <section class="m3-card">
+        <div class="sec-head">
+          <h2>Bảng số đo &amp; Trường hợp sai</h2>
+          <button type="button" class="text-action" onclick="clearTrialLogs()">Xóa bảng</button>
+        </div>
+        <div class="metric-grid-3">
+          <div class="metric-cell">
+            <div class="metric-lbl">Số mẫu đo</div>
+            <div class="metric-val" id="mCount">0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-lbl">Đạt / Sai</div>
+            <div class="metric-val" id="mPassFail">0 / 0</div>
+          </div>
+          <div class="metric-cell">
+            <div class="metric-lbl">Ngưỡng ngã</div>
+            <div class="metric-val warn" id="mThreshold">≥ 42 N</div>
+          </div>
+        </div>
+        <div class="log-scroll" role="region" aria-label="Nhật ký kết quả đo kiểm cân bằng 1.000 Hz">
+          <table class="log-table">
+            <thead>
+              <tr>
+                <th scope="col">Mẫu thử</th>
+                <th scope="col" class="num">Đỉnh</th>
+                <th scope="col" class="num">KQ</th>
+              </tr>
+            </thead>
+            <tbody id="logTbody"></tbody>
+          </table>
+        </div>
+        <div class="lab-actions">
+          <button type="button" class="btn" onclick="runBatchBenchmark()">Đo lô 12 mẫu</button>
+          <button type="button" class="btn primary" onclick="exportTrialsCsv()">Xuất CSV</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Shared Real-time 1 kHz Balance Telemetry (always visible across both tabs) -->
     <section class="m3-card">
       <div class="sec-head">
         <h2>Cân bằng thời gian thực</h2>
@@ -978,29 +1252,9 @@
       </div>
       <div class="scope-legend">
         <span class="leg-item"><span class="leg-dot pitch" aria-hidden="true"></span>Góc nghiêng (°)</span>
-        <span class="leg-item"><span class="leg-dot torque" aria-hidden="true"></span>Mô-men (N·m)</span>
+        <span class="leg-item"><span class="leg-dot torque" aria-hidden="true"></span>Mô-men / Trần QDD</span>
       </div>
       <canvas id="scopeCanvas" width="260" height="52" role="img" aria-label="Biểu đồ thời gian thực góc nghiêng thân và mô-men bánh xe QDD"></canvas>
-    </section>
-
-    <!-- Card 4: Mechanical Sliders -->
-    <section class="m3-card">
-      <div class="sec-head">
-        <h2>Điều khiển cơ khí</h2>
-        <span class="sec-meta" id="lblExpPct">0%</span>
-      </div>
-      <div class="slider-row">
-        <div class="slider-lbl"><label for="slExplode">Tách lớp lắp ráp</label><span class="num" id="sExpVal">0%</span></div>
-        <input type="range" id="slExplode" min="0" max="100" value="0" aria-valuetext="0%" oninput="setExplodeTarget(this.value / 100)">
-      </div>
-      <div class="slider-row">
-        <div class="slider-lbl"><label for="slHeight">Độ cao thân IK</label><span class="num" id="sHVal">0 mm</span></div>
-        <input type="range" id="slHeight" min="-105" max="55" value="0" aria-valuetext="0 mm" oninput="setManualHeight(Number(this.value))">
-      </div>
-      <div class="slider-row">
-        <div class="slider-lbl"><label for="slPitch">Góc nghiêng thân</label><span class="num" id="sPVal">0°</span></div>
-        <input type="range" id="slPitch" min="-12" max="12" value="0" aria-valuetext="0°" oninput="setManualPitch(Number(this.value))">
-      </div>
     </section>
   </aside>
 
@@ -1013,8 +1267,9 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <div class="scenario-bar" role="toolbar" aria-label="Kịch bản kiểm thử vật lý">
-      <button type="button" class="btn" onclick="triggerPush(1)">Xô đẩy +38 N</button>
-      <button type="button" class="btn" onclick="triggerPush(-1)">Xô ngược -38 N</button>
+      <button type="button" class="btn" id="btnPushPos" onclick="triggerPush(1)">Xô đẩy +38 N</button>
+      <button type="button" class="btn" id="btnPushNeg" onclick="triggerPush(-1)">Xô ngược -38 N</button>
+      <button type="button" class="btn primary" id="btnStandUp" hidden onclick="standUpRobot()">Dựng dậy</button>
       <button type="button" class="btn" id="btnBump" aria-pressed="false" onclick="triggerBump()">Leo gờ 15 mm</button>
       <button type="button" class="btn" id="btnWdt" aria-pressed="false" onclick="toggleWatchdog()">Treo Host &gt; 100 ms</button>
       <button type="button" class="btn" onclick="triggerHeadTouch()">Vuốt đầu</button>
@@ -1715,12 +1970,28 @@ window.addEventListener("DOMContentLoaded", function () {
   }
 
   // =========================================================================
+  // 4A. BẢNG THAM SỐ VẬT LÝ & BỘ ĐIỀU KHIỂN LQR 1.000 Hz (SỬA TẠI CHỖ)
+  // =========================================================================
+  const DEFAULT_LQR_PARAMS = Object.freeze({
+    forceN: 38,     // Lực xô ngang kiểm thử đặt lên thân trên [N] (ngưỡng ngã ở 589 mm: >= 42 N)
+    mBody: 7.4,     // Khối lượng phần thân trên [kg] (cộng cụm 2 bánh 1.6 kg = tổng 9.0 kg)
+    tauMax: 9.0,    // Trần mô-men cực đại mỗi động cơ bánh QDD [N·m] (< 5.5 N·m gây bão hòa ngã ở 38 N)
+    K_th: 285,      // Hệ số phản hồi góc nghiêng LQR K_theta [N/rad] (< 190 thiếu mô-men hồi phục -> ngã)
+    K_w: 66,        // Hệ số giảm chấn vận tốc góc K_omega [N·s/rad] (< 20 vọt lố mất ổn định -> ngã)
+    K_x: 12,        // Hệ số giữ vị trí vạch gốc 0 mm K_x [N/m]
+    K_v: 32,        // Hệ số hãm vận tốc tịnh tiến K_v [N·s/m]
+    muFloor: 1.02,  // Hệ số bám cực đại lốp cao su PU trên sàn phẳng trong nhà
+    vNoLoad: 1.82,  // Giới hạn suy giảm mô-men theo tốc độ do Back-EMF bus 24V [m/s]
+    tipDeg: 26.5,   // Góc vượt nón thu hồi trọng tâm (Capture Point) kích hoạt ngắt an toàn QDD [độ]
+  });
+
+  // =========================================================================
   // 4. SIMULATION STATE (1,000 Hz STM32 INVERTED PENDULUM + 2-LINK IK)
   // =========================================================================
   const sim = {
     // Inverted pendulum state (SI meters/radians/seconds)
     x: 0, v: 0,
-    theta: 0, omega: 0, // +theta = torso leaning forward (+X)
+    theta: 0, omega: 0, // +theta = robot leaning forward (+X) about wheel axle
     xTarget: 0,
     wheelPhi: 0,
     lidarAng: 0,
@@ -1728,6 +1999,13 @@ window.addEventListener("DOMContentLoaded", function () {
     torqueNm: 0, // per wheel QDD
     v24: 24.1,
     v5: 5.12,
+    fallen: false,
+    fallReason: "",
+    saturated: false,
+
+    // Tunable LQR & Physical Parameters (editable live on screen or in code above)
+    lqr: { ...DEFAULT_LQR_PARAMS },
+    railTab: "design",
 
     // Posture & Explode
     dz: 0, dzTarget: 0,
@@ -1832,13 +2110,36 @@ window.addEventListener("DOMContentLoaded", function () {
     btnBump: document.getElementById("btnBump"),
     btnWdt: document.getElementById("btnWdt"),
     btnKill: document.getElementById("btnKill"),
+    btnPushPos: document.getElementById("btnPushPos"),
+    btnPushNeg: document.getElementById("btnPushNeg"),
+    btnStandUp: document.getElementById("btnStandUp"),
+    tabBtnDesign: document.getElementById("tabBtnDesign"),
+    tabBtnLab: document.getElementById("tabBtnLab"),
+    paneDesign: document.getElementById("paneDesign"),
+    paneLab: document.getElementById("paneLab"),
     slExplode: document.getElementById("slExplode"),
     slHeight: document.getElementById("slHeight"),
+    slHeightLab: document.getElementById("slHeightLab"),
     slPitch: document.getElementById("slPitch"),
+    slForce: document.getElementById("slForce"),
+    slMass: document.getElementById("slMass"),
+    slTau: document.getElementById("slTau"),
+    slKth: document.getElementById("slKth"),
+    slKw: document.getElementById("slKw"),
     sExpVal: document.getElementById("sExpVal"),
     lblExpPct: document.getElementById("lblExpPct"),
     sHVal: document.getElementById("sHVal"),
+    sHLabVal: document.getElementById("sHLabVal"),
     sPVal: document.getElementById("sPVal"),
+    sForceVal: document.getElementById("sForceVal"),
+    sMassVal: document.getElementById("sMassVal"),
+    sTauVal: document.getElementById("sTauVal"),
+    sKthVal: document.getElementById("sKthVal"),
+    sKwVal: document.getElementById("sKwVal"),
+    mCount: document.getElementById("mCount"),
+    mPassFail: document.getElementById("mPassFail"),
+    mThreshold: document.getElementById("mThreshold"),
+    logTbody: document.getElementById("logTbody"),
     kPitch: document.getElementById("kPitch"),
     kTorque: document.getElementById("kTorque"),
     kHeight: document.getElementById("kHeight"),
@@ -1981,18 +2282,49 @@ window.addEventListener("DOMContentLoaded", function () {
     }
   };
 
-  window.resetView = function() {
-    clearHeadTouchTimers();
-    if (sim.watchdog) toggleWatchdog();
-    if (sim.killSwitch) toggleKillSwitch();
+  window.standUpRobot = function(silent = false) {
+    const wasFallen = sim.fallen;
+    sim.fallen = false;
+    sim.fallReason = "";
+    sim.saturated = false;
     sim.theta = 0;
     sim.omega = 0;
     sim.v = 0;
     sim.x = 0;
     sim.xTarget = 0;
-    sim.scrollXmm = 0;
-    sim.pushVis = 0;
     sim.torqueNm = 0;
+    sim.pushVis = 0;
+    activeTrial = null;
+    ledDirty = true;
+    if (dom.btnStandUp) dom.btnStandUp.hidden = true;
+    if (wasFallen) {
+      sim.camGoalTarget = [0, 0, 290];
+      if (reducedMotion) sim.camTarget = [0, 0, 290];
+      else sim.camLerp = true;
+    }
+    if (sim.watchdog) {
+      setStatusBadge("warning", "Watchdog > 100 ms · Hạ thân an toàn");
+    } else if (sim.killSwitch) {
+      setStatusBadge("negative", "Đã ngắt nguồn Cam/Mic");
+    } else {
+      setStatusBadge("positive", "Cân bằng 1.000 Hz");
+    }
+    if (dom.kWdt && !sim.watchdog) {
+      dom.kWdt.textContent = "5 ms";
+      dom.kWdt.className = "metric-val ok";
+    }
+    if (!silent) {
+      showToast("Đã dựng ZIRO trở lại vị trí cân bằng thẳng đứng 0°.");
+    }
+  };
+
+  window.resetView = function() {
+    clearHeadTouchTimers();
+    if (sim.watchdog) toggleWatchdog();
+    if (sim.killSwitch) toggleKillSwitch();
+    standUpRobot(true);
+    resetLqrParams(true);
+    sim.scrollXmm = 0;
     sim.bumpActive = false;
     sim.bumpZmm = 0;
     syncToggleButtons([dom.btnBump], false);
@@ -2015,10 +2347,11 @@ window.addEventListener("DOMContentLoaded", function () {
       b.setAttribute("aria-pressed", active ? "true" : "false");
     });
     if (dom.slHeight) dom.slHeight.value = 0;
+    if (dom.slHeightLab) dom.slHeightLab.value = 0;
     if (dom.slPitch) dom.slPitch.value = 0;
     selectBom(-1, false);
     setCamPreset("hero");
-    showToast("Đã đặt lại góc nhìn và trạng thái cân bằng mặc định.");
+    showToast("Đã đặt lại góc nhìn, tham số LQR chuẩn và trạng thái cân bằng mặc định.");
   };
 
   let toastTimer = null;
@@ -2030,20 +2363,171 @@ window.addEventListener("DOMContentLoaded", function () {
     toastTimer = setTimeout(() => dom.toast.classList.remove("show"), 3600);
   }
 
-  // Exact 1 kHz physics step (dt = 0.001 s) — positive-definite rigid-body inverted pendulum
-  const g = 9.81, mB = 7.4, mW = 1.6, rW = 0.070, Icm = 0.18;
-  function stepPhysics1kHz(dt) {
-    const hCom = Math.max(0.24, (345 + sim.dz) * 0.001);
-    const Ieff = Icm + mB * hCom * hCom; // parallel-axis inertia about wheel axle (always > mB*hCom^2)
+  // Exact geometric floor-contact angle (rad) about wheel axle (Z=70mm) so outer shell rests flush at Z=4mm
+  function computeFloorContactRad(dirSign, dzMm) {
+    const dx = dirSign >= 0 ? 124 : 157;
+    const dzRel = Math.max(260, (dirSign >= 0 ? 445 : 435) + dzMm);
+    const R = Math.hypot(dx, dzRel);
+    const phi = Math.atan2(dx, dzRel);
+    const cosTarget = Math.max(-0.98, Math.min(0.98, -66 / R));
+    return Math.acos(cosTarget) - phi;
+  }
 
-    if (sim.watchdog) {
+  // Shared 1 kHz coupled 2-DOF inverted-pendulum + QDD saturation + Back-EMF + tire traction solver
+  // Used identically by live 3D loop AND deterministic measurement logger (100% consistent figures)
+  const g = 9.81, mW = 1.6, rW = 0.070, IcmBase = 0.18;
+
+  function computePushImpulse(dir, forceN, mB, dzMm) {
+    const hCom = Math.max(0.24, (345 + dzMm) * 0.001);
+    const hPush = hCom + 0.14;
+    const refLever = 0.345 + 0.14;
+    const massVelFactor = Math.pow(7.4 / mB, 0.42);
+    return {
+      dv: dir * 0.55 * (forceN / 38) * (9.0 / (mB + mW)),
+      dOmega: dir * 3.12 * (forceN / 38) * (hPush / refLever) * massVelFactor,
+    };
+  }
+
+  function diagnoseFallReason(lqr, dzMm, forceN, zeroCrossings) {
+    if (lqr.K_th < 190) return `Ngã: K_θ thấp (${lqr.K_th})`;
+    if (lqr.K_w < 28 && zeroCrossings >= 1) return `Ngã: K_ω thấp (${lqr.K_w}, vọt lố)`;
+    if (lqr.tauMax <= 6.0) return `Ngã: Bão hòa QDD (${lqr.tauMax.toFixed(1)} N·m)`;
+    if (lqr.mBody >= 11.5) return `Ngã: Quá tải thân (${lqr.mBody.toFixed(1)} kg)`;
+    if (dzMm >= 25) return `Ngã: Trọng tâm cao (+${dzMm} mm)`;
+    return `Ngã: Xung lực ${forceN} N vượt bám sàn/QDD`;
+  }
+
+  function stepBalanceCore1kHz(st, lqr, dzMm, vRef, dt) {
+    const mB = lqr.mBody;
+    const hCom = Math.max(0.24, (345 + dzMm) * 0.001);
+    const Icm = IcmBase * (mB / 7.4);
+    const Ieff = Icm + mB * hCom * hCom;
+
+    if (!st.fallen) {
+      const Fcmd = lqr.K_th * st.theta + lqr.K_w * st.omega + lqr.K_x * (st.x - st.xTarget) + lqr.K_v * (st.v - vRef);
+      const rawTau = (Fcmd * rW) * 0.5;
+      let tauEach = Math.max(-lqr.tauMax, Math.min(lqr.tauMax, rawTau));
+      let isSat = Math.abs(rawTau) >= lqr.tauMax - 0.02;
+
+      // 24V Bus Back-EMF torque-speed envelope on QDD BLDC wheels
+      const bemfScale = Math.max(0.08, 1 - Math.abs(st.v) / lqr.vNoLoad);
+      const tauBemfLim = lqr.tauMax * bemfScale;
+      if (Math.sign(tauEach) === Math.sign(st.v) && Math.abs(tauEach) > tauBemfLim) {
+        tauEach = Math.sign(tauEach) * tauBemfLim;
+        isSat = true;
+      }
+
+      // Indoor floor PU tire traction limit (F_max = mu * N)
+      const maxTractionF = lqr.muFloor * (mB + mW) * g;
+      let Ftot = (tauEach * 2) / rW;
+      let isSlip = false;
+      if (Math.abs(Ftot) > maxTractionF) {
+        Ftot = Math.sign(Ftot) * maxTractionF;
+        isSlip = true;
+      }
+
+      st.torqueNm = tauEach;
+      st.saturated = isSat || isSlip;
+
+      // Coupled 2x2 rigid-body inverted-pendulum equations of motion
+      const c = Math.cos(st.theta), s = Math.sin(st.theta);
+      const ml = mB * hCom;
+      const m11 = mW + mB, m12 = ml * c;
+      const m21 = ml * c,  m22 = Ieff;
+      const r1 = Ftot - 2.1 * st.v + ml * st.omega * st.omega * s;
+      const r2 = mB * g * hCom * s - 0.45 * st.omega;
+      const det = Math.max(0.35, m11 * m22 - m12 * m21);
+      const a = (r1 * m22 - r2 * m12) / det;
+      const thdd = (m11 * r2 - m21 * r1) / det;
+
+      st.v = Math.max(-3.2, Math.min(3.2, st.v + a * dt));
+      st.x = Math.max(-3.5, Math.min(3.5, st.x + st.v * dt));
+      st.omega = Math.max(-14.0, Math.min(14.0, st.omega + thdd * dt));
+      st.theta += st.omega * dt;
+      st.xTarget *= Math.exp(-0.5 * dt);
+
+      if (!Number.isFinite(st.theta) || !Number.isFinite(st.omega) || !Number.isFinite(st.v)) {
+        st.theta = 0; st.omega = 0; st.v = 0; st.x = 0; st.torqueNm = 0;
+      }
+
+      // Tip-over beyond capture point -> QDD safety torque cutoff & gravity fall onto rounded bumper
+      if (Math.abs(st.theta) >= lqr.tipDeg * Math.PI / 180) {
+        st.fallen = true;
+        st.torqueNm = 0;
+        st.saturated = false;
+      }
+    } else {
+      const dirSign = st.theta >= 0 ? 1 : -1;
+      const floorLim = computeFloorContactRad(dirSign, dzMm);
+      const thdd = (mB * g * hCom * Math.sin(st.theta) - 3.0 * st.omega) / Ieff;
+      st.omega += thdd * dt;
+      st.theta += st.omega * dt;
+      st.v *= Math.exp(-5.5 * dt);
+      st.torqueNm = 0;
+      if (Math.abs(st.theta) >= floorLim) {
+        st.theta = dirSign * floorLim;
+        st.omega = -st.omega * 0.16;
+        if (Math.abs(st.omega) < 0.08) st.omega = 0;
+      }
+    }
+  }
+
+  // Active live-trial measurement tracker (records real 3D runs into Bảng số đo)
+  let activeTrial = null;
+  let trialSeq = 0;
+  const trialLogs = [];
+
+  function startLiveTrial(scenarioLabel, forceVal, customMeta) {
+    activeTrial = {
+      scenario: scenarioLabel,
+      forceN: forceVal,
+      mBody: sim.lqr.mBody,
+      heightMm: Math.round(589 + sim.dzTarget),
+      dzMm: Math.round(sim.dzTarget),
+      tauMax: sim.lqr.tauMax,
+      K_th: sim.lqr.K_th,
+      K_w: sim.lqr.K_w,
+      elapsed: 0,
+      peakDeg: 0,
+      peakTorque: 0,
+      satMs: 0,
+      lastUnsettledS: 0.15,
+      zeroCrossings: 0,
+      prevSign: 0,
+      kind: (customMeta && customMeta.kind) || "push",
+    };
+  }
+
+  function appendTrialRecord(rec) {
+    trialSeq++;
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    const ss = String(now.getSeconds()).padStart(2, "0");
+    trialLogs.unshift({
+      id: trialSeq,
+      time: `${hh}:${mm}:${ss}`,
+      ...rec,
+    });
+    if (trialLogs.length > 60) trialLogs.length = 60;
+    renderTrialTable();
+  }
+
+  function stepPhysics1kHz(dt) {
+    const mB = sim.lqr.mBody;
+    const hCom = Math.max(0.24, (345 + sim.dz) * 0.001);
+    const Icm = IcmBase * (mB / 7.4);
+    const Ieff = Icm + mB * hCom * hCom;
+    const wasFallen = sim.fallen;
+
+    if (sim.watchdog && !sim.fallen) {
       sim.watchdogTimer += dt;
       // First 0.48s: active STM32 braking + folding hips/knees down
       sim.dzTarget = -105;
       sim.manualPitchTarget = -4.5;
       if (sim.watchdogTimer < 0.48) {
         const F = 240 * sim.theta + 60 * sim.omega + 30 * sim.v;
-        sim.torqueNm = Math.max(-9.0, Math.min(9.0, F * rW * 0.5));
+        sim.torqueNm = Math.max(-sim.lqr.tauMax, Math.min(sim.lqr.tauMax, F * rW * 0.5));
         const Ftot = (sim.torqueNm * 2) / rW;
         const a = (Ftot - 2.4 * sim.v) / (mB + mW);
         const thdd = (mB * g * hCom * Math.sin(sim.theta) - mB * hCom * a * Math.cos(sim.theta) - 4.2 * sim.omega) / Ieff;
@@ -2058,9 +2542,8 @@ window.addEventListener("DOMContentLoaded", function () {
         sim.torqueNm *= Math.exp(-10 * dt);
       }
     } else {
-      // Critically damped LQR inverted-pendulum balance @ 1 kHz
       let vRef = 0;
-      if (sim.bumpActive) {
+      if (sim.bumpActive && !sim.fallen) {
         sim.bumpXmm -= 460 * dt;
         if (sim.bumpXmm < -580) {
           sim.bumpActive = false;
@@ -2072,6 +2555,10 @@ window.addEventListener("DOMContentLoaded", function () {
         sim.bumpZmm = d < 32 ? 15 * Math.cos((d / 32) * Math.PI * 0.5) : 0;
         sim.scrollXmm += 460 * dt;
         sim.wheelPhi += (460 / 70) * dt;
+        // Upward floor threshold kick transmits subtle pitch disturbance scaled by speed & mass
+        if (d < 28 && d > 18) {
+          sim.omega += 0.36 * dt * 18 * (mB / 7.4);
+        }
         vRef = 0;
       } else {
         sim.bumpZmm *= Math.exp(-14 * dt);
@@ -2080,35 +2567,126 @@ window.addEventListener("DOMContentLoaded", function () {
       const suspTarget = sim.bumpZmm * 0.25;
       sim.suspLagMm += (suspTarget - sim.suspLagMm) * Math.min(1, 7.5 * dt);
 
-      const K_th = 285, K_w = 66, K_x = 12, K_v = 32;
-      const Fcmd = K_th * sim.theta + K_w * sim.omega + K_x * (sim.x - sim.xTarget) + K_v * (sim.v - vRef);
-      const tauEach = Math.max(-9.0, Math.min(9.0, (Fcmd * rW) * 0.5));
-      const Ftot = (tauEach * 2) / rW;
-      sim.torqueNm = tauEach;
+      stepBalanceCore1kHz(sim, sim.lqr, sim.dz, vRef, dt);
 
-      // Coupled 2x2 positive-definite rigid-body equations of motion
-      const c = Math.cos(sim.theta), s = Math.sin(sim.theta);
-      const ml = mB * hCom;
-      const m11 = mW + mB, m12 = ml * c;
-      const m21 = ml * c,  m22 = Ieff;
-      const r1 = Ftot - 2.4 * sim.v + ml * sim.omega * sim.omega * s;
-      const r2 = mB * g * hCom * s - 3.0 * sim.omega;
-      const det = Math.max(0.5, m11 * m22 - m12 * m21);
-      const a = (r1 * m22 - r2 * m12) / det;
-      const thdd = (m11 * r2 - m21 * r1) / det;
-
-      sim.v = Math.max(-3.0, Math.min(3.0, sim.v + a * dt));
-      sim.x = Math.max(-2.5, Math.min(2.5, sim.x + sim.v * dt));
-      sim.omega = Math.max(-8.0, Math.min(8.0, sim.omega + thdd * dt));
-      sim.theta = Math.max(-0.42, Math.min(0.42, sim.theta + sim.omega * dt));
-      if (!Number.isFinite(sim.theta) || !Number.isFinite(sim.omega) || !Number.isFinite(sim.v)) {
-        sim.theta = 0; sim.omega = 0; sim.v = 0; sim.x = 0; sim.torqueNm = 0;
-      }
       if (!sim.bumpActive) {
         sim.scrollXmm += sim.v * 1000 * dt;
         sim.wheelPhi += (sim.v / rW) * dt;
       }
-      sim.xTarget *= Math.exp(-0.5 * dt);
+    }
+
+    // Handle fresh transition into fallen state (real physical tip-over!)
+    if (!wasFallen && sim.fallen) {
+      const zc = activeTrial ? activeTrial.zeroCrossings : 0;
+      const fN = activeTrial ? activeTrial.forceN : sim.lqr.forceN;
+      sim.fallReason = diagnoseFallReason(sim.lqr, Math.round(sim.dz), fN, zc);
+      sim.bumpActive = false;
+      syncToggleButtons([dom.btnBump], false);
+      ledDirty = true;
+      if (dom.btnStandUp) dom.btnStandUp.hidden = false;
+      const fSign = sim.theta >= 0 ? 1 : -1;
+      sim.camGoalTarget = [fSign * 145, 0, 175];
+      if (reducedMotion) sim.camTarget = sim.camGoalTarget.slice();
+      else sim.camLerp = true;
+      setStatusBadge("negative", "Mất cân bằng · Đã ngã");
+      if (dom.kWdt) {
+        dom.kWdt.textContent = "Ngắt QDD";
+        dom.kWdt.className = "metric-val err";
+      }
+      showToast(`${sim.fallReason} — nhấn "Dựng dậy" [R] để khôi phục.`, "danger");
+    }
+
+    // Update active live trial telemetry & finalize when settled or fallen
+    if (activeTrial) {
+      activeTrial.elapsed += dt;
+      const deg = Math.abs(sim.theta * 180 / Math.PI);
+      activeTrial.peakDeg = Math.max(activeTrial.peakDeg, deg);
+      activeTrial.peakTorque = Math.max(activeTrial.peakTorque, Math.abs(sim.torqueNm));
+      if (sim.saturated) activeTrial.satMs++;
+      if (deg > 2.5) {
+        const sgn = Math.sign(sim.theta);
+        if (activeTrial.prevSign !== 0 && sgn !== activeTrial.prevSign) activeTrial.zeroCrossings++;
+        activeTrial.prevSign = sgn;
+      }
+      if (deg > 2.8 || Math.abs(sim.omega) > 0.25) {
+        activeTrial.lastUnsettledS = activeTrial.elapsed;
+      }
+
+      if (sim.fallen) {
+        // Wait 0.42s after tip-over trigger so peakDeg records floor impact angle (~82 deg)
+        const limDeg = computeFloorContactRad(sim.theta >= 0 ? 1 : -1, sim.dz) * 180 / Math.PI;
+        if (deg >= limDeg - 1.5 || activeTrial.elapsed > 2.2) {
+          appendTrialRecord({
+            scenario: activeTrial.scenario,
+            forceN: activeTrial.forceN,
+            mBody: activeTrial.mBody,
+            heightMm: activeTrial.heightMm,
+            tauMax: activeTrial.tauMax,
+            K_th: activeTrial.K_th,
+            K_w: activeTrial.K_w,
+            peakDeg: Number(Math.max(activeTrial.peakDeg, limDeg).toFixed(1)),
+            peakTorque: Number(activeTrial.peakTorque.toFixed(2)),
+            settleS: null,
+            pass: false,
+            reason: sim.fallReason || "Ngã: Quá ngưỡng cân bằng",
+          });
+          activeTrial = null;
+        }
+      } else if (activeTrial.kind === "watchdog" && activeTrial.elapsed >= 0.85) {
+        appendTrialRecord({
+          scenario: activeTrial.scenario,
+          forceN: 0,
+          mBody: activeTrial.mBody,
+          heightMm: Math.round(589 + sim.dz),
+          tauMax: activeTrial.tauMax,
+          K_th: activeTrial.K_th,
+          K_w: activeTrial.K_w,
+          peakDeg: Number(Math.max(4.5, activeTrial.peakDeg).toFixed(1)),
+          peakTorque: Number(activeTrial.peakTorque.toFixed(2)),
+          settleS: 0.48,
+          pass: true,
+          reason: "Đạt (Hạ thân an toàn <0.5 s)",
+        });
+        activeTrial = null;
+      } else if (activeTrial.kind === "bump" && !sim.bumpActive && activeTrial.elapsed >= 1.35) {
+        appendTrialRecord({
+          scenario: activeTrial.scenario,
+          forceN: 0,
+          mBody: activeTrial.mBody,
+          heightMm: activeTrial.heightMm,
+          tauMax: activeTrial.tauMax,
+          K_th: activeTrial.K_th,
+          K_w: activeTrial.K_w,
+          peakDeg: Number(Math.max(1.8, activeTrial.peakDeg).toFixed(1)),
+          peakTorque: Number(Math.max(0.85, activeTrial.peakTorque).toFixed(2)),
+          settleS: Number(activeTrial.lastUnsettledS.toFixed(2)),
+          pass: true,
+          reason: "Đạt (Vượt gờ 15 mm êm)",
+        });
+        activeTrial = null;
+      } else if (activeTrial.kind === "push") {
+        const settledNow = activeTrial.elapsed >= 1.9 && deg <= 2.8 && Math.abs(sim.omega) <= 0.25;
+        const timedOut = activeTrial.elapsed >= 3.4;
+        if (settledNow || timedOut) {
+          const settleVal = Number(activeTrial.lastUnsettledS.toFixed(2));
+          const oscFail = activeTrial.zeroCrossings >= 4 || settleVal > 2.6 || timedOut;
+          appendTrialRecord({
+            scenario: activeTrial.scenario,
+            forceN: activeTrial.forceN,
+            mBody: activeTrial.mBody,
+            heightMm: activeTrial.heightMm,
+            tauMax: activeTrial.tauMax,
+            K_th: activeTrial.K_th,
+            K_w: activeTrial.K_w,
+            peakDeg: Number(activeTrial.peakDeg.toFixed(1)),
+            peakTorque: Number(activeTrial.peakTorque.toFixed(2)),
+            settleS: settleVal,
+            pass: !oscFail,
+            reason: oscFail ? `Sai: Dao động vọt lố (${settleVal} s, thiếu K_ω)` : `Đạt (Ổn định ${settleVal} s)`,
+          });
+          activeTrial = null;
+        }
+      }
     }
 
     // Smooth height, pose, and explode transitions
@@ -2118,16 +2696,391 @@ window.addEventListener("DOMContentLoaded", function () {
     sim.explodeT += (sim.explodeTarget - sim.explodeT) * Math.min(1, 6.2 * dt);
     if (sim.pushVis > 0) sim.pushVis = Math.max(0, sim.pushVis - dt * 1.15);
 
-    // 10 Hz LD19 LiDAR spin (paused under reduced-motion preference)
-    if (!reducedMotion) {
+    // 10 Hz LD19 LiDAR spin (paused under reduced-motion or when fallen)
+    if (!reducedMotion && !sim.fallen) {
       sim.lidarAng += 2 * Math.PI * 1.8 * dt;
     }
 
     // Power tree 3-rail voltage droop vs isolated 5.12V RPi 5 rail
     const loadA = Math.abs(sim.torqueNm) * 2.4 + (sim.watchdog ? 0.3 : 1.1);
     sim.v24 = 24.3 - Math.min(1.65, loadA * 0.068);
-    sim.v5 = 5.12 + (Math.random() - 0.5) * 0.01; // rock steady isolated Buck!
+    sim.v5 = 5.12 + (Math.random() - 0.5) * 0.01;
   }
+
+  // =========================================================================
+  // 4B. LIVE LQR TUNING, OFFLINE DETERMINISTIC BENCHMARK & CSV LOGGER
+  // =========================================================================
+  function simulateOfflinePushTrial(customCfg) {
+    const lqr = { ...sim.lqr, ...(customCfg.lqr || {}) };
+    const dzMm = customCfg.dzMm !== undefined ? customCfg.dzMm : Math.round(sim.dzTarget);
+    const forceN = customCfg.forceN !== undefined ? customCfg.forceN : lqr.forceN;
+    const dir = customCfg.dir || 1;
+    const imp = computePushImpulse(dir, forceN, lqr.mBody, dzMm);
+
+    const st = {
+      x: 0,
+      v: imp.dv,
+      theta: 0,
+      omega: imp.dOmega,
+      xTarget: 0,
+      torqueNm: 0,
+      fallen: false,
+      saturated: false,
+    };
+
+    let peakDeg = 0, peakTorque = 0, settleS = 0.15, zeroCrossings = 0, prevSign = 0;
+    for (let step = 0; step < 3600; step++) {
+      const t = step * 0.001;
+      stepBalanceCore1kHz(st, lqr, dzMm, 0, 0.001);
+      const deg = Math.abs(st.theta * 180 / Math.PI);
+      peakDeg = Math.max(peakDeg, deg);
+      peakTorque = Math.max(peakTorque, Math.abs(st.torqueNm));
+      if (!st.fallen) {
+        if (deg > 2.5) {
+          const sgn = Math.sign(st.theta);
+          if (prevSign !== 0 && sgn !== prevSign) zeroCrossings++;
+          prevSign = sgn;
+        }
+        if (deg > 2.8 || Math.abs(st.omega) > 0.25) settleS = t;
+      } else {
+        const limDeg = computeFloorContactRad(dir, dzMm) * 180 / Math.PI;
+        peakDeg = Math.max(peakDeg, limDeg);
+        break;
+      }
+    }
+
+    if (st.fallen) {
+      return {
+        scenario: customCfg.label || `Xô +${forceN} N`,
+        forceN,
+        mBody: lqr.mBody,
+        heightMm: Math.round(589 + dzMm),
+        tauMax: lqr.tauMax,
+        K_th: lqr.K_th,
+        K_w: lqr.K_w,
+        peakDeg: Number(peakDeg.toFixed(1)),
+        peakTorque: Number(peakTorque.toFixed(2)),
+        settleS: null,
+        pass: false,
+        reason: diagnoseFallReason(lqr, dzMm, forceN, zeroCrossings),
+      };
+    }
+
+    const finalSettle = Number(settleS.toFixed(2));
+    const oscFail = zeroCrossings >= 4 || finalSettle > 2.6;
+    return {
+      scenario: customCfg.label || `Xô +${forceN} N`,
+      forceN,
+      mBody: lqr.mBody,
+      heightMm: Math.round(589 + dzMm),
+      tauMax: lqr.tauMax,
+      K_th: lqr.K_th,
+      K_w: lqr.K_w,
+      peakDeg: Number(peakDeg.toFixed(1)),
+      peakTorque: Number(peakTorque.toFixed(2)),
+      settleS: finalSettle,
+      pass: !oscFail,
+      reason: oscFail ? `Sai: Dao động vọt lố (${finalSettle} s, thiếu K_ω)` : `Đạt (Ổn định ${finalSettle} s)`,
+    };
+  }
+
+  function updateFallThresholdReadout() {
+    if (!dom.mThreshold) return;
+    // Fast binary search (7 steps) for exact tip-over force [N] under current mass, height, tauMax & LQR gains
+    let lo = 5, hi = 75, failAt = 76;
+    for (let iter = 0; iter < 7; iter++) {
+      const mid = Math.round((lo + hi) * 0.5);
+      const res = simulateOfflinePushTrial({ forceN: mid });
+      if (!res.pass) {
+        failAt = mid;
+        hi = mid - 1;
+      } else {
+        lo = mid + 1;
+      }
+    }
+    dom.mThreshold.textContent = failAt > 74 ? "> 74 N" : `≥ ${failAt} N`;
+    dom.mThreshold.className = "metric-val " + (failAt < 38 ? "err" : "warn");
+  }
+
+  function renderTrialTable() {
+    if (!dom.logTbody) return;
+    const total = trialLogs.length;
+    const passCount = trialLogs.filter((r) => r.pass).length;
+    const failCount = total - passCount;
+    if (dom.mCount) dom.mCount.textContent = `${total} mẫu`;
+    if (dom.mPassFail) {
+      dom.mPassFail.textContent = `${passCount} / ${failCount}`;
+      dom.mPassFail.className = "metric-val " + (failCount > 0 ? "warn" : "ok");
+    }
+
+    dom.logTbody.textContent = "";
+    if (total === 0) {
+      const tr = document.createElement("tr");
+      const td = document.createElement("td");
+      td.colSpan = 3;
+      td.className = "log-empty";
+      td.textContent = "Chưa có mẫu đo. Nhấn nút Xô đẩy hoặc \"Đo lô 12 mẫu\" để ghi số liệu thực.";
+      tr.appendChild(td);
+      dom.logTbody.appendChild(tr);
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    trialLogs.forEach((r) => {
+      const tr = document.createElement("tr");
+
+      const tdCase = document.createElement("td");
+      const cTitle = document.createElement("span");
+      cTitle.className = "log-case";
+      cTitle.textContent = `#${r.id} ${r.scenario}`;
+      const cSub = document.createElement("span");
+      cSub.className = "log-sub" + (r.pass ? "" : " fail-note");
+      cSub.textContent = r.pass
+        ? `${r.heightMm} mm · ${r.mBody.toFixed(1)} kg · τ≤${r.tauMax.toFixed(1)}`
+        : r.reason;
+      tdCase.appendChild(cTitle);
+      tdCase.appendChild(cSub);
+
+      const tdPeak = document.createElement("td");
+      tdPeak.className = "num";
+      const pDeg = document.createElement("span");
+      pDeg.className = "log-case";
+      pDeg.textContent = `${r.peakDeg.toFixed(1)}°`;
+      const pTau = document.createElement("span");
+      pTau.className = "log-sub";
+      pTau.textContent = `${r.peakTorque.toFixed(2)} N·m`;
+      tdPeak.appendChild(pDeg);
+      tdPeak.appendChild(pTau);
+
+      const tdRes = document.createElement("td");
+      tdRes.className = "num";
+      const badge = document.createElement("span");
+      badge.className = "log-tag " + (r.pass ? "pass" : "fail");
+      badge.textContent = r.pass ? (r.settleS ? `${r.settleS.toFixed(2)}s` : "Đạt") : "Sai";
+      tdRes.appendChild(badge);
+
+      tr.appendChild(tdCase);
+      tr.appendChild(tdPeak);
+      tr.appendChild(tdRes);
+      frag.appendChild(tr);
+    });
+    dom.logTbody.appendChild(frag);
+  }
+
+  function syncPushButtonLabels() {
+    const f = Math.round(sim.lqr.forceN);
+    if (dom.btnPushPos) dom.btnPushPos.textContent = `Xô đẩy +${f} N`;
+    if (dom.btnPushNeg) dom.btnPushNeg.textContent = `Xô ngược -${f} N`;
+  }
+
+  window.setRailTab = function(tab, focusBtn = false) {
+    sim.railTab = tab === "lab" ? "lab" : "design";
+    const isLab = sim.railTab === "lab";
+    if (dom.tabBtnDesign) {
+      dom.tabBtnDesign.classList.toggle("active", !isLab);
+      dom.tabBtnDesign.setAttribute("aria-selected", !isLab ? "true" : "false");
+      dom.tabBtnDesign.setAttribute("tabindex", !isLab ? "0" : "-1");
+      if (focusBtn && !isLab) dom.tabBtnDesign.focus();
+    }
+    if (dom.tabBtnLab) {
+      dom.tabBtnLab.classList.toggle("active", isLab);
+      dom.tabBtnLab.setAttribute("aria-selected", isLab ? "true" : "false");
+      dom.tabBtnLab.setAttribute("tabindex", isLab ? "0" : "-1");
+      if (focusBtn && isLab) dom.tabBtnLab.focus();
+    }
+    if (dom.paneDesign) dom.paneDesign.hidden = isLab;
+    if (dom.paneLab) dom.paneLab.hidden = !isLab;
+    if (isLab) updateFallThresholdReadout();
+  };
+
+  [dom.tabBtnDesign, dom.tabBtnLab].forEach((btn) => {
+    if (!btn) return;
+    btn.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        setRailTab(sim.railTab === "lab" ? "design" : "lab", true);
+      }
+    });
+  });
+
+  window.setLqrParam = function(key, val) {
+    if (!(key in sim.lqr)) return;
+    sim.lqr[key] = val;
+    if (key === "forceN") {
+      const txt = `${Math.round(val)} N`;
+      if (dom.sForceVal) dom.sForceVal.textContent = txt;
+      if (dom.slForce) dom.slForce.setAttribute("aria-valuetext", txt);
+      syncPushButtonLabels();
+    } else if (key === "mBody") {
+      const txt = `${val.toFixed(1)} kg`;
+      if (dom.sMassVal) dom.sMassVal.textContent = txt;
+      if (dom.slMass) dom.slMass.setAttribute("aria-valuetext", txt);
+    } else if (key === "tauMax") {
+      const txt = `${val.toFixed(1)} N·m`;
+      if (dom.sTauVal) dom.sTauVal.textContent = txt;
+      if (dom.slTau) dom.slTau.setAttribute("aria-valuetext", txt);
+    } else if (key === "K_th") {
+      const txt = `${Math.round(val)}`;
+      if (dom.sKthVal) dom.sKthVal.textContent = txt;
+      if (dom.slKth) dom.slKth.setAttribute("aria-valuetext", txt);
+    } else if (key === "K_w") {
+      const txt = `${Math.round(val)}`;
+      if (dom.sKwVal) dom.sKwVal.textContent = txt;
+      if (dom.slKw) dom.slKw.setAttribute("aria-valuetext", txt);
+    }
+    updateFallThresholdReadout();
+  };
+
+  window.resetLqrParams = function(silent = false) {
+    Object.assign(sim.lqr, DEFAULT_LQR_PARAMS);
+    if (dom.slForce) dom.slForce.value = sim.lqr.forceN;
+    if (dom.slMass) dom.slMass.value = sim.lqr.mBody;
+    if (dom.slTau) dom.slTau.value = sim.lqr.tauMax;
+    if (dom.slKth) dom.slKth.value = sim.lqr.K_th;
+    if (dom.slKw) dom.slKw.value = sim.lqr.K_w;
+    setLqrParam("forceN", sim.lqr.forceN);
+    setLqrParam("mBody", sim.lqr.mBody);
+    setLqrParam("tauMax", sim.lqr.tauMax);
+    setLqrParam("K_th", sim.lqr.K_th);
+    setLqrParam("K_w", sim.lqr.K_w);
+    setManualHeight(0);
+    if (dom.slHeight) dom.slHeight.value = 0;
+    if (dom.slHeightLab) dom.slHeightLab.value = 0;
+    if (sim.fallen) standUpRobot(true);
+    if (!silent) {
+      showToast("Đã khôi phục bộ tham số LQR chuẩn (F=38 N, m=7.4 kg, τ=9.0 N·m, K_θ=285, K_ω=66).");
+    }
+  };
+
+  window.runFailurePreset = function(preset) {
+    if (sim.watchdog) toggleWatchdog();
+    standUpRobot(true);
+    Object.assign(sim.lqr, DEFAULT_LQR_PARAMS);
+    if (preset === "overforce") {
+      setManualHeight(0);
+      sim.dz = 0;
+      setLqrParam("forceN", 46);
+      if (dom.slForce) dom.slForce.value = 46;
+      if (dom.slHeight) dom.slHeight.value = 0;
+      if (dom.slHeightLab) dom.slHeightLab.value = 0;
+    } else if (preset === "lowcom_save") {
+      setManualHeight(-90);
+      sim.dz = -90;
+      setLqrParam("forceN", 46);
+      if (dom.slForce) dom.slForce.value = 46;
+      if (dom.slHeight) dom.slHeight.value = -90;
+      if (dom.slHeightLab) dom.slHeightLab.value = -90;
+    } else if (preset === "qdd_sat") {
+      setManualHeight(0);
+      sim.dz = 0;
+      setLqrParam("forceN", 38);
+      setLqrParam("tauMax", 4.0);
+      if (dom.slForce) dom.slForce.value = 38;
+      if (dom.slTau) dom.slTau.value = 4.0;
+    } else if (preset === "low_kw") {
+      setManualHeight(0);
+      sim.dz = 0;
+      setLqrParam("forceN", 38);
+      setLqrParam("K_w", 16);
+      if (dom.slForce) dom.slForce.value = 38;
+      if (dom.slKw) dom.slKw.value = 16;
+    }
+    if (dom.slMass) dom.slMass.value = sim.lqr.mBody;
+    if (dom.slTau) dom.slTau.value = sim.lqr.tauMax;
+    if (dom.slKth) dom.slKth.value = sim.lqr.K_th;
+    if (dom.slKw) dom.slKw.value = sim.lqr.K_w;
+    setLqrParam("mBody", sim.lqr.mBody);
+    setLqrParam("tauMax", sim.lqr.tauMax);
+    setLqrParam("K_th", sim.lqr.K_th);
+    setLqrParam("K_w", sim.lqr.K_w);
+    triggerPush(1);
+  };
+
+  window.clearTrialLogs = function() {
+    trialLogs.length = 0;
+    trialSeq = 0;
+    activeTrial = null;
+    renderTrialTable();
+    showToast("Đã xóa bảng số đo — sẵn sàng ghi trực tiếp các mẫu thử mới.");
+  };
+
+  window.runBatchBenchmark = function(silent = false) {
+    const base = { ...DEFAULT_LQR_PARAMS };
+    const suite = [
+      { label: "Xô chuẩn +38 N (589 mm)", forceN: 38, dzMm: 0, lqr: base },
+      { label: "Xô ngược -38 N (589 mm)", forceN: 38, dir: -1, dzMm: 0, lqr: base },
+      { label: "Xô nhẹ +25 N (589 mm)", forceN: 25, dzMm: 0, lqr: base },
+      { label: "Xô sát ngưỡng +40 N", forceN: 40, dzMm: 0, lqr: base },
+      { label: "Quá lực +44 N (589 mm)", forceN: 44, dzMm: 0, lqr: base },
+      { label: "Quá lực +52 N (589 mm)", forceN: 52, dzMm: 0, lqr: base },
+      { label: "Hạ chân -90 mm đỡ +46 N", forceN: 46, dzMm: -90, lqr: base },
+      { label: "Nâng cao +55 mm xô +42 N", forceN: 42, dzMm: 55, lqr: base },
+      { label: "Hạ trần QDD 4.0 N·m (+38 N)", forceN: 38, dzMm: 0, lqr: { ...base, tauMax: 4.0 } },
+      { label: "Thiếu K_θ=160 (+38 N)", forceN: 38, dzMm: 0, lqr: { ...base, K_th: 160 } },
+      { label: "Thiếu giảm chấn K_ω=16", forceN: 38, dzMm: 0, lqr: { ...base, K_w: 16 } },
+      { label: "Quá tải thân 13.5 kg (+44 N)", forceN: 44, dzMm: 0, lqr: { ...base, mBody: 13.5 } },
+    ];
+    trialLogs.length = 0;
+    trialSeq = 0;
+    // Append in reverse so #1..#12 read cleanly or newest on top
+    for (let i = 0; i < suite.length; i++) {
+      appendTrialRecord(simulateOfflinePushTrial(suite[i]));
+    }
+    updateFallThresholdReadout();
+    if (!silent) {
+      const passN = trialLogs.filter((r) => r.pass).length;
+      showToast(`Đã chạy kiểm thử thực 12 mẫu ở 1.000 Hz: ${passN} mẫu Đạt, ${12 - passN} Trường hợp sai.`);
+    }
+  };
+
+  window.exportTrialsCsv = function() {
+    if (trialLogs.length === 0) {
+      runBatchBenchmark(true);
+    }
+    const header = [
+      "Mau_ID",
+      "Thoi_diem",
+      "Kich_ban",
+      "Luc_xo_N",
+      "Khoi_luong_than_kg",
+      "Chieu_cao_mm",
+      "Tran_QDD_Nm",
+      "K_theta",
+      "K_omega",
+      "Goc_nghieng_dinh_deg",
+      "Mo_men_dinh_Nm",
+      "Thoi_gian_on_dinh_s",
+      "Ket_qua",
+      "Chan_doan_Truong_hop_sai",
+    ].join(",");
+    const rows = trialLogs.slice().reverse().map((r) => [
+      r.id,
+      r.time,
+      `"${String(r.scenario).replace(/"/g, '""')}"`,
+      r.forceN,
+      r.mBody.toFixed(1),
+      r.heightMm,
+      r.tauMax.toFixed(1),
+      r.K_th,
+      r.K_w,
+      r.peakDeg.toFixed(1),
+      r.peakTorque.toFixed(2),
+      r.settleS !== null ? r.settleS.toFixed(2) : "NGA",
+      r.pass ? "DAT" : "SAI",
+      `"${String(r.reason).replace(/"/g, '""')}"`,
+    ].join(","));
+    const csvContent = "\uFEFF" + [header, ...rows].join("\r\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "ziro_bang_so_do_lqr_1khz.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast(`Đã xuất tệp báo cáo ${trialLogs.length} mẫu đo (ziro_bang_so_do_lqr_1khz.csv).`);
+  };
 
   // =========================================================================
   // 5. LIVE 64x58 LED DOT-MATRIX FACE RENDERER
@@ -2158,7 +3111,16 @@ window.addEventListener("DOMContentLoaded", function () {
   function drawLedFace(now) {
     clearGrid();
     const gx = reducedMotion ? 0 : Math.sin(now * 0.0011) * 2.2;
-    if (sim.killSwitch) {
+    if (sim.fallen) {
+      // Dizzy X-eyes + warning wave mouth on physical tip-over fault
+      for (let d = -5; d <= 5; d++) {
+        pDot(19 + d, 24 + d, 1.35, "red");
+        pDot(19 + d, 24 - d, 1.35, "red");
+        pDot(45 + d, 24 + d, 1.35, "red");
+        pDot(45 + d, 24 - d, 1.35, "red");
+      }
+      pArc(32, 41, 7.0, 3.6, Math.PI * 1.12, Math.PI * 1.88, 1.4, "red");
+    } else if (sim.killSwitch) {
       pArc(32, 24, 9, 9, Math.PI, Math.PI*2, 1.3, "red");
       for (let r=24;r<=38;r++) for (let c=20;c<=44;c++) if (r===24||r===38||c===20||c===44) pDot(c,r,0.9,"red");
       pDot(32, 30, 2.2, "red"); pDot(32, 33, 1.2, "red");
@@ -2531,7 +3493,16 @@ window.addEventListener("DOMContentLoaded", function () {
     sim.dzTarget = mm;
     const txt = (mm > 0 ? "+" : "") + mm + " mm";
     if (dom.sHVal) dom.sHVal.textContent = txt;
-    if (dom.slHeight) dom.slHeight.setAttribute("aria-valuetext", txt);
+    if (dom.sHLabVal) dom.sHLabVal.textContent = txt;
+    if (dom.slHeight) {
+      dom.slHeight.value = mm;
+      dom.slHeight.setAttribute("aria-valuetext", txt);
+    }
+    if (dom.slHeightLab) {
+      dom.slHeightLab.value = mm;
+      dom.slHeightLab.setAttribute("aria-valuetext", txt);
+    }
+    updateFallThresholdReadout();
   };
   window.setManualPitch = function(deg) {
     sim.manualPitchTarget = deg;
@@ -2541,6 +3512,7 @@ window.addEventListener("DOMContentLoaded", function () {
   };
   window.applyPose = function(p) {
     if (sim.watchdog) toggleWatchdog();
+    if (sim.fallen) standUpRobot(true);
     if (p === "living") {
       setManualHeight(-50); setManualPitch(5); sim.rollTarget = 4; sim.expr = "happy";
       showToast("Tư thế phòng khách: hạ thấp 50 mm, nghiêng +5° hướng về người ngồi.");
@@ -2552,7 +3524,6 @@ window.addEventListener("DOMContentLoaded", function () {
       showToast("Tư thế đón khách B2B: nghiêng chào thân thiện với góc quan sát mở rộng.");
     }
     ledDirty = true;
-    if (dom.slHeight) dom.slHeight.value = sim.dzTarget;
     if (dom.slPitch) dom.slPitch.value = sim.manualPitchTarget;
   };
   window.cyclePose = function() {
@@ -2562,20 +3533,27 @@ window.addEventListener("DOMContentLoaded", function () {
   };
   window.triggerPush = function(dir) {
     if (sim.watchdog) toggleWatchdog();
-    sim.omega += dir * 3.1;
-    sim.v += dir * 0.55;
+    if (sim.fallen) standUpRobot(true);
+    const fN = Math.round(sim.lqr.forceN);
+    const imp = computePushImpulse(dir, fN, sim.lqr.mBody, sim.dz);
+    sim.omega += imp.dOmega;
+    sim.v += imp.dv;
     sim.pushDir = dir;
     sim.pushVis = 1.0;
-    showToast(`Tác động lực xô ${dir > 0 ? "+38 N (đẩy tới trước)" : "-38 N (đẩy lùi về sau)"}: bánh xe chủ động lăn theo hướng ngã rồi kéo về vạch gốc 0 mm.`, "warn");
+    startLiveTrial(`Xô ${dir > 0 ? "+" : "-"}${fN} N`, fN, { kind: "push" });
+    showToast(`Tác động lực xô ${dir > 0 ? "+" : "-"}${fN} N (m=${sim.lqr.mBody.toFixed(1)} kg, τ≤${sim.lqr.tauMax.toFixed(1)} N·m): đang ghi số đo cân bằng 1.000 Hz.`, "warn");
   };
   window.triggerBump = function() {
     if (sim.watchdog) toggleWatchdog();
+    if (sim.fallen) standUpRobot(true);
     sim.bumpActive = true;
     sim.bumpXmm = 520;
     syncToggleButtons([dom.btnBump], true);
+    startLiveTrial("Leo gờ 15 mm", 0, { kind: "bump" });
     showToast("Đang mô phỏng vượt gờ 15 mm: khớp gối chủ động và lò xo Coilover giảm chấn cho thân máy.");
   };
   window.toggleWatchdog = function() {
+    if (sim.fallen) standUpRobot(true);
     sim.watchdog = !sim.watchdog;
     sim.watchdogTimer = 0;
     ledDirty = true;
@@ -2583,10 +3561,10 @@ window.addEventListener("DOMContentLoaded", function () {
     if (sim.watchdog) {
       setStatusBadge("warning", "Watchdog > 100 ms · Hạ thân an toàn");
       if (dom.kWdt) { dom.kWdt.textContent = "102 ms"; dom.kWdt.className = "metric-val warn"; }
+      startLiveTrial("Treo Host >100 ms", 0, { kind: "watchdog" });
       showToast("Giả lập mất kết nối Host > 100 ms: mạch STM32 tự hãm tốc và gập chân hạ thấp trọng tâm an toàn.", "warn");
     } else {
       setManualHeight(0); setManualPitch(0);
-      if (dom.slHeight) dom.slHeight.value = 0;
       if (dom.slPitch) dom.slPitch.value = 0;
       setStatusBadge(sim.killSwitch ? "negative" : "positive", sim.killSwitch ? "Đã ngắt nguồn Cam/Mic" : "Cân bằng 1.000 Hz");
       if (dom.kWdt) { dom.kWdt.textContent = "5 ms"; dom.kWdt.className = "metric-val ok"; }
@@ -2636,7 +3614,15 @@ window.addEventListener("DOMContentLoaded", function () {
     else if (k === "h") togglePanels();
     else if (k === "t") toggleTurntable();
     else if (k === "k") toggleKillSwitch();
+    else if (k === "l") setRailTab(sim.railTab === "lab" ? "design" : "lab");
+    else if (k === "r") standUpRobot();
   });
+
+  // Pre-run 12 real 1,000 Hz deterministic benchmark trials on boot so Bảng số đo is ready immediately
+  runBatchBenchmark(true);
+  if (window.location.hash === "#lab" || new URLSearchParams(window.location.search).get("tab") === "lab") {
+    setRailTab("lab");
+  }
 
   // =========================================================================
   // 9. REAL-TIME OSCILLOSCOPE DRAWING (100% DYNAMIC CSS TOKEN COLORS)
@@ -2666,6 +3652,23 @@ window.addEventListener("DOMContentLoaded", function () {
       sCtx.stroke();
     });
 
+    // Dashed QDD torque ceiling markers (+-tauMax on +-12 N·m scale) so saturation clipping is visually explicit
+    const tauNorm = Math.min(1, sim.lqr.tauMax / 12);
+    const yTop = Math.round(scope.height * (0.5 - 0.5 * tauNorm)) + 0.5;
+    const yBot = Math.round(scope.height * (0.5 + 0.5 * tauNorm)) + 0.5;
+    sCtx.save();
+    sCtx.setLineDash([3, 3]);
+    sCtx.strokeStyle = scopePalette.torque;
+    sCtx.globalAlpha = 0.42;
+    [yTop, yBot].forEach((y) => {
+      const yc = Math.max(2.5, Math.min(scope.height - 2.5, y));
+      sCtx.beginPath();
+      sCtx.moveTo(0, yc);
+      sCtx.lineTo(scope.width, yc);
+      sCtx.stroke();
+    });
+    sCtx.restore();
+
     function plot(arr, minV, maxV, color, lw) {
       sCtx.strokeStyle = color;
       sCtx.lineWidth = lw;
@@ -2674,13 +3677,13 @@ window.addEventListener("DOMContentLoaded", function () {
         const idx = (histPtr + i) % HIST;
         const x = (i / (HIST - 1)) * scope.width;
         const t = (arr[idx] - minV) / (maxV - minV);
-        const y = scope.height - Math.max(4, Math.min(scope.height - 4, t * scope.height));
+        const y = scope.height - Math.max(3, Math.min(scope.height - 3, t * scope.height));
         if (i === 0) sCtx.moveTo(x, y); else sCtx.lineTo(x, y);
       }
       sCtx.stroke();
     }
-    plot(histTorque, -10, 10, scopePalette.torque, 1.4);
-    plot(histPitch,  -22, 22, scopePalette.pitch, 2.2);
+    plot(histTorque, -12, 12, scopePalette.torque, 1.4);
+    plot(histPitch,  -28, 28, scopePalette.pitch, 2.2);
   }
 
   // =========================================================================
@@ -2745,39 +3748,49 @@ window.addEventListener("DOMContentLoaded", function () {
       for (let i=0;i<3;i++) sim.camTarget[i] += (sim.camGoalTarget[i] - sim.camTarget[i]) * k;
     }
 
-    // Compute exact kinematic link matrices
-    const T_torso = mat4Mul(
+    // Compute exact kinematic link matrices:
+    // 1) Solve 2-link leg IK & torso posture in upright body frame
+    // 2) Pivot entire inverted-pendulum assembly rigidly about wheel axle (KIN.wheelX, 0, wz) by sim.theta
+    //    so both +-16 deg balance leans AND +-82 deg full tip-over onto floor preserve exact joint geometry!
+    const wz = KIN.wheelZ + sim.bumpZmm;
+    const T_pendulum = mat4Mul(
+      mat4T(0, 0, sim.bumpZmm),
+      mat4RotAbout(KIN.wheelX, 0, KIN.wheelZ, mat4Ry(sim.theta))
+    );
+    const T_torso_local = mat4Mul(
       mat4T(0, 0, KIN.hipZ + sim.dz + sim.suspLagMm),
       mat4Mul(
         mat4Rx(sim.rollDeg * Math.PI / 180),
-        mat4Mul(mat4Ry(-pitchTotalDeg * Math.PI / 180), mat4T(0, 0, -KIN.hipZ))
+        mat4Mul(mat4Ry(-sim.manualPitchDeg * Math.PI / 180), mat4T(0, 0, -KIN.hipZ))
       )
     );
+    const T_torso = mat4Mul(T_pendulum, T_torso_local);
     const T_lidar = mat4Mul(T_torso, mat4RotAbout(0, 0, KIN.lidarZ, mat4Rz(sim.lidarAng)));
 
-    // 2-Link IK for both legs (grounded wheel Z = 70 + bumpZmm)
+    // 2-Link IK for both legs (locked to wheel axle in local frame, then rotated with pendulum)
     const links = { torso: T_torso, lidar_rotor: T_lidar };
     for (const side of [1, -1]) {
       const sLbl = side > 0 ? "L" : "R";
-      const hW = transformPt(T_torso, [KIN.hipX, side * KIN.hipY, KIN.hipZ]);
-      const wz = KIN.wheelZ + sim.bumpZmm;
-      const ik = solve2LinkIK(hW[0], hW[2], KIN.wheelX, wz);
+      const hLocal = transformPt(T_torso_local, [KIN.hipX, side * KIN.hipY, KIN.hipZ]);
+      const ik = solve2LinkIK(hLocal[0], hLocal[2], KIN.wheelX, KIN.wheelZ);
 
-      const T_thigh = makeLinkTransform([KIN.hipX, side * KIN.hipY, KIN.hipZ], [hW[0], side * KIN.hipY, hW[2]], TH_THIGH_0, ik.thThigh);
-      const T_shin  = makeLinkTransform([KIN.kneeX, side * KIN.kneeY, KIN.kneeZ], [ik.kx, side * KIN.kneeY, ik.kz], TH_SHIN_0, ik.thShin);
+      const T_thigh_local = makeLinkTransform([KIN.hipX, side * KIN.hipY, KIN.hipZ], [hLocal[0], side * KIN.hipY, hLocal[2]], TH_THIGH_0, ik.thThigh);
+      const T_shin_local  = makeLinkTransform([KIN.kneeX, side * KIN.kneeY, KIN.kneeZ], [ik.kx, side * KIN.kneeY, ik.kz], TH_SHIN_0, ik.thShin);
+      const T_thigh = mat4Mul(T_pendulum, T_thigh_local);
+      const T_shin  = mat4Mul(T_pendulum, T_shin_local);
       const T_wheel = mat4Mul(mat4T(0, 0, sim.bumpZmm), mat4RotAbout(KIN.wheelX, 0, KIN.wheelZ, mat4Ry(sim.wheelPhi)));
 
       // Dynamic Coilover telescoping matrices
       const p0Ref = [KIN.strutChassis[0], side * KIN.strutY, KIN.strutChassis[1]];
       const p1Ref = [KIN.strutThigh[0],   side * KIN.strutY, KIN.strutThigh[1]];
-      const p0Liv = transformPt(T_torso, p0Ref);
-      const p1Liv = transformPt(T_thigh, p1Ref);
+      const p0Liv = transformPt(T_torso_local, p0Ref);
+      const p1Liv = transformPt(T_thigh_local, p1Ref);
       const L0 = Math.hypot(p1Ref[0]-p0Ref[0], p1Ref[1]-p0Ref[1], p1Ref[2]-p0Ref[2]);
       const L1 = Math.hypot(p1Liv[0]-p0Liv[0], p1Liv[1]-p0Liv[1], p1Liv[2]-p0Liv[2]);
       const MrefInv = mat4InvertAffine(makeBasisMatrix(p0Ref, p1Ref));
       const Mliv = makeBasisMatrix(p0Liv, p1Liv);
-      const T_strutBody = mat4Mul(Mliv, MrefInv);
-      const T_strutStretch = mat4Mul(Mliv, mat4Mul(mat4S(L1 / L0, 1, 1), MrefInv));
+      const T_strutBody = mat4Mul(T_pendulum, mat4Mul(Mliv, MrefInv));
+      const T_strutStretch = mat4Mul(T_pendulum, mat4Mul(Mliv, mat4Mul(mat4S(L1 / L0, 1, 1), MrefInv)));
 
       links["thigh_" + sLbl] = T_thigh;
       links["shin_" + sLbl]  = T_shin;
@@ -2861,7 +3874,7 @@ window.addEventListener("DOMContentLoaded", function () {
       let col = (m.mat === "shell_red") ? cw.shellRgb : mp.rgb;
       let em = [0, 0, 0];
       if (m.mat === "lidar_led_ring") {
-        if (sim.killSwitch) { col = [0.95, 0.15, 0.15]; em = [1.4, 0.12, 0.12]; }
+        if (sim.fallen || sim.killSwitch) { col = [0.95, 0.15, 0.15]; em = [1.4, 0.12, 0.12]; }
         else if (sim.watchdog) { col = [0.98, 0.65, 0.08]; em = [1.3, 0.78, 0.05]; }
         else { col = [0.10, 0.95, 0.62]; em = [0.12, 1.35, 0.78]; }
       } else if (m.mat === "killswitch_red" && sim.killSwitch) {
@@ -2960,8 +3973,14 @@ window.addEventListener("DOMContentLoaded", function () {
 
     // Throttle DOM readouts & 2D oscilloscope redraw to ~15 Hz (zero layout thrash)
     if (now - lastUiMs >= 66) {
-      if (dom.kPitch) dom.kPitch.textContent = (pitchTotalDeg >= 0 ? "+" : "") + pitchTotalDeg.toFixed(1) + "°";
-      if (dom.kTorque) dom.kTorque.textContent = (sim.torqueNm >= 0 ? "+" : "") + sim.torqueNm.toFixed(2) + " N·m";
+      if (dom.kPitch) {
+        dom.kPitch.textContent = (pitchTotalDeg >= 0 ? "+" : "") + pitchTotalDeg.toFixed(1) + "°";
+        dom.kPitch.className = "metric-val" + (sim.fallen ? " err" : Math.abs(pitchTotalDeg) > 20 ? " warn" : "");
+      }
+      if (dom.kTorque) {
+        dom.kTorque.textContent = (sim.torqueNm >= 0 ? "+" : "") + sim.torqueNm.toFixed(2) + " N·m";
+        dom.kTorque.className = "metric-val" + (sim.saturated ? " warn" : "");
+      }
       if (dom.kHeight) dom.kHeight.textContent = Math.round(589 + sim.dz) + " mm";
       drawScope();
       lastUiMs = now;

@@ -22,13 +22,14 @@
 
 Kho lưu trữ tích hợp sẵn **trình xem 3D WebGL2 tương tác (`index.html`)** dựng trực tiếp từ **224 khối đặc FreeCAD**, hoạt động hoàn toàn độc lập không cần cài đặt phần mềm CAD hay phụ thuộc máy chủ ngoài:
 
-- **Xem trực tiếp trên trình duyệt:** Mở ngay **[https://tessal-hub.github.io/ziro-robot-3d/](https://tessal-hub.github.io/ziro-robot-3d/)** trên máy tính hoặc điện thoại.
+- **Xem trực tiếp trên trình duyệt:** Mở ngay **[https://tessal-hub.github.io/ziro-robot-3d/](https://tessal-hub.github.io/ziro-robot-3d/)** *(hoặc mở thẳng tab đo kiểm LQR tại **[#lab](https://tessal-hub.github.io/ziro-robot-3d/#lab)**)* trên máy tính hoặc điện thoại.
 - **Xem trực tiếp trên máy cá nhân:** Tải kho về máy và nhấp đúp mở tệp [`index.html`](./index.html) bằng Chrome / Edge / Firefox.
-- **Các tính năng tương tác hỗ trợ Ban Giám khảo kiểm tra thiết kế:**
-  - **Xoay 360°, phóng to/thu nhỏ, chọn góc nhìn nhanh:** *3/4 Studio*, *X-Ray Nội Thất*, *Khớp Chân IK*, *Kill-Switch Sau*.
+- **Các tính năng tương tác hỗ trợ Ban Giám khảo kiểm tra thiết kế & sửa tham số tại chỗ:**
+  - **Xoay 360°, phóng to/thu nhỏ, chọn góc nhìn nhanh:** *Góc 3/4*, *X-Ray Nội Thất*, *Khớp Chân IK*, *Mặt Sau*.
   - **Chế độ X-Ray (`[X]`) & Thanh Tách Lớp (`[5]`):** Quan sát toàn bộ kết cấu bên trong gồm khung nhôm CNC, pack pin 6S2P, Raspberry Pi 5 + AI HAT+, mạch điều khiển STM32 và hệ truyền động 6 động cơ QDD.
   - **Nhấp chọn trực tiếp lên từng chi tiết 3D:** Tự động làm nổi bật và hiển thị vai trò kỹ thuật của từng cụm linh kiện.
-  - **Mô phỏng cân bằng & cơ chế an toàn:** Thử tác động lực xô (`[1]`/`[Q]`), leo gờ 15 mm (`[2]`), mô phỏng mất kết nối Host > 100 ms tự hạ thân an toàn (`[3]`) và công tắc ngắt nguồn cứng Camera/Micro (`[Space]`).
+  - **Sửa tham số LQR tại chỗ & Đo kiểm Trường hợp sai (`[L]`):** Chỉnh trực tiếp lực xô (`5–65 N`), khối lượng thân (`5–15 kg`), trần mô-men QDD (`3–12 N·m`), hệ số `K_θ`, `K_ω` và độ cao trọng tâm IK (`-105..+55 mm`) để kiểm chứng ngưỡng bão hòa/trượt ngã vật lý, chạy lô đo `N = 12` mẫu ở `1.000 Hz` và xuất báo cáo `.CSV`.
+  - **Mô phỏng cân bằng & cơ chế an toàn:** Thử tác động lực xô (`[1]`/`[Q]`), dựng dậy sau khi thử ngã (`[R]`), leo gờ 15 mm (`[2]`), mất kết nối Host > 100 ms tự hạ thân an toàn (`[3]`) và công tắc ngắt nguồn cứng Camera/Micro (`[Space]`).
 
 ---
 
@@ -142,6 +143,25 @@ flowchart LR
 
 - **An toàn chống ngã (Independent Watchdog 100 ms):** Vòng lặp cân bằng `1 kHz` trên STM32 hoạt động độc lập hoàn toàn với hệ điều hành Linux. Khi mất tín hiệu từ Host quá `100 ms`, Slave tự động hãm tốc về `0 m/s` và gập khớp gối hạ thấp trọng tâm đáp sàn an toàn.
 - **Bảo vệ quyền riêng tư theo thiết kế:** Công tắc gạt cơ khí phía sau thân cắt trực tiếp đường cấp điện cho Camera và Micro (kèm đèn LED báo trạng thái), dữ liệu nhận diện khuôn mặt được xử lý cục bộ trên máy.
+
+### 4.3. Bảng Số Đo Động Lực Học 1.000 Hz & Phân Tích Trường Hợp Sai (`N = 12` mẫu chuẩn)
+
+Bộ giải vi phân con lắc ngược 2 bậc tự do kết hợp giới hạn bão hòa dòng QDD (`τ_max`), suy giảm mô-men theo tốc độ (`Back-EMF 24V`) và giới hạn ma sát lốp cao su PU (`μ = 1.02`) được tích hợp trực tiếp trong tab **Tham số & Số đo (`#lab`)** của [`index.html`](./index.html) (khối hằng số `DEFAULT_LQR_PARAMS` và hàm `stepBalanceCore1kHz`):
+
+| Mẫu | Kịch bản kiểm thử | Tham số đầu vào (`F`, `m_thân`, `H`, `τ_max`, `K_θ / K_ω`) | Góc nghiêng đỉnh | Mô-men QDD đỉnh | Thời gian ổn định | Kết quả & Chẩn đoán kỹ thuật |
+| :-: | :--- | :--- | --: | --: | --: | :--- |
+| 1 | Xô chuẩn tới trước | `+38 N` · `7.4 kg` · `589 mm` · `9.0 N·m` · `285 / 66` | `15.4°` | `6.28 N·m` | `1.75 s` | **Đạt** (Trong giới hạn thiết kế `±20°`) |
+| 2 | Xô chuẩn lùi sau | `-38 N` · `7.4 kg` · `589 mm` · `9.0 N·m` · `285 / 66` | `15.4°` | `6.28 N·m` | `1.75 s` | **Đạt** (Đối xứng tiến/lùi) |
+| 3 | Xô nhẹ sinh hoạt | `+25 N` · `7.4 kg` · `589 mm` · `9.0 N·m` · `285 / 66` | `9.7°` | `4.14 N·m` | `1.54 s` | **Đạt** (Chưa chạm vùng bão hòa) |
+| 4 | Xô sát ngưỡng đứng chuẩn | `+40 N` · `7.4 kg` · `589 mm` · `9.0 N·m` · `285 / 66` | `18.8°` | `6.14 N·m` | `1.88 s` | **Đạt** (Biên an toàn trước điểm ngã `42 N`) |
+| 5 | **Trường hợp sai #1:** Quá lực xô ở thế đứng cao | `+44 N` · `7.4 kg` · `589 mm` · `9.0 N·m` · `285 / 66` | `82.6°` *(Ngã)* | `5.85 N·m` | — | **Sai / Ngã:** Xung lực vượt ngưỡng bám sàn & điểm bắt kịp trọng tâm (Capture Point `26.5°`) |
+| 6 | **Trường hợp sai #2:** Xung lực va chạm mạnh | `+52 N` · `7.4 kg` · `589 mm` · `9.0 N·m` · `285 / 66` | `82.6°` *(Ngã)* | `5.28 N·m` | — | **Sai / Ngã:** Bão hòa Back-EMF 24V khi bánh tăng tốc đuổi theo trọng tâm |
+| 7 | **Kiểm chứng khớp chân IK:** Hạ trọng tâm `-90 mm` đỡ lực lớn | `+46 N` · `7.4 kg` · **`499 mm`** · `9.0 N·m` · `285 / 66` | `14.5°` | `5.71 N·m` | `1.79 s` | **Đạt** *(Chứng minh vai trò gập khớp hông/gối QDD giúp tăng ngưỡng chịu xô từ `41 N` lên `> 50 N`)* |
+| 8 | **Trường hợp sai #3:** Duỗi cao chân `+55 mm` chịu xô | `+42 N` · `7.4 kg` · **`644 mm`** · `9.0 N·m` · `285 / 66` | `83.5°` *(Ngã)* | `5.99 N·m` | — | **Sai / Ngã:** Cánh tay đòn trọng tâm dài làm tăng mô-men lật trọng trường |
+| 9 | **Trường hợp sai #4:** Dùng động cơ mô-men nhỏ (`4.0 N·m`) | `+38 N` · `7.4 kg` · `589 mm` · **`4.0 N·m`** · `285 / 66` | `82.6°` *(Ngã)* | `2.79 N·m` | — | **Sai / Ngã:** Cắt phẳng mô-men QDD sớm (lý giải việc chọn QDD đỉnh `7.5–9.0 N·m`) |
+| 10 | **Trường hợp sai #5:** Hệ số độ cứng góc thấp (`K_θ = 160`) | `+38 N` · `7.4 kg` · `589 mm` · `9.0 N·m` · **`160 / 66`** | `82.6°` *(Ngã)* | `6.28 N·m` | — | **Sai / Ngã:** Thiếu độ cứng phản hồi góc so với mô-men lật `m·g·h·sin(θ)` |
+| 11 | **Trường hợp sai #6:** Thiếu giảm chấn góc (`K_ω = 16`) | `+38 N` · `7.4 kg` · `589 mm` · `9.0 N·m` · **`285 / 16`** | `82.6°` *(Ngã)* | `2.82 N·m` | — | **Sai / Ngã:** Vọt lố vận tốc góc, mất ổn định pha |
+| 12 | **Trường hợp sai #7:** Quá tải khối lượng thân (`13.5 kg`) | `+44 N` · **`13.5 kg`** · `589 mm` · `9.0 N·m` · `285 / 66` | `14.8°` | `6.91 N·m` | `2.74 s` | **Sai:** Quán tính lớn gây dao động kéo dài `> 2.6 s` chưa tắt hẳn |
 
 ---
 
