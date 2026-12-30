@@ -589,7 +589,20 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--sp-2);
-    margin-bottom: var(--sp-2);
+    margin-bottom: 6px;
+  }
+  .costume-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+    padding-top: 6px;
+    border-top: 1px solid var(--md-outline-var);
+  }
+  .costume-row .face-chip {
+    height: 25px;
+    padding: 0 8px;
+    font-size: var(--text-xs);
   }
   .swatches {
     display: flex;
@@ -908,11 +921,13 @@
   }
 
   /* Showroom 360 Turntable Mode */
-  .showroom-exit {
+  .showroom-controls {
     display: none;
     position: fixed;
     top: var(--sp-4);
     right: var(--sp-4);
+    gap: var(--sp-2);
+    align-items: center;
     z-index: var(--z-showroom);
   }
   .showroom-caption {
@@ -941,7 +956,7 @@
   }
   body.showroom-mode .scenario-bar,
   body.showroom-mode .hint-chip { opacity: 0; pointer-events: none; }
-  body.showroom-mode .showroom-exit { display: inline-flex; }
+  body.showroom-mode .showroom-controls { display: inline-flex; }
   body.showroom-mode .showroom-caption { display: inline-flex; align-items: center; }
 
   /* Responsive Narrow Desktop, Tablet & Phone */
@@ -1051,8 +1066,11 @@
   </div>
 </header>
 
-<button type="button" class="btn primary showroom-exit" id="btnShowroomExit" onclick="toggleTurntable(true)">Thoát trình chiếu 360°</button>
-<div class="showroom-caption">ZIRO — Robot đồng hành AI<span>Chế độ trưng bày 360° · Kéo để xoay tự do</span></div>
+<div class="showroom-controls">
+  <button type="button" class="btn" id="btnShowroomNext" onclick="cycleAccessoryTheme()">Chủ đề tiếp</button>
+  <button type="button" class="btn primary" id="btnShowroomExit" onclick="toggleTurntable(true)">Thoát trình chiếu 360°</button>
+</div>
+<div class="showroom-caption" id="showroomCaption">ZIRO — Trình chiếu 360°<span id="showroomSub">Vòng lặp động · Tự chuyển 4 trang phục chủ đề</span></div>
 
 <main class="workspace">
   <aside class="inspector" id="inspectorDrawer" aria-label="Bảng điều khiển và thông số 3D">
@@ -1107,6 +1125,13 @@
           <button type="button" class="face-chip" data-expr="cafe" aria-pressed="false" onclick="setExpression('cafe')">Nháy mắt</button>
           <button type="button" class="face-chip" data-expr="heart" aria-pressed="false" onclick="setExpression('heart')">Trái tim</button>
           <button type="button" class="face-chip" data-expr="sleep" aria-pressed="false" onclick="setExpression('sleep')">Ngủ nghỉ</button>
+        </div>
+        <div class="costume-row" role="group" aria-label="Phụ kiện trang trí theo chủ đề">
+          <button type="button" class="face-chip active" data-acc="none" aria-pressed="true" onclick="setAccessoryTheme('none')">Nguyên bản</button>
+          <button type="button" class="face-chip" data-acc="kindergarten" aria-pressed="false" onclick="setAccessoryTheme('kindergarten')">Vườn trẻ</button>
+          <button type="button" class="face-chip" data-acc="showroom" aria-pressed="false" onclick="setAccessoryTheme('showroom')">Showroom</button>
+          <button type="button" class="face-chip" data-acc="medical" aria-pressed="false" onclick="setAccessoryTheme('medical')">Y tế</button>
+          <button type="button" class="face-chip" data-acc="museum" aria-pressed="false" onclick="setAccessoryTheme('museum')">Bảo tàng</button>
         </div>
       </section>
 
@@ -1962,6 +1987,231 @@ window.addEventListener("DOMContentLoaded", function () {
   gl.bufferData(gl.ARRAY_BUFFER, arrowTris.byteLength, gl.DYNAMIC_DRAW);
   gl.bindVertexArray(null);
 
+  // =========================================================================
+  // 3B. PROCEDURAL 3D PBR THEMED ACCESSORIES (VƯỜN TRẺ / SHOWROOM / Y TẾ / BẢO TÀNG)
+  // Built cleanly around exact torso CAD bounds: shell_red X[-120..116.5], Y[-126..126], Z[275..545], LiDAR R=56 @ Z[545..589]
+  // =========================================================================
+  function createPbrVao(posArr, nrmArr, idxArr, rgb, metal, rough, exp, emissive = [0,0,0]) {
+    const posF32 = new Float32Array(posArr);
+    const nrmF32 = new Float32Array(nrmArr);
+    const idxU16 = new Uint16Array(idxArr);
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+    const vbP = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbP);
+    gl.bufferData(gl.ARRAY_BUFFER, posF32, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+    const vbN = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, vbN);
+    gl.bufferData(gl.ARRAY_BUFFER, nrmF32, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
+    const ib = gl.createBuffer();
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, idxU16, gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    return { vao, iCount: idxU16.length, idxType: gl.UNSIGNED_SHORT, rgb, metal, rough, exp: exp || [0,0,120], emissive };
+  }
+
+  function xfMesh(pos, nrm, cx, cy, cz, rx = 0, ry = 0, rz = 0) {
+    let m = mat4Id();
+    if (rz) m = mat4Mul(m, mat4Rz(rz));
+    if (ry) m = mat4Mul(m, mat4Ry(ry));
+    if (rx) m = mat4Mul(m, mat4Rx(rx));
+    for (let i = 0; i < pos.length; i += 3) {
+      const x = pos[i], y = pos[i+1], z = pos[i+2];
+      pos[i]   = m[0]*x + m[4]*y + m[8]*z  + cx;
+      pos[i+1] = m[1]*x + m[5]*y + m[9]*z  + cy;
+      pos[i+2] = m[2]*x + m[6]*y + m[10]*z + cz;
+      const nx = nrm[i], ny = nrm[i+1], nz = nrm[i+2];
+      const ox = m[0]*nx + m[4]*ny + m[8]*nz;
+      const oy = m[1]*nx + m[5]*ny + m[9]*nz;
+      const oz = m[2]*nx + m[6]*ny + m[10]*nz;
+      const nl = Math.hypot(ox, oy, oz) || 1;
+      nrm[i] = ox / nl; nrm[i+1] = oy / nl; nrm[i+2] = oz / nl;
+    }
+  }
+
+  function mkBox(cx, cy, cz, sx, sy, sz, rgb, metal, rough, exp, rx=0, ry=0, rz=0, em=[0,0,0]) {
+    const hx=sx/2, hy=sy/2, hz=sz/2;
+    const faces = [
+      [[hx,-hy,-hz],[hx,hy,-hz],[hx,hy,hz],[hx,-hy,hz],[1,0,0]],
+      [[-hx,hy,-hz],[-hx,-hy,-hz],[-hx,-hy,hz],[-hx,hy,hz],[-1,0,0]],
+      [[-hx,hy,-hz],[hx,hy,-hz],[hx,hy,hz],[-hx,hy,hz],[0,1,0]],
+      [[hx,-hy,-hz],[-hx,-hy,-hz],[-hx,-hy,hz],[hx,-hy,hz],[0,-1,0]],
+      [[-hx,-hy,hz],[hx,-hy,hz],[hx,hy,hz],[-hx,hy,hz],[0,0,1]],
+      [[-hx,hy,-hz],[hx,hy,-hz],[hx,-hy,-hz],[-hx,-hy,-hz],[0,0,-1]],
+    ];
+    const pos=[], nrm=[], idx=[];
+    faces.forEach((f, fi) => {
+      const b = fi * 4;
+      for (let k=0;k<4;k++) { pos.push(...f[k]); nrm.push(...f[4]); }
+      idx.push(b, b+1, b+2, b, b+2, b+3);
+    });
+    xfMesh(pos, nrm, cx, cy, cz, rx, ry, rz);
+    return createPbrVao(pos, nrm, idx, rgb, metal, rough, exp, em);
+  }
+
+  function mkSphere(cx, cy, cz, rxS, ryS, rzS, rgb, metal, rough, exp, rx=0, ry=0, rz=0, em=[0,0,0], segU=20, segV=14) {
+    const pos=[], nrm=[], idx=[];
+    for (let v=0; v<=segV; v++) {
+      const ph = (v / segV) * Math.PI;
+      const sp = Math.sin(ph), cp = Math.cos(ph);
+      for (let u=0; u<=segU; u++) {
+        const th = (u / segU) * Math.PI * 2;
+        const ct = Math.cos(th), st = Math.sin(th);
+        pos.push(rxS * sp * ct, ryS * sp * st, rzS * cp);
+        const nx = (sp * ct) / Math.max(0.1, rxS), ny = (sp * st) / Math.max(0.1, ryS), nz = cp / Math.max(0.1, rzS);
+        const nl = Math.hypot(nx, ny, nz) || 1;
+        nrm.push(nx/nl, ny/nl, nz/nl);
+      }
+    }
+    for (let v=0; v<segV; v++) for (let u=0; u<segU; u++) {
+      const a = v*(segU+1)+u, b = a+segU+1;
+      idx.push(a, b, a+1, b, b+1, a+1);
+    }
+    xfMesh(pos, nrm, cx, cy, cz, rx, ry, rz);
+    return createPbrVao(pos, nrm, idx, rgb, metal, rough, exp, em);
+  }
+
+  function mkCyl(cx, cy, cz, rTop, rBot, len, rgb, metal, rough, exp, rx=0, ry=0, rz=0, seg=24, em=[0,0,0]) {
+    const pos=[], nrm=[], idx=[];
+    const hz = len / 2;
+    const slope = (rBot - rTop) / Math.max(1e-3, len);
+    for (let i=0; i<=seg; i++) {
+      const a = (i / seg) * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a);
+      const nl = Math.hypot(ca, sa, slope) || 1;
+      pos.push(rBot*ca, rBot*sa, -hz); nrm.push(ca/nl, sa/nl, slope/nl);
+      pos.push(rTop*ca, rTop*sa,  hz); nrm.push(ca/nl, sa/nl, slope/nl);
+    }
+    for (let i=0; i<seg; i++) {
+      const b = i*2;
+      idx.push(b, b+2, b+1, b+1, b+2, b+3);
+    }
+    // Top & bottom caps
+    const tc = pos.length / 3;
+    pos.push(0,0,hz); nrm.push(0,0,1);
+    for (let i=0; i<=seg; i++) { const a=(i/seg)*Math.PI*2; pos.push(rTop*Math.cos(a), rTop*Math.sin(a), hz); nrm.push(0,0,1); }
+    for (let i=0; i<seg; i++) idx.push(tc, tc+1+i, tc+2+i);
+    const bc = pos.length / 3;
+    pos.push(0,0,-hz); nrm.push(0,0,-1);
+    for (let i=0; i<=seg; i++) { const a=(i/seg)*Math.PI*2; pos.push(rBot*Math.cos(a), rBot*Math.sin(a), -hz); nrm.push(0,0,-1); }
+    for (let i=0; i<seg; i++) idx.push(bc, bc+2+i, bc+1+i);
+    xfMesh(pos, nrm, cx, cy, cz, rx, ry, rz);
+    return createPbrVao(pos, nrm, idx, rgb, metal, rough, exp, em);
+  }
+
+  // Torus in YZ plane by default (facing +X, ideal for front round glasses rims & side ear rings)
+  function mkTorus(cx, cy, cz, R, r, rgb, metal, rough, exp, rx=0, ry=0, rz=0, segU=28, segV=12, arc=Math.PI*2) {
+    const pos=[], nrm=[], idx=[];
+    for (let u=0; u<=segU; u++) {
+      const th = (u / segU) * arc, ct = Math.cos(th), st = Math.sin(th);
+      for (let v=0; v<=segV; v++) {
+        const ph = (v / segV) * Math.PI * 2, cp = Math.cos(ph), sp = Math.sin(ph);
+        const rr = R + r * cp;
+        pos.push(r * sp, rr * ct, rr * st);
+        nrm.push(sp, cp * ct, cp * st);
+      }
+    }
+    for (let u=0; u<segU; u++) for (let v=0; v<segV; v++) {
+      const a = u*(segV+1)+v, b = a+segV+1;
+      idx.push(a, b, a+1, b, b+1, a+1);
+    }
+    xfMesh(pos, nrm, cx, cy, cz, rx, ry, rz);
+    return createPbrVao(pos, nrm, idx, rgb, metal, rough, exp);
+  }
+
+  const ACCESSORY_META = {
+    none:         { name: "Nguyên bản",     seed: "crimson", expr: "happy", sub: "Cấu hình tiêu chuẩn công nghiệp ZIRO CAD v4" },
+    kindergarten: { name: "Vườn trẻ & STEM", seed: "crimson", expr: "heart", sub: "Tai gấu mềm · Ba lô mini sau lưng · Chuông cổ thân thiện trẻ nhỏ" },
+    showroom:     { name: "Showroom & Café", seed: "crimson", expr: "cafe",  sub: "Mũ lễ tân Concierge · Nơ bướm vàng đồng · Tai nghe đón khách B2B" },
+    medical:      { name: "Y tế & Chăm sóc", seed: "sage",    expr: "happy", sub: "Mũ chữ thập đỏ 3D · Ống nghe bác sĩ · Hộp sơ cứu y tế sau lưng" },
+    museum:       { name: "Bảo tàng & Di sản", seed: "titan", expr: "study", sub: "Kính tròn gọng đồng xuyên mắt · Mũ nồi hướng dẫn viên · Khăn quàng" },
+  };
+  const SHOWROOM_ORDER = ["kindergarten", "showroom", "medical", "museum"];
+
+  const ACCESSORY_SETS = {
+    none: [],
+    kindergarten: [
+      // Left & right rounded bear ears flanking LiDAR cage cleanly (hypot(26,86)=89.8 > 56+29)
+      mkSphere(26,  86, 560, 15, 28, 29, [0.96, 0.68, 0.14], 0.05, 0.34, [0, 35, 160],  0.18, 0, 0),
+      mkSphere(26, -86, 560, 15, 28, 29, [0.96, 0.68, 0.14], 0.05, 0.34, [0,-35, 160], -0.18, 0, 0),
+      mkSphere(36,  86, 558,  8, 16, 17, [0.98, 0.72, 0.80], 0.02, 0.45, [0, 35, 160],  0.18, 0, 0),
+      mkSphere(36, -86, 558,  8, 16, 17, [0.98, 0.72, 0.80], 0.02, 0.45, [0,-35, 160], -0.18, 0, 0),
+      // Cheerful collar + golden bell below Wide-Cam chin bar
+      mkBox(118, 0, 283, 10, 118, 10, [0.10, 0.68, 0.65], 0.05, 0.36, [130, 0, -20]),
+      mkSphere(126, 0, 279, 11, 11, 11, [0.96, 0.76, 0.16], 0.86, 0.22, [150, 0, -20]),
+      // Cute student mini-backpack on rear shell (Z=348..466, clears Kill-Switch at Z=324)
+      mkBox(-138, 0, 408, 34, 116, 114, [0.20, 0.64, 0.90], 0.04, 0.42, [-180, 0, 0]),
+      mkBox(-156, 0, 382, 12,  86,  48, [0.96, 0.74, 0.18], 0.04, 0.38, [-205, 0, 0]),
+      mkBox(-157, 0, 404, 13,  74,   4, [0.95, 0.96, 0.97], 0.45, 0.25, [-208, 0, 0]),
+      mkTorus(-138, 0, 466, 18, 4.5, [0.96, 0.74, 0.18], 0.05, 0.36, [-180, 0, 20], 0, 0, 0, 18, 10, Math.PI),
+      mkBox(-122,  58, 408, 12, 12, 108, [0.12, 0.45, 0.70], 0.05, 0.45, [-155, 25, 0]),
+      mkBox(-122, -58, 408, 12, 12, 108, [0.12, 0.45, 0.70], 0.05, 0.45, [-155,-25, 0]),
+    ],
+    showroom: [
+      // Concierge Pillbox Hat tilted stylishly on right-front roof corner (clears LiDAR cage!)
+      mkCyl(36, -82, 558, 26, 28, 24, [0.11, 0.12, 0.15], 0.15, 0.34, [20, -40, 170], -0.26, 0.14, 0),
+      mkCyl(36, -82, 548, 29, 29,  5, [0.85, 0.68, 0.24], 0.88, 0.22, [20, -40, 165], -0.26, 0.14, 0),
+      mkSphere(60, -82, 556, 4.5, 4.5, 4.5, [0.90, 0.74, 0.26], 0.90, 0.20, [25, -40, 170]),
+      // Executive Satin Bowtie & Gold Center Knot below chin bar
+      mkCyl(123,  20, 282,  4, 15, 32, [0.10, 0.11, 0.14], 0.12, 0.30, [145,  15, -20], Math.PI/2, 0, 0.12, 16),
+      mkCyl(123, -20, 282, 15,  4, 32, [0.10, 0.11, 0.14], 0.12, 0.30, [145, -15, -20], Math.PI/2, 0,-0.12, 16),
+      mkBox(124,   0, 282, 11, 13, 13, [0.86, 0.68, 0.24], 0.88, 0.22, [150,   0, -20]),
+      // Concierge Headset ear cups on both sides + slim mic boom curving forward
+      mkCyl(14,  130, 434, 24, 24, 10, [0.14, 0.16, 0.20], 0.35, 0.32, [0,  110, 0], Math.PI/2, 0, 0),
+      mkCyl(14, -130, 434, 24, 24, 10, [0.14, 0.16, 0.20], 0.35, 0.32, [0, -110, 0], Math.PI/2, 0, 0),
+      mkTorus(14,  135, 434, 21, 2.6, [0.86, 0.68, 0.24], 0.88, 0.22, [0,  115, 0], 0, 0, Math.PI/2),
+      mkTorus(14, -135, 434, 21, 2.6, [0.86, 0.68, 0.24], 0.88, 0.22, [0, -115, 0], 0, 0, Math.PI/2),
+      mkBox(68, -130, 386, 118, 4.5, 4.5, [0.16, 0.18, 0.22], 0.65, 0.28, [30, -110, 0], 0, 0.44, 0),
+      mkBox(122, -104, 344, 4.5, 52, 4.5, [0.16, 0.18, 0.22], 0.65, 0.28, [95, -90, 0], 0, 0, 0.15),
+      mkSphere(124, -76, 340, 7, 5.5, 5.5, [0.12, 0.13, 0.16], 0.1, 0.72, [110, -70, 0]),
+      // Brushed Brass VIP Nameplate on left flank
+      mkBox(44, 129, 348, 52, 4, 28, [0.86, 0.68, 0.24], 0.88, 0.22, [0, 100, 0]),
+      mkBox(44, 131, 348, 44, 2, 20, [0.11, 0.12, 0.16], 0.20, 0.35, [0, 104, 0]),
+    ],
+    medical: [
+      // Crisp White Medical Cap on front roof brow (X=76..98, clears LiDAR at X=56 by 20 mm!)
+      mkBox(86, 0, 563, 20, 106, 36, [0.96, 0.97, 0.98], 0.04, 0.28, [45, 0, 165], 0, -0.18, 0),
+      mkBox(88, 0, 548, 22, 108,  6, [0.09, 0.56, 0.52], 0.06, 0.34, [45, 0, 160], 0, -0.18, 0),
+      // Raised 3D Crimson Medical Cross on front of cap
+      mkBox(98, 0, 565,  6,  8, 22, [0.84, 0.12, 0.14], 0.08, 0.26, [55, 0, 168], 0, -0.18, 0),
+      mkBox(98, 0, 565,  6, 22,  8, [0.84, 0.12, 0.14], 0.08, 0.26, [55, 0, 168], 0, -0.18, 0),
+      // Stethoscope collar tubing + stainless chestpiece below chin
+      mkBox(118,  0, 283,  8, 126,  8, [0.08, 0.52, 0.49], 0.08, 0.36, [130, 0, -20]),
+      mkCyl(125, 58, 283, 15, 15,  7, [0.86, 0.89, 0.92], 0.92, 0.16, [150, 20, -20], 0, Math.PI/2, 0),
+      mkCyl(128, 58, 283, 11, 11,  3, [0.08, 0.52, 0.49], 0.20, 0.32, [155, 20, -20], 0, Math.PI/2, 0),
+      mkBox(108,  122, 316, 10,  7, 68, [0.08, 0.52, 0.49], 0.08, 0.36, [60,  95, 0]),
+      mkBox(108, -122, 316, 10,  7, 68, [0.08, 0.52, 0.49], 0.08, 0.36, [60, -95, 0]),
+      mkSphere(124, -56, 283, 6.5, 6.5, 6.5, [0.86, 0.89, 0.92], 0.90, 0.18, [145, -20, -20]),
+      // First-Aid Medical Pack mounted cleanly on rear shell
+      mkBox(-137, 0, 408, 32, 114, 102, [0.96, 0.97, 0.98], 0.04, 0.30, [-180, 0, 0]),
+      mkBox(-154, 0, 408,  6,  14,  48, [0.84, 0.12, 0.14], 0.08, 0.26, [-200, 0, 0]),
+      mkBox(-154, 0, 408,  6,  48,  14, [0.84, 0.12, 0.14], 0.08, 0.26, [-200, 0, 0]),
+      mkTorus(-137, 0, 459, 18, 4.0, [0.78, 0.82, 0.86], 0.88, 0.20, [-180, 0, 20], 0, 0, 0, 18, 10, Math.PI),
+    ],
+    museum: [
+      // Round Brass Curator Spectacles (hollow torus frames so glowing LED eyes shine straight through!)
+      mkTorus(124,  45, 438, 34, 2.7, [0.86, 0.68, 0.26], 0.90, 0.20, [160,  15, 0]),
+      mkTorus(124, -45, 438, 34, 2.7, [0.86, 0.68, 0.26], 0.90, 0.20, [160, -15, 0]),
+      mkBox(124,   0, 444,  4, 24, 4, [0.86, 0.68, 0.26], 0.90, 0.20, [160, 0, 0]),
+      mkBox(124,  92, 442,  4, 28, 4, [0.86, 0.68, 0.26], 0.90, 0.20, [155, 20, 0]),
+      mkBox(124, -92, 442,  4, 28, 4, [0.86, 0.68, 0.26], 0.90, 0.20, [155,-20, 0]),
+      mkBox(112,  106, 442, 26, 4, 4, [0.86, 0.68, 0.26], 0.90, 0.20, [95,  60, 0]),
+      mkBox(112, -106, 442, 26, 4, 4, [0.86, 0.68, 0.26], 0.90, 0.20, [95, -60, 0]),
+      // Artistic Curator Navy Beret tilted on left-front roof corner (clears LiDAR cage!)
+      mkSphere(36, 82, 558, 33, 35, 14, [0.14, 0.22, 0.36], 0.05, 0.55, [20, 40, 170], 0.26, 0.12, 0),
+      mkCyl(36, 82, 548, 25, 25, 6, [0.84, 0.66, 0.24], 0.85, 0.25, [20, 40, 165], 0.26, 0.12, 0),
+      mkCyl(34, 86, 574, 2.5, 3.5, 12, [0.14, 0.22, 0.36], 0.05, 0.55, [20, 42, 178], 0.26, 0.12, 0),
+      // Warm Ochre Museum Scarf & Audio-Guide Lanyard Badge below chin
+      mkBox(118,  0, 282, 12, 174, 14, [0.82, 0.48, 0.10], 0.04, 0.62, [130, 0, -20]),
+      mkBox(122, -62, 256, 10,  28, 44, [0.82, 0.48, 0.10], 0.04, 0.62, [140,-20, -35], 0, 0.08, 0),
+      mkBox(124,  54, 266,  5,  24, 30, [0.95, 0.96, 0.98], 0.08, 0.30, [148, 20, -30]),
+      mkBox(126,  54, 273,  3,  20,  8, [0.14, 0.22, 0.36], 0.10, 0.36, [150, 20, -30]),
+    ],
+  };
+
   // Hide loading overlay now that all 224-solid VAOs are ready on GPU
   const stageLoader = document.getElementById("stageLoader");
   if (stageLoader) {
@@ -2047,8 +2297,11 @@ window.addEventListener("DOMContentLoaded", function () {
     pushVis: 0,
     pushDir: 1,
     colorway: "crimson",
+    accessory: "none",
     darkMode: false,
     turntable: false,
+    showroomTime: 0,
+    showroomStageIdx: -1,
     touchTimer: 0,
     prevExpr: "happy",
   };
@@ -2098,6 +2351,8 @@ window.addEventListener("DOMContentLoaded", function () {
     mPillState: document.getElementById("mPillState"),
     mLblState: document.getElementById("mLblState"),
     btnShowroomExit: document.getElementById("btnShowroomExit"),
+    showroomCaption: document.getElementById("showroomCaption"),
+    showroomSub: document.getElementById("showroomSub"),
     btnPanels: document.getElementById("btnPanels"),
     inspector: document.getElementById("inspectorDrawer"),
     btnXray: document.getElementById("btnXray"),
@@ -2176,7 +2431,7 @@ window.addEventListener("DOMContentLoaded", function () {
     if (dom.mLblState) dom.mLblState.textContent = text;
   }
 
-  window.setColorway = function(key) {
+  window.setColorway = function(key, silent = false) {
     if (!COLORWAYS[key]) return;
     sim.colorway = key;
     document.documentElement.setAttribute("data-seed", key);
@@ -2186,7 +2441,49 @@ window.addEventListener("DOMContentLoaded", function () {
       b.setAttribute("aria-pressed", active ? "true" : "false");
     });
     syncScopePalette();
-    showToast(`Đã đổi vỏ và bảng màu Material You: ${COLORWAYS[key].name}.`);
+    if (!silent) showToast(`Đã đổi vỏ và bảng màu Material You: ${COLORWAYS[key].name}.`);
+  };
+
+  function updateShowroomCaption() {
+    if (!dom.showroomCaption || !dom.showroomSub) return;
+    const meta = ACCESSORY_META[sim.accessory] || ACCESSORY_META.none;
+    const idx = SHOWROOM_ORDER.indexOf(sim.accessory);
+    const stepTxt = idx >= 0 ? ` (${idx + 1}/${SHOWROOM_ORDER.length})` : "";
+    dom.showroomCaption.firstChild.nodeValue = `ZIRO — ${meta.name}${stepTxt}`;
+    dom.showroomSub.textContent = meta.sub;
+  }
+
+  window.setAccessoryTheme = function(themeKey, silent = false) {
+    if (!ACCESSORY_SETS[themeKey]) return;
+    sim.accessory = themeKey;
+    document.querySelectorAll(".costume-row .face-chip[data-acc]").forEach((b) => {
+      const active = b.dataset.acc === themeKey;
+      b.classList.toggle("active", active);
+      b.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    const meta = ACCESSORY_META[themeKey];
+    if (meta) {
+      setColorway(meta.seed, true);
+      if (!sim.watchdog && !sim.killSwitch && !sim.fallen) {
+        sim.expr = meta.expr;
+        ledDirty = true;
+        document.querySelectorAll(".face-chip[data-expr]").forEach((b) => {
+          const active = b.dataset.expr === meta.expr;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+      updateShowroomCaption();
+      if (!silent) showToast(`Chủ đề ${meta.name}: ${meta.sub}.`);
+    }
+  };
+
+  window.cycleAccessoryTheme = function() {
+    const cur = SHOWROOM_ORDER.indexOf(sim.accessory);
+    const nextIdx = (cur + 1) % SHOWROOM_ORDER.length;
+    sim.showroomStageIdx = nextIdx;
+    sim.showroomTime = nextIdx * 6.0;
+    setAccessoryTheme(SHOWROOM_ORDER[nextIdx], false);
   };
 
   window.toggleTheme = function() {
@@ -2256,7 +2553,8 @@ window.addEventListener("DOMContentLoaded", function () {
         sim.rollTarget = 0;
         setManualHeight(0);
         setManualPitch(0);
-        if (dom.slHeight) dom.slHeight.value = 0;
+        setAccessoryTheme("none", true);
+    if (dom.slHeight) dom.slHeight.value = 0;
         if (dom.slPitch) dom.slPitch.value = 0;
       }
     }, 1500));
@@ -2269,7 +2567,12 @@ window.addEventListener("DOMContentLoaded", function () {
     document.body.classList.toggle("showroom-mode", sim.turntable);
     syncToggleButtons([dom.btnTurntable], sim.turntable);
     if (sim.turntable) {
+      if (sim.fallen) standUpRobot(true);
+      if (sim.watchdog) toggleWatchdog();
       sim.camLerp = false;
+      sim.showroomTime = 0;
+      sim.showroomStageIdx = 0;
+      setAccessoryTheme(SHOWROOM_ORDER[0], true);
       if (dom.inspector) dom.inspector.classList.remove("open");
       if (dom.btnPanels) {
         dom.btnPanels.classList.remove("active");
@@ -2277,10 +2580,14 @@ window.addEventListener("DOMContentLoaded", function () {
       }
       if (dom.btnShowroomExit) dom.btnShowroomExit.focus();
       showToast(reducedMotion
-        ? "Chế độ trưng bày 360° (đã giảm chuyển động tự xoay): kéo để xoay tự do, nhấn Esc để thoát."
-        : "Chế độ trưng bày Showroom 360°: nhấn Esc hoặc nút góc trên phải để thoát.");
-    } else if (wasOn && dom.btnTurntable) {
-      dom.btnTurntable.focus();
+        ? "Trình chiếu 360°: tự chuyển 4 chủ đề trang phục (Vườn trẻ · Showroom · Y tế · Bảo tàng), kéo để xoay."
+        : "Trình chiếu 360°: vòng lặp 24 giây tự động dao động cân bằng, nhún chân và chuyển 4 trang phục chủ đề.");
+    } else if (wasOn) {
+      setManualHeight(0);
+      setManualPitch(0);
+      sim.rollTarget = 0;
+      if (dom.slPitch) dom.slPitch.value = 0;
+      if (dom.btnTurntable) dom.btnTurntable.focus();
     }
   };
 
@@ -2351,6 +2658,7 @@ window.addEventListener("DOMContentLoaded", function () {
       b.classList.toggle("active", active);
       b.setAttribute("aria-pressed", active ? "true" : "false");
     });
+    setAccessoryTheme("none", true);
     if (dom.slHeight) dom.slHeight.value = 0;
     if (dom.slHeightLab) dom.slHeightLab.value = 0;
     if (dom.slPitch) dom.slPitch.value = 0;
@@ -2996,6 +3304,7 @@ window.addEventListener("DOMContentLoaded", function () {
     setLqrParam("K_th", sim.lqr.K_th);
     setLqrParam("K_w", sim.lqr.K_w);
     setManualHeight(0);
+    setAccessoryTheme("none", true);
     if (dom.slHeight) dom.slHeight.value = 0;
     if (dom.slHeightLab) dom.slHeightLab.value = 0;
     if (sim.fallen) standUpRobot(true);
@@ -3013,7 +3322,8 @@ window.addEventListener("DOMContentLoaded", function () {
       sim.dz = 0;
       setLqrParam("forceN", 46);
       if (dom.slForce) dom.slForce.value = 46;
-      if (dom.slHeight) dom.slHeight.value = 0;
+      setAccessoryTheme("none", true);
+    if (dom.slHeight) dom.slHeight.value = 0;
       if (dom.slHeightLab) dom.slHeightLab.value = 0;
     } else if (preset === "lowcom_save") {
       setManualHeight(-90);
@@ -3786,12 +4096,39 @@ window.addEventListener("DOMContentLoaded", function () {
     histTorque[histPtr] = sim.torqueNm;
     histPtr = (histPtr + 1) % HIST;
 
-    // Touch timer recovery & Showroom 360° Turntable rotation (honors reducedMotion)
+    // Touch timer recovery & Grand 360° Showroom Choreography (24s master cycle: orbit + oscillation + patrol + 4 costumes!)
     if (sim.touchTimer > 0) {
       sim.touchTimer = Math.max(0, sim.touchTimer - rawDt);
     }
-    if (sim.turntable && !dragMode && !reducedMotion) {
-      sim.camAz += rawDt * 0.34;
+    if (sim.turntable) {
+      const cycleDur = 24.0; // 4 themed costumes × 6 seconds = 1 grand 360° cycle
+      sim.showroomTime = (sim.showroomTime + rawDt) % cycleDur;
+      const stageIdx = Math.floor(sim.showroomTime / 6.0) % SHOWROOM_ORDER.length;
+      if (stageIdx !== sim.showroomStageIdx) {
+        sim.showroomStageIdx = stageIdx;
+        setAccessoryTheme(SHOWROOM_ORDER[stageIdx], true);
+      }
+      if (!reducedMotion) {
+        const t = sim.showroomTime;
+        if (!dragMode) {
+          // Exact 1 full 360° revolution per 24s grand cycle + gentle camera elevation breathing
+          sim.camAz += rawDt * ((Math.PI * 2) / cycleDur);
+          sim.camEl = 0.25 + 0.085 * Math.sin(t * ((Math.PI * 2) / 12.0));
+        }
+        if (!sim.fallen && !sim.watchdog && !sim.bumpActive) {
+          // Continuous lively IK knee bounce + playful body sway + gentle self-balancing forward/backward patrol
+          sim.dzTarget = -14 + 26 * Math.sin(t * 1.65);
+          sim.rollTarget = 6.2 * Math.sin(t * 1.05);
+          sim.manualPitchTarget = 4.2 * Math.sin(t * 0.82);
+          const vPatrol = 0.34 * Math.sin(t * 0.78);
+          sim.scrollXmm += vPatrol * 1000 * rawDt;
+          sim.wheelPhi += (vPatrol / rW) * rawDt;
+          // Subtle dynamic lean driven by patrol acceleration (dv/dt = 0.34*0.78*cos)
+          const targetLean = 0.068 * Math.cos(t * 0.78);
+          sim.theta += (targetLean - sim.theta) * Math.min(1, rawDt * 4.5);
+          sim.torqueNm = Math.max(-sim.lqr.tauMax, Math.min(sim.lqr.tauMax, targetLean * 22.0));
+        }
+      }
     }
 
     // Smooth camera preset interpolation
@@ -3953,6 +4290,38 @@ window.addEventListener("DOMContentLoaded", function () {
     gl.disable(gl.BLEND);
     gl.depthMask(true);
     for (const item of opaque) drawCadItem(item.m, item.effAlpha);
+
+    // 2b. Procedural 3D Themed Accessories (mounted cleanly to T_torso with explode & X-ray support)
+    const activeAcc = ACCESSORY_SETS[sim.accessory] || [];
+    if (activeAcc.length) {
+      const accAlpha = sim.xray ? 0.24 : 1.0;
+      if (sim.xray) {
+        gl.enable(gl.BLEND);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+        gl.depthMask(false);
+      }
+      gl.useProgram(pbrProg);
+      gl.uniformMatrix4fv(U_PBR.vp, false, vp);
+      gl.uniform3fv(U_PBR.camPos, eye);
+      for (const a of activeAcc) {
+        const aModel = sim.explodeT > 0.0005
+          ? mat4Mul(T_torso, mat4T(a.exp[0] * sim.explodeT, a.exp[1] * sim.explodeT, a.exp[2] * sim.explodeT))
+          : T_torso;
+        gl.uniformMatrix4fv(U_PBR.model, false, aModel);
+        gl.uniform3fv(U_PBR.color, a.rgb);
+        gl.uniform1f(U_PBR.metal, a.metal);
+        gl.uniform1f(U_PBR.rough, a.rough);
+        gl.uniform1f(U_PBR.alpha, accAlpha);
+        gl.uniform3fv(U_PBR.emissive, a.emissive);
+        gl.uniform1f(U_PBR.highlight, 0.0);
+        gl.bindVertexArray(a.vao);
+        gl.drawElements(gl.TRIANGLES, a.iCount, a.idxType, 0);
+      }
+      if (sim.xray) {
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+      }
+    }
 
     // 3. Live 3D Emissive LED Dot-Matrix Quad
     const lcdModel = sim.explodeT > 0.0005
