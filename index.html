@@ -1060,7 +1060,7 @@
     <button type="button" class="btn" id="btnXray" aria-pressed="false" onclick="toggleXray()">X-Ray</button>
     <button type="button" class="btn" id="btnSensors" aria-pressed="false" onclick="toggleSensors()">Cảm biến</button>
     <button type="button" class="btn" id="btnExp" aria-pressed="false" onclick="toggleExplode()">Tách lớp</button>
-    <button type="button" class="btn" id="btnTurntable" aria-pressed="false" onclick="toggleTurntable()">Trình chiếu 360°</button>
+    <button type="button" class="btn" id="btnTurntable" aria-pressed="false" onclick="toggleTurntable()">Chạy Demo</button>
     <button type="button" class="btn outlined" id="btnTheme" aria-pressed="false" onclick="toggleTheme()">Nền tối</button>
     <button type="button" class="btn primary" onclick="resetView()">Đặt lại</button>
   </div>
@@ -1068,9 +1068,9 @@
 
 <div class="showroom-controls">
   <button type="button" class="btn" id="btnShowroomNext" onclick="cycleAccessoryTheme()">Chủ đề tiếp</button>
-  <button type="button" class="btn primary" id="btnShowroomExit" onclick="toggleTurntable(true)">Thoát trình chiếu 360°</button>
+  <button type="button" class="btn primary" id="btnShowroomExit" onclick="toggleTurntable(true)">Thoát Demo</button>
 </div>
-<div class="showroom-caption" id="showroomCaption">ZIRO — Trình chiếu 360°<span id="showroomSub">Vòng lặp động · Tự chuyển 4 trang phục chủ đề</span></div>
+<div class="showroom-caption" id="showroomCaption">ZIRO — Chạy Demo tự động<span id="showroomSub">Chạy tiến · Vượt gờ 15 mm · Né chướng ngại · Đổi 4 trang phục</span></div>
 
 <main class="workspace">
   <aside class="inspector" id="inspectorDrawer" aria-label="Bảng điều khiển và thông số 3D">
@@ -2122,6 +2122,13 @@ window.addEventListener("DOMContentLoaded", function () {
     return createPbrVao(pos, nrm, idx, rgb, metal, rough, exp);
   }
 
+  // 3D PBR Low Floor Obstacle (Safety Cone + Base Plate for autonomous obstacle braking/reverse demo)
+  const OBSTACLE_MESHES = [
+    mkBox(0, 0,   8, 128, 128, 16, [0.14, 0.16, 0.20], 0.10, 0.55, [0,0,0]),
+    mkCyl(0, 0,  82,  12,  46, 134, [0.96, 0.36, 0.06], 0.05, 0.34, [0,0,0], 0, 0, 0, 24),
+    mkCyl(0, 0,  90,  22,  32,  32, [0.97, 0.98, 0.99], 0.15, 0.22, [0,0,0], 0, 0, 0, 24, [0.16, 0.16, 0.16]),
+  ];
+
   const ACCESSORY_META = {
     none:         { name: "Nguyên bản",     seed: "crimson", expr: "happy", sub: "Cấu hình tiêu chuẩn công nghiệp ZIRO CAD v4" },
     kindergarten: { name: "Vườn trẻ & STEM", seed: "crimson", expr: "heart", sub: "Tai gấu mềm · Ba lô mini sau lưng · Chuông cổ thân thiện trẻ nhỏ" },
@@ -2302,6 +2309,11 @@ window.addEventListener("DOMContentLoaded", function () {
     turntable: false,
     showroomTime: 0,
     showroomStageIdx: -1,
+    showroomLastEvt: -1,
+    showroomPhaseTxt: "",
+    obsActive: false,
+    obsXmm: 640,
+    obsYmm: 0,
     touchTimer: 0,
     prevExpr: "happy",
   };
@@ -2450,7 +2462,8 @@ window.addEventListener("DOMContentLoaded", function () {
     const idx = SHOWROOM_ORDER.indexOf(sim.accessory);
     const stepTxt = idx >= 0 ? ` (${idx + 1}/${SHOWROOM_ORDER.length})` : "";
     dom.showroomCaption.firstChild.nodeValue = `ZIRO — ${meta.name}${stepTxt}`;
-    dom.showroomSub.textContent = meta.sub;
+    const phaseSuffix = sim.turntable && sim.showroomPhaseTxt ? ` · ${sim.showroomPhaseTxt}` : "";
+    dom.showroomSub.textContent = meta.sub + phaseSuffix;
   }
 
   window.setAccessoryTheme = function(themeKey, silent = false) {
@@ -2483,7 +2496,11 @@ window.addEventListener("DOMContentLoaded", function () {
     const nextIdx = (cur + 1) % SHOWROOM_ORDER.length;
     sim.showroomStageIdx = nextIdx;
     sim.showroomTime = nextIdx * 6.0;
-    setAccessoryTheme(SHOWROOM_ORDER[nextIdx], false);
+    sim.showroomLastEvt = -1;
+    sim.showroomPhaseTxt = "";
+    sim.obsActive = false;
+    sim.bumpActive = false;
+    setAccessoryTheme(SHOWROOM_ORDER[nextIdx], sim.turntable);
   };
 
   window.toggleTheme = function() {
@@ -2569,9 +2586,16 @@ window.addEventListener("DOMContentLoaded", function () {
     if (sim.turntable) {
       if (sim.fallen) standUpRobot(true);
       if (sim.watchdog) toggleWatchdog();
-      sim.camLerp = false;
+      sim.camLerp = true;
+      sim.camGoalAz = -0.96;
+      sim.camGoalEl = 0.23;
+      sim.camGoalDist = 1320;
+      sim.camGoalTarget = [85, 0, 245];
       sim.showroomTime = 0;
       sim.showroomStageIdx = 0;
+      sim.showroomLastEvt = -1;
+      sim.showroomPhaseTxt = "Chạy tiến tự hành";
+      sim.obsActive = false;
       setAccessoryTheme(SHOWROOM_ORDER[0], true);
       if (dom.inspector) dom.inspector.classList.remove("open");
       if (dom.btnPanels) {
@@ -2580,9 +2604,17 @@ window.addEventListener("DOMContentLoaded", function () {
       }
       if (dom.btnShowroomExit) dom.btnShowroomExit.focus();
       showToast(reducedMotion
-        ? "Trình chiếu 360°: tự chuyển 4 chủ đề trang phục (Vườn trẻ · Showroom · Y tế · Bảo tàng), kéo để xoay."
-        : "Trình chiếu 360°: vòng lặp 24 giây tự động dao động cân bằng, nhún chân và chuyển 4 trang phục chủ đề.");
+        ? "Chế độ Demo: tự chuyển 4 trang phục chủ đề, kéo để đổi góc nhìn tự do."
+        : "Chế độ Demo tự động: chạy tiến, vượt gờ 15 mm, lùi né chướng ngại và đổi 4 trang phục (kéo chuột để xoay tự do).");
     } else if (wasOn) {
+      sim.obsActive = false;
+      sim.bumpActive = false;
+      sim.showroomPhaseTxt = "";
+      sim.bumpZmm = 0;
+      sim.torsoBumpZmm = 0;
+      sim.torsoBumpVz = 0;
+      sim.legCompMm = 0;
+      syncToggleButtons([dom.btnBump], false);
       setManualHeight(0);
       setManualPitch(0);
       sim.rollTarget = 0;
@@ -2877,7 +2909,9 @@ window.addEventListener("DOMContentLoaded", function () {
           sim.torsoBumpVz = 0;
           sim.legCompMm = 0;
           syncToggleButtons([dom.btnBump], false);
-          showToast("Đã vượt gờ 15 mm êm ái — khớp gối QDD và lò xo Coilover hấp thụ xung lực.");
+          if (!sim.turntable) {
+            showToast("Đã vượt gờ 15 mm êm ái — khớp gối QDD và lò xo Coilover hấp thụ xung lực.");
+          }
         } else {
           sim.bumpZmm = computeWheelBumpZ(sim.bumpXmm);
           sim.scrollXmm += vApproach * dt;
@@ -4096,36 +4130,87 @@ window.addEventListener("DOMContentLoaded", function () {
     histTorque[histPtr] = sim.torqueNm;
     histPtr = (histPtr + 1) % HIST;
 
-    // Touch timer recovery & Grand 360° Showroom Choreography (24s master cycle: orbit + oscillation + patrol + 4 costumes!)
+    // Touch timer recovery & Autonomous Track Demo Choreography (24s grand cycle, NO 360° camera spin!)
+    // Forward cruise + occasional reverse obstacle avoidance + periodic 15mm floor bumps + 4 themed costumes
     if (sim.touchTimer > 0) {
       sim.touchTimer = Math.max(0, sim.touchTimer - rawDt);
     }
     if (sim.turntable) {
-      const cycleDur = 24.0; // 4 themed costumes × 6 seconds = 1 grand 360° cycle
+      const cycleDur = 24.0; // 4 themed costumes × 6 seconds = 1 grand cycle
       sim.showroomTime = (sim.showroomTime + rawDt) % cycleDur;
-      const stageIdx = Math.floor(sim.showroomTime / 6.0) % SHOWROOM_ORDER.length;
+      const t = sim.showroomTime;
+      const stageIdx = Math.floor(t / 6.0) % SHOWROOM_ORDER.length;
       if (stageIdx !== sim.showroomStageIdx) {
         sim.showroomStageIdx = stageIdx;
         setAccessoryTheme(SHOWROOM_ORDER[stageIdx], true);
       }
-      if (!reducedMotion) {
-        const t = sim.showroomTime;
-        if (!dragMode) {
-          // Exact 1 full 360° revolution per 24s grand cycle + gentle camera elevation breathing
-          sim.camAz += rawDt * ((Math.PI * 2) / cycleDur);
-          sim.camEl = 0.25 + 0.085 * Math.sin(t * ((Math.PI * 2) / 12.0));
+      if (!reducedMotion && !sim.fallen && !sim.watchdog) {
+        // Trigger floor events deterministically across the 24s cycle:
+        // Stage 0 & 2: 15mm floor threshold bump + brief reverse at tail of stage
+        // Stage 1 & 3: 3D low floor safety cone -> approach, brake, reverse & sidestep around, resume forward
+        const evtSlot = Math.floor(t / 6.0);
+        const stageT = t - evtSlot * 6.0;
+        if (stageT >= 0.7 && stageT < 1.1 && sim.showroomLastEvt !== evtSlot) {
+          sim.showroomLastEvt = evtSlot;
+          if (evtSlot === 0 || evtSlot === 2) {
+            sim.obsActive = false;
+            sim.bumpActive = true;
+            sim.bumpXmm = 420;
+            sim.torsoBumpZmm = 0;
+            sim.torsoBumpVz = 0;
+          } else {
+            sim.bumpActive = false;
+            sim.obsActive = true;
+            sim.obsXmm = 640;
+            sim.obsYmm = 0;
+          }
         }
-        if (!sim.fallen && !sim.watchdog && !sim.bumpActive) {
-          // Continuous lively IK knee bounce + playful body sway + gentle self-balancing forward/backward patrol
-          sim.dzTarget = -14 + 26 * Math.sin(t * 1.65);
-          sim.rollTarget = 6.2 * Math.sin(t * 1.05);
-          sim.manualPitchTarget = 4.2 * Math.sin(t * 0.82);
-          const vPatrol = 0.34 * Math.sin(t * 0.78);
-          sim.scrollXmm += vPatrol * 1000 * rawDt;
-          sim.wheelPhi += (vPatrol / rW) * rawDt;
-          // Subtle dynamic lean driven by patrol acceleration (dv/dt = 0.34*0.78*cos)
-          const targetLean = 0.068 * Math.cos(t * 0.78);
-          sim.theta += (targetLean - sim.theta) * Math.min(1, rawDt * 4.5);
+
+        // Autonomous forward cruise with occasional brief reverse & obstacle avoidance
+        let vCruise = 0.34;
+        let targetLean = 0.055; // forward self-balancing lean while cruising forward
+        let phaseTxt = sim.bumpActive ? "Vượt gờ 15 mm" : "Chạy tiến tự hành";
+        if (sim.obsActive) {
+          if (stageT >= 1.9 && stageT < 3.4) {
+            // Obstacle detected ahead -> brake & reverse slightly while sidestepping around it
+            vCruise = -0.22;
+            targetLean = -0.075;
+            phaseTxt = "Gặp chướng ngại · Phanh & lùi né";
+            const avoidP = Math.min(1, Math.max(0, (stageT - 2.4) / 1.0));
+            if (avoidP > 0) sim.obsYmm = 270 * avoidP;
+          } else if (stageT >= 3.4 && stageT < 3.9) {
+            vCruise = 0.08;
+            targetLean = 0.02;
+            phaseTxt = "Chuyển hướng tiến tiếp";
+          } else {
+            phaseTxt = stageT < 1.9 ? "Tiếp cận chướng ngại" : "Vượt qua chướng ngại";
+          }
+          sim.obsXmm -= vCruise * 1000 * rawDt;
+          if (sim.obsXmm < -580 || stageT > 5.75) {
+            sim.obsActive = false;
+          }
+        } else if (!sim.bumpActive && stageT >= 4.4 && stageT < 5.3) {
+          // Occasional brief gentle reverse even on open floor
+          vCruise = -0.18;
+          targetLean = -0.052;
+          phaseTxt = "Lùi nhẹ giữ thăng bằng";
+        }
+        if (phaseTxt !== sim.showroomPhaseTxt) {
+          sim.showroomPhaseTxt = phaseTxt;
+          updateShowroomCaption();
+        }
+
+        // Gentle continuous embodied knee breathing + friendly side sway
+        sim.dzTarget = -10 + 18 * Math.sin(t * 1.55);
+        sim.rollTarget = sim.obsActive && stageT >= 2.2 && stageT < 3.6
+          ? -7.5
+          : 4.5 * Math.sin(t * 0.95);
+        sim.manualPitchTarget = 2.8 * Math.sin(t * 0.75);
+
+        if (!sim.bumpActive) {
+          sim.scrollXmm += vCruise * 1000 * rawDt;
+          sim.wheelPhi += (vCruise / rW) * rawDt;
+          sim.theta += (targetLean - sim.theta) * Math.min(1, rawDt * 4.8);
           sim.torqueNm = Math.max(-sim.lqr.tauMax, Math.min(sim.lqr.tauMax, targetLean * 22.0));
         }
       }
@@ -4244,6 +4329,27 @@ window.addEventListener("DOMContentLoaded", function () {
       gl.uniform4f(U_FLAT.color, 0.92, 0.62, 0.12, 1.0);
       gl.bindVertexArray(bumpVao);
       gl.drawArrays(gl.TRIANGLES, 0, 30);
+    }
+
+    // 1c. Optional 3D PBR Floor Obstacle (Safety Cone during Autonomous Demo)
+    if (sim.obsActive) {
+      gl.disable(gl.BLEND);
+      gl.depthMask(true);
+      gl.useProgram(pbrProg);
+      gl.uniformMatrix4fv(U_PBR.vp, false, vp);
+      gl.uniform3fv(U_PBR.camPos, eye);
+      const obsM = mat4T(sim.obsXmm, sim.obsYmm, 0);
+      for (const om of OBSTACLE_MESHES) {
+        gl.uniformMatrix4fv(U_PBR.model, false, obsM);
+        gl.uniform3fv(U_PBR.color, om.rgb);
+        gl.uniform1f(U_PBR.metal, om.metal);
+        gl.uniform1f(U_PBR.rough, om.rough);
+        gl.uniform1f(U_PBR.alpha, 1.0);
+        gl.uniform3fv(U_PBR.emissive, om.emissive);
+        gl.uniform1f(U_PBR.highlight, 0.0);
+        gl.bindVertexArray(om.vao);
+        gl.drawElements(gl.TRIANGLES, om.iCount, om.idxType, 0);
+      }
     }
 
     // 2. Opaque & Translucent CAD v4 Meshes (cached uniforms + reused arrays)
