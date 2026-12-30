@@ -1156,8 +1156,8 @@
         </div>
         <div class="lqr-grid">
           <div class="slider-row">
-            <div class="slider-lbl"><label for="slForce">Lực xô</label><span class="num" id="sForceVal">38 N</span></div>
-            <input type="range" id="slForce" min="5" max="65" step="1" value="38" aria-valuetext="38 N" oninput="setLqrParam('forceN', Number(this.value))">
+            <div class="slider-lbl"><label for="slForce">Lực xô</label><span class="num" id="sForceVal">25 N</span></div>
+            <input type="range" id="slForce" min="5" max="65" step="1" value="25" aria-valuetext="25 N" oninput="setLqrParam('forceN', Number(this.value))">
           </div>
           <div class="slider-row">
             <div class="slider-lbl"><label for="slMass">Thân trên</label><span class="num" id="sMassVal">7.4 kg</span></div>
@@ -1267,8 +1267,8 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <div class="scenario-bar" role="toolbar" aria-label="Kịch bản kiểm thử vật lý">
-      <button type="button" class="btn" id="btnPushPos" onclick="triggerPush(1)">Xô đẩy +38 N</button>
-      <button type="button" class="btn" id="btnPushNeg" onclick="triggerPush(-1)">Xô ngược -38 N</button>
+      <button type="button" class="btn" id="btnPushPos" onclick="triggerPush(1)">Xô đẩy +25 N</button>
+      <button type="button" class="btn" id="btnPushNeg" onclick="triggerPush(-1)">Xô ngược -25 N</button>
       <button type="button" class="btn primary" id="btnStandUp" hidden onclick="standUpRobot()">Dựng dậy</button>
       <button type="button" class="btn" id="btnBump" aria-pressed="false" onclick="triggerBump()">Leo gờ 15 mm</button>
       <button type="button" class="btn" id="btnWdt" aria-pressed="false" onclick="toggleWatchdog()">Treo Host &gt; 100 ms</button>
@@ -1973,7 +1973,7 @@ window.addEventListener("DOMContentLoaded", function () {
   // 4A. BẢNG THAM SỐ VẬT LÝ & BỘ ĐIỀU KHIỂN LQR 1.000 Hz (SỬA TẠI CHỖ)
   // =========================================================================
   const DEFAULT_LQR_PARAMS = Object.freeze({
-    forceN: 38,     // Lực xô ngang kiểm thử đặt lên thân trên [N] (ngưỡng ngã ở 589 mm: >= 42 N)
+    forceN: 25,     // Lực xô ngang kiểm thử mặc định [N] (25 N -> ~9.7°, ngưỡng ngã ở 589 mm: >= 41-42 N)
     mBody: 7.4,     // Khối lượng phần thân trên [kg] (cộng cụm 2 bánh 1.6 kg = tổng 9.0 kg)
     tauMax: 9.0,    // Trần mô-men cực đại mỗi động cơ bánh QDD [N·m] (< 5.5 N·m gây bão hòa ngã ở 38 N)
     K_th: 285,      // Hệ số phản hồi góc nghiêng LQR K_theta [N/rad] (< 190 thiếu mô-men hồi phục -> ngã)
@@ -3000,7 +3000,7 @@ window.addEventListener("DOMContentLoaded", function () {
     if (dom.slHeightLab) dom.slHeightLab.value = 0;
     if (sim.fallen) standUpRobot(true);
     if (!silent) {
-      showToast("Đã khôi phục bộ tham số LQR chuẩn (F=38 N, m=7.4 kg, τ=9.0 N·m, K_θ=285, K_ω=66).");
+      showToast("Đã khôi phục bộ tham số LQR chuẩn (F=25 N, m=7.4 kg, τ=9.0 N·m, K_θ=285, K_ω=66).");
     }
   };
 
