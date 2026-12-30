@@ -2515,13 +2515,16 @@ window.addEventListener("DOMContentLoaded", function () {
     const cur = SHOWROOM_ORDER.indexOf(sim.accessory);
     const nextIdx = (cur + 1) % SHOWROOM_ORDER.length;
     sim.showroomStageIdx = nextIdx;
-    sim.showroomTime = nextIdx * 7.0;
-    sim.showroomLastEvt = -1;
     sim.showroomPhaseTxt = "";
     sim.obsActive = false;
     sim.bumpActive = false;
     sim.robotYmm = 0;
     sim.robotYaw = 0;
+    if (sim.turntable) {
+      const DEMO_BLOCK = 2600;
+      const curCycle = Math.floor(Math.max(0, sim.scrollXmm) / (DEMO_BLOCK * SHOWROOM_ORDER.length));
+      sim.scrollXmm = curCycle * (DEMO_BLOCK * SHOWROOM_ORDER.length) + nextIdx * DEMO_BLOCK + 220;
+    }
     setAccessoryTheme(SHOWROOM_ORDER[nextIdx], sim.turntable);
   };
 
@@ -2617,10 +2620,13 @@ window.addEventListener("DOMContentLoaded", function () {
       sim.showroomStageIdx = 0;
       sim.showroomLastEvt = -1;
       sim.showroomPhaseTxt = "Chạy tiến tự hành";
+      sim.scrollXmm = 260;
+      sim.x = 0; sim.v = 0; sim.theta = 0; sim.omega = 0;
       sim.robotYmm = 0;
       sim.robotYaw = 0;
       sim.wheelYawOff = 0;
       sim.obsActive = false;
+      sim.bumpActive = false;
       setAccessoryTheme(SHOWROOM_ORDER[0], true);
       if (dom.inspector) dom.inspector.classList.remove("open");
       if (dom.btnPanels) {
@@ -2630,7 +2636,7 @@ window.addEventListener("DOMContentLoaded", function () {
       if (dom.btnShowroomExit) dom.btnShowroomExit.focus();
       showToast(reducedMotion
         ? "Chế độ Demo: tự chuyển 4 trang phục chủ đề, kéo để đổi góc nhìn tự do."
-        : "Chế độ Demo tự động: chạy tiến, vượt gờ 15 mm, lùi né chướng ngại và đổi 4 trang phục (kéo chuột để xoay tự do).");
+        : "Chế độ Demo vô hạn: chạy tiến liên tục, leo gờ 15 mm, chủ động đánh lái né vật cản cố định và đổi 4 trang phục.");
     } else if (wasOn) {
       sim.obsActive = false;
       sim.bumpActive = false;
@@ -2928,22 +2934,25 @@ window.addEventListener("DOMContentLoaded", function () {
       let vRef = 0;
       const prevBumpZ = sim.bumpZmm;
       if (sim.bumpActive && !sim.fallen) {
-        const vApproach = 290; // mm/s indoor threshold crossing speed
-        sim.bumpXmm -= vApproach * dt;
-        if (sim.bumpXmm < -680 && Math.abs(sim.torsoBumpZmm) < 0.8 && Math.abs(sim.torsoBumpVz) < 8) {
-          sim.bumpActive = false;
-          sim.bumpZmm = 0;
-          sim.torsoBumpZmm = 0;
-          sim.torsoBumpVz = 0;
-          sim.legCompMm = 0;
-          syncToggleButtons([dom.btnBump], false);
-          if (!sim.turntable) {
-            showToast("Đã vượt gờ 15 mm êm ái — khớp gối QDD và lò xo Coilover hấp thụ xung lực.");
-          }
-        } else {
+        if (sim.turntable) {
+          // In seamless Demo loop, bumpXmm is locked directly to world floor coordinates (evtWorldX - scrollXmm)
           sim.bumpZmm = computeWheelBumpZ(sim.bumpXmm);
-          sim.scrollXmm += vApproach * dt;
-          sim.wheelPhi += (vApproach / 70) * dt;
+        } else {
+          const vApproach = 290; // mm/s indoor threshold crossing speed
+          sim.bumpXmm -= vApproach * dt;
+          if (sim.bumpXmm < -680 && Math.abs(sim.torsoBumpZmm) < 0.8 && Math.abs(sim.torsoBumpVz) < 8) {
+            sim.bumpActive = false;
+            sim.bumpZmm = 0;
+            sim.torsoBumpZmm = 0;
+            sim.torsoBumpVz = 0;
+            sim.legCompMm = 0;
+            syncToggleButtons([dom.btnBump], false);
+            showToast("Đã vượt gờ 15 mm êm ái — khớp gối QDD và lò xo Coilover hấp thụ xung lực.");
+          } else {
+            sim.bumpZmm = computeWheelBumpZ(sim.bumpXmm);
+            sim.scrollXmm += vApproach * dt;
+            sim.wheelPhi += (vApproach / 70) * dt;
+          }
         }
         vRef = 0;
       } else {
@@ -2989,11 +2998,16 @@ window.addEventListener("DOMContentLoaded", function () {
         }
       }
 
-      stepBalanceCore1kHz(sim, sim.lqr, sim.dz, vRef, dt);
-
-      if (!sim.bumpActive) {
-        sim.scrollXmm += sim.v * 1000 * dt;
-        sim.wheelPhi += (sim.v / rW) * dt;
+      if (!sim.turntable) {
+        stepBalanceCore1kHz(sim, sim.lqr, sim.dz, vRef, dt);
+        if (!sim.bumpActive) {
+          sim.scrollXmm += sim.v * 1000 * dt;
+          sim.wheelPhi += (sim.v / rW) * dt;
+        }
+      } else {
+        // Demo mode owns continuous forward track motion so obstacles/bumps stay 100.000% locked to floor tiles!
+        sim.v = 0;
+        sim.x = 0;
       }
     }
 
@@ -4143,6 +4157,102 @@ window.addEventListener("DOMContentLoaded", function () {
     const rawDt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
 
+    // Touch timer recovery & Seamless Infinite Forward Track Demo (NO reverse, obstacles 100% locked to floor tiles!)
+    if (sim.touchTimer > 0) {
+      sim.touchTimer = Math.max(0, sim.touchTimer - rawDt);
+    }
+    if (sim.turntable) {
+      const DEMO_BLOCK = 2600; // 2.6 m per repeating floor block (enters/exits offscreen at +-1300 mm seamlessly!)
+      sim.showroomTime += rawDt;
+      if (!reducedMotion && !sim.fallen && !sim.watchdog) {
+        const evalDodgeCurve = (relX, steerSign) => {
+          const L_in = 860, L_flat = 180, W_lane = 460;
+          if (relX > L_flat && relX < L_flat + L_in) {
+            const u = (L_flat + L_in - relX) / L_in;
+            const y = steerSign * W_lane * (u * u * (3 - 2 * u));
+            const dyDx = steerSign * (W_lane / L_in) * (6 * u * (1 - u));
+            return { y, dyDx };
+          }
+          if (relX >= -L_flat && relX <= L_flat) {
+            return { y: steerSign * W_lane, dyDx: 0 };
+          }
+          if (relX < -L_flat && relX > -(L_flat + L_in)) {
+            const u = (-L_flat - relX) / L_in;
+            const y = steerSign * W_lane * (1 - u * u * (3 - 2 * u));
+            const dyDx = -steerSign * (W_lane / L_in) * (6 * u * (1 - u));
+            return { y, dyDx };
+          }
+          return { y: 0, dyDx: 0 };
+        };
+
+        if (sim.scrollXmm < 0) sim.scrollXmm = 0;
+        let blk = Math.floor(sim.scrollXmm / DEMO_BLOCK);
+        let stageIdx = blk % SHOWROOM_ORDER.length;
+        let evtWorldX = (blk + 0.5) * DEMO_BLOCK;
+        let relX = evtWorldX - sim.scrollXmm;
+        const isConeBlk = (blk % 2 === 1);
+        const steerSign = (stageIdx === 1) ? -1 : 1;
+
+        // Constant smooth forward speed (NEVER reverses!): 0.36 m/s over bumps, 0.44 m/s sweeping around cones
+        const vGround = isConeBlk ? 0.44 : 0.36;
+        const curCurve = isConeBlk ? evalDodgeCurve(relX, steerSign) : { y: 0, dyDx: 0 };
+        const yawNow = Math.atan(curCurve.dyDx);
+        const dxMm = vGround * Math.cos(yawNow) * 1000 * rawDt;
+        sim.scrollXmm += dxMm;
+
+        // Re-evaluate exact world-locked floor coordinates after forward advance (0.000 mm slip relative to floor!)
+        blk = Math.floor(sim.scrollXmm / DEMO_BLOCK);
+        stageIdx = blk % SHOWROOM_ORDER.length;
+        if (stageIdx !== sim.showroomStageIdx) {
+          sim.showroomStageIdx = stageIdx;
+          setAccessoryTheme(SHOWROOM_ORDER[stageIdx], true);
+        }
+        evtWorldX = (blk + 0.5) * DEMO_BLOCK;
+        relX = evtWorldX - sim.scrollXmm;
+        const nowConeBlk = (blk % 2 === 1);
+        const nowSteer = (stageIdx === 1) ? -1 : 1;
+
+        let phaseTxt = "Chạy tiến tự hành";
+        const prevYaw = sim.robotYaw;
+        if (nowConeBlk) {
+          sim.bumpActive = false;
+          sim.obsActive = true;
+          sim.obsXmm = relX; // Exact: vPos.x + uScrollX === evtWorldX (bolted permanently to floor tile!)
+          sim.obsYmm = 0;
+          const nextC = evalDodgeCurve(relX, nowSteer);
+          sim.robotYmm = nextC.y;
+          sim.robotYaw = Math.atan(nextC.dyDx);
+          if (relX > 180 && relX < 1040) phaseTxt = "Đánh lái chủ động né chướng ngại";
+          else if (relX >= -180 && relX <= 180) phaseTxt = "Vòng qua chướng ngại cố định";
+          else if (relX < -180 && relX > -1040) phaseTxt = "Nhập làn chính mượt mà";
+        } else {
+          sim.obsActive = false;
+          sim.bumpActive = true;
+          sim.bumpXmm = relX; // Exact: locked permanently to floor tile!
+          sim.robotYmm = 0;
+          sim.robotYaw = 0;
+          if (Math.abs(relX) < 420) phaseTxt = "Vượt gờ 15 mm êm ái";
+        }
+
+        if (phaseTxt !== sim.showroomPhaseTxt) {
+          sim.showroomPhaseTxt = phaseTxt;
+          updateShowroomCaption();
+        }
+
+        // Exact differential-drive wheel rotation & natural dynamic balance lean + banking roll
+        const yawRate = rawDt > 1e-4 ? (sim.robotYaw - prevYaw) / rawDt : 0;
+        sim.wheelPhi += (vGround / rW) * rawDt;
+        sim.wheelYawOff += ((yawRate * 0.166) / rW) * rawDt;
+
+        const targetLean = nowConeBlk ? 0.062 : 0.052;
+        sim.theta += (targetLean - sim.theta) * Math.min(1, rawDt * 6.0);
+        sim.torqueNm = Math.max(-sim.lqr.tauMax, Math.min(sim.lqr.tauMax, sim.theta * 24.0));
+        sim.dzTarget = -10 + 16 * Math.sin(sim.showroomTime * 1.55);
+        sim.rollTarget = Math.max(-9, Math.min(9, -yawRate * 7.5 + 3.2 * Math.sin(sim.showroomTime * 0.95)));
+        sim.manualPitchTarget = 2.4 * Math.sin(sim.showroomTime * 0.75);
+      }
+    }
+
     // 1,000 Hz fixed-step physics sub-stepping
     physAccum += rawDt;
     let steps = 0;
@@ -4157,127 +4267,6 @@ window.addEventListener("DOMContentLoaded", function () {
     histPitch[histPtr] = pitchTotalDeg;
     histTorque[histPtr] = sim.torqueNm;
     histPtr = (histPtr + 1) % HIST;
-
-    // Touch timer recovery & Autonomous Track Demo Choreography (24s grand cycle, NO 360° camera spin!)
-    // Forward cruise + occasional reverse obstacle avoidance + periodic 15mm floor bumps + 4 themed costumes
-    if (sim.touchTimer > 0) {
-      sim.touchTimer = Math.max(0, sim.touchTimer - rawDt);
-    }
-    if (sim.turntable) {
-      const stageDur = 7.0;
-      const cycleDur = stageDur * SHOWROOM_ORDER.length; // 28s = 4 themed costumes × 7s
-      sim.showroomTime = (sim.showroomTime + rawDt) % cycleDur;
-      const t = sim.showroomTime;
-      const stageIdx = Math.floor(t / stageDur) % SHOWROOM_ORDER.length;
-      if (stageIdx !== sim.showroomStageIdx) {
-        sim.showroomStageIdx = stageIdx;
-        setAccessoryTheme(SHOWROOM_ORDER[stageIdx], true);
-      }
-      if (!reducedMotion && !sim.fallen && !sim.watchdog) {
-        // Trigger floor events deterministically across the 28s cycle:
-        // Stage 0 & 2: 15mm floor threshold bump across the wide 1.7m plane + occasional brief reverse
-        // Stage 1 & 3: STATIONARY 3D floor safety cone (obsYmm = 0 fixed!) -> ZIRO actively brakes, reverses,
-        //              pivots on its 2 QDD wheels, steers laterally into the wide open lane around the cone, and merges back!
-        const evtSlot = Math.floor(t / stageDur);
-        const stageT = t - evtSlot * stageDur;
-        const steerSign = evtSlot === 1 ? -1 : 1; // Stage 1 dodges toward foreground lane (-Y, LED face toward viewer!), Stage 3 dodges far lane (+Y)
-        if (stageT >= 0.55 && stageT < 0.95 && sim.showroomLastEvt !== evtSlot) {
-          sim.showroomLastEvt = evtSlot;
-          if (evtSlot === 0 || evtSlot === 2) {
-            sim.obsActive = false;
-            sim.bumpActive = true;
-            sim.bumpXmm = 420;
-            sim.torsoBumpZmm = 0;
-            sim.torsoBumpVz = 0;
-          } else {
-            sim.bumpActive = false;
-            sim.obsActive = true;
-            sim.obsXmm = 700;
-            sim.obsYmm = 0; // Stationary on floor tile — NEVER moves laterally!
-          }
-        }
-
-        let vCruise = 0.36;
-        let targetLean = 0.055;
-        let yawGoal = Math.max(-0.55, Math.min(0.55, -sim.robotYmm * 0.0024));
-        let phaseTxt = sim.bumpActive ? "Vượt gờ 15 mm" : "Chạy tiến tự hành";
-
-        if (sim.obsActive) {
-          if (stageT < 1.55) {
-            // Approach fixed cone along centerline
-            vCruise = 0.36;
-            targetLean = 0.055;
-            yawGoal = Math.max(-0.4, Math.min(0.4, -sim.robotYmm * 0.0025));
-            phaseTxt = "Tiếp cận chướng ngại";
-          } else if (stageT < 2.25) {
-            // Spot obstacle -> brake & reverse cleanly to open generous turning clearance
-            vCruise = -0.32;
-            targetLean = -0.082;
-            yawGoal = 0;
-            phaseTxt = "Phát hiện chướng ngại · Phanh & lùi";
-          } else if (stageT < 2.75) {
-            // Active differential-drive pivot on the two QDD wheels toward open wide lane
-            vCruise = 0.04;
-            targetLean = 0.015;
-            yawGoal = steerSign * 0.88;
-            phaseTxt = "Đánh lái mở góc né chủ động";
-          } else if (stageT < 4.75) {
-            // Drive forward diagonally into wide lane (Y = +-480 mm) and sweep cleanly past stationary cone
-            vCruise = 0.48;
-            targetLean = 0.068;
-            const targetY = steerSign * 480;
-            yawGoal = Math.max(-0.86, Math.min(0.86, (targetY - sim.robotYmm) * 0.0028));
-            phaseTxt = "Đánh lái vòng qua chướng ngại";
-          } else {
-            // Smoothly steer back to centerline after passing the stationary cone
-            vCruise = 0.44;
-            targetLean = 0.058;
-            yawGoal = Math.max(-0.62, Math.min(0.62, (0 - sim.robotYmm) * 0.0026));
-            phaseTxt = "Vượt chướng ngại · Về làn chính";
-          }
-        } else if (!sim.bumpActive && stageT >= 5.0 && stageT < 5.95) {
-          // Occasional brief gentle reverse even on open floor
-          vCruise = -0.18;
-          targetLean = -0.052;
-          yawGoal = 0;
-          phaseTxt = "Lùi nhẹ giữ thăng bằng";
-        }
-
-        if (phaseTxt !== sim.showroomPhaseTxt) {
-          sim.showroomPhaseTxt = phaseTxt;
-          updateShowroomCaption();
-        }
-
-        // Smooth heading & differential-drive 2D kinematics on wide plane (zero lateral tire slip!)
-        const prevYaw = sim.robotYaw;
-        sim.robotYaw += (yawGoal - sim.robotYaw) * Math.min(1, rawDt * 4.8);
-        const yawRate = rawDt > 1e-4 ? (sim.robotYaw - prevYaw) / rawDt : 0;
-
-        // Gentle continuous embodied knee breathing + lean-into-turn banking roll
-        sim.dzTarget = -10 + 16 * Math.sin(t * 1.55);
-        sim.rollTarget = Math.max(-9, Math.min(9, -yawRate * 6.5 + 3.5 * Math.sin(t * 0.95)));
-        sim.manualPitchTarget = 2.6 * Math.sin(t * 0.75);
-
-        if (!sim.bumpActive) {
-          const vx = vCruise * Math.cos(sim.robotYaw);
-          const vy = vCruise * Math.sin(sim.robotYaw);
-          sim.scrollXmm += vx * 1000 * rawDt;
-          sim.robotYmm = Math.max(-680, Math.min(680, sim.robotYmm + vy * 1000 * rawDt));
-          if (sim.obsActive) {
-            sim.obsXmm -= vx * 1000 * rawDt;
-            if (sim.obsXmm < -760 || stageT > 6.75) sim.obsActive = false;
-          }
-          sim.wheelPhi += (vCruise / rW) * rawDt;
-          sim.wheelYawOff += ((yawRate * 0.166) / rW) * rawDt;
-          sim.theta += (targetLean - sim.theta) * Math.min(1, rawDt * 4.8);
-          sim.torqueNm = Math.max(-sim.lqr.tauMax, Math.min(sim.lqr.tauMax, targetLean * 22.0));
-        } else {
-          // Return gently to centerline while approaching bump
-          sim.robotYaw *= Math.exp(-rawDt * 5.0);
-          sim.robotYmm *= Math.exp(-rawDt * 3.0);
-        }
-      }
-    }
 
     // Smooth camera preset interpolation
     if (sim.camLerp) {
